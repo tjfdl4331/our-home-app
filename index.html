@@ -3546,6 +3546,44 @@
 
   window.ourHomeSync = { pullState, pushState };
 
+    const CLOUD_KEY =
+  typeof STORAGE_KEY === "string" ? STORAGE_KEY : "home_food_expiry_v1";
+
+async function syncFromCloud() {
+  const remote = await window.ourHomeSync.pullState();
+  if (!remote || typeof remote !== "object" || Object.keys(remote).length === 0) return;
+  localStorage.setItem(CLOUD_KEY, JSON.stringify(remote));
+  if (typeof loadAll === "function") loadAll();
+  if (typeof renderLedger === "function") renderLedger();
+  if (typeof renderAlertBanner === "function") renderAlertBanner();
+}
+
+const _origSetItem = localStorage.setItem.bind(localStorage);
+let _skipCloudPush = false;
+
+localStorage.setItem = function (key, value) {
+  _origSetItem(key, value);
+  if (key === CLOUD_KEY && !_skipCloudPush) {
+    try {
+      window.ourHomeSync.pushState(JSON.parse(value));
+    } catch (e) {
+      console.error("Supabase push parse error:", e);
+    }
+  }
+};
+
+window.addEventListener("ourhome:remote-update", (ev) => {
+  const remote = ev.detail;
+  if (!remote || typeof remote !== "object") return;
+  _skipCloudPush = true;
+  localStorage.setItem(CLOUD_KEY, JSON.stringify(remote));
+  _skipCloudPush = false;
+  if (typeof loadAll === "function") loadAll();
+  if (typeof renderLedger === "function") renderLedger();
+  if (typeof renderAlertBanner === "function") renderAlertBanner();
+});
+
+syncFromCloud();
   supabase
     .channel("our-home-app-room")
     .on(
