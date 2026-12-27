@@ -3515,5 +3515,47 @@
       renderAlertBanner();
     })();
   </script>
+  <script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+  const SUPABASE_URL = "https://vigvvklbastixkryuwpe.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Dpis5xMj7jsXakWBhH-0VQ_qqB0KHA3";
+  const ROOM_ID = "our-home-app";
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  async function pullState() {
+    const { data, error } = await supabase
+      .from("home_app_state")
+      .select("payload, updated_at")
+      .eq("room_id", ROOM_ID)
+      .single();
+    if (error) {
+      console.error("Supabase pull error:", error);
+      return null;
+    }
+    return data?.payload ?? null;
+  }
+
+  async function pushState(payload) {
+    const { error } = await supabase
+      .from("home_app_state")
+      .upsert({ room_id: ROOM_ID, payload, updated_at: new Date().toISOString() });
+    if (error) console.error("Supabase push error:", error);
+  }
+
+  window.ourHomeSync = { pullState, pushState };
+
+  supabase
+    .channel("our-home-app-room")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "home_app_state", filter: `room_id=eq.${ROOM_ID}` },
+      (ev) => {
+        window.dispatchEvent(new CustomEvent("ourhome:remote-update", { detail: ev.new?.payload }));
+      }
+    )
+    .subscribe();
+</script>
 </body>
 </html>
