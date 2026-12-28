@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v31</title>
+  <title>우리집 앱 v34</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -376,6 +376,14 @@
       border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .del-btn.armed { border-color: var(--expense); background: var(--expense-bg); color: var(--expense); }
+    .activate-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--sub);
+      border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .activate-btn:active { background: #e5e7eb; }
+    .activate-btn.needed {
+      border-color: var(--ok); background: var(--ok-bg); color: var(--ok); font-weight: 800;
+    }
     .empty { text-align: center; color: var(--sub); font-size: 13px; padding: 18px 6px; }
 
     /* 대시보드 */
@@ -876,14 +884,16 @@
       </section>
 
       <section class="card">
-        <div class="grid-title">
-          <span>원터치 기록 (4×4)</span>
+        <div class="grid-title" style="margin-bottom:0;">
+          <span class="collapse-toggle" id="togglePadBtn" role="button" tabindex="0" aria-expanded="false">
+            <span class="collapse-arrow" id="padArrow">▶</span>
+            <span>원터치 기록 (4×4)</span>
+          </span>
           <div style="display:flex; gap:6px; align-items:center;">
             <span style="font-size:11px; font-weight:600;">드래그 이동</span>
-            <button type="button" class="btn-mini" id="togglePadBtn" style="height:28px; padding:0 8px; font-size:11px;">펼치기 ▼</button>
           </div>
         </div>
-        <div class="pad-grid collapsed" id="padGrid">
+        <div class="pad-grid collapsed" id="padGrid" style="margin-top:10px;">
           <!-- 1행 -->
           <button type="button" class="cat-btn" draggable="true" data-label="식비" data-type="expense"><span class="cat-icon">식비</span><span class="cat-name">식비</span></button>
           <button type="button" class="cat-btn" draggable="true" data-label="육아" data-type="expense"><span class="cat-icon">육아</span><span class="cat-name">육아</span></button>
@@ -2218,21 +2228,24 @@
           $('recList').innerHTML = '<div class="empty" style="padding:10px 4px;">등록된 고정 항목이 없습니다. <strong>+ 고정 추가</strong>로 관리비·저축·보험 등을 넣어보세요.</div>';
           return;
         }
+        const curMonth = ($('filterMonth') && $('filterMonth').value) || '';
         $('recList').innerHTML = list.map((rec) => {
           const effType = resolveRecurringTxType(rec);
           const meta = TYPE_META[effType] || TYPE_META.expense;
           const bCls = effType === 'saving' ? 'sav' : effType === 'income' ? 'inc' : 'exp';
           const armed = state.armedDelete === `rec:${rec.id}`;
+          const isDismissed = curMonth ? isRecurringDismissed(rec.id, curMonth) : false;
           return `
             <div class="rec-item">
               <div>
                 <div class="tx-main">
                   <span class="rec-badge ${bCls}">매월 ${esc(rec.day)}일</span>${esc(rec.category)}${rec.memo ? ` <span class="tx-memo">· ${esc(rec.memo)}</span>` : ''}
                 </div>
-                <div class="tx-sub">${esc(meta.label)} · ${esc(rec.start_month || '전체')} ~ ${esc(rec.end_month || '무기한')} · ${esc(rec.payment_method || '자동이체')} · ${esc(rec.author_name || '종설')}</div>
+                <div class="tx-sub">${esc(meta.label)} · ${esc(rec.start_month || '전체')} ~ ${esc(rec.end_month || '무기한')} · ${esc(rec.payment_method || '자동이체')} · ${esc(rec.author_name || '종설')}${isDismissed ? ` · <strong style="color:var(--warn);">(${esc(curMonth)} 삭제됨)</strong>` : ''}</div>
               </div>
               <div class="tx-right">
                 <span class="tx-amt ${meta.cls}">${meta.sign}${fmtWon(rec.amount)}</span>
+                <button type="button" class="activate-btn ${isDismissed ? 'needed' : ''}" data-activate-rec="${esc(rec.id)}">활성</button>
                 <button type="button" class="edit-btn" data-edit-rec="${esc(rec.id)}">수정</button>
                 <button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-rec="${esc(rec.id)}">${armed ? '확인' : '삭제'}</button>
               </div>
@@ -3498,14 +3511,22 @@
       function setPadCollapsed(collapsed) {
         state.padCollapsed = collapsed;
         const grid = $('padGrid');
+        const arrow = $('padArrow');
         const btn = $('togglePadBtn');
         if (grid) grid.classList.toggle('collapsed', collapsed);
-        if (btn) btn.textContent = collapsed ? '펼치기 ▼' : '접기 ▲';
+        if (arrow) arrow.textContent = collapsed ? '▶' : '▼';
+        if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
       }
 
       if ($('togglePadBtn')) {
         $('togglePadBtn').addEventListener('click', () => {
           setPadCollapsed(!state.padCollapsed);
+        });
+        $('togglePadBtn').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setPadCollapsed(!state.padCollapsed);
+          }
         });
       }
 
@@ -4140,6 +4161,37 @@
         showToast(`매월 ${rec.day}일 ${rec.category} 자동 등록 완료`);
       });
       $('recList').addEventListener('click', (e) => {
+        const activateBtn = e.target.closest('[data-activate-rec]');
+        if (activateBtn) {
+          const id = activateBtn.dataset.activateRec;
+          const rec = state.recurring.find((r) => r.id === id);
+          if (!rec) return;
+          const targetMonth = ($('filterMonth') && $('filterMonth').value) || fmtDate(new Date()).slice(0, 7);
+          const dismissKey = `${id}:${targetMonth}`;
+          const wasDismissed = Array.isArray(state.dismissedRecurringKeys) && state.dismissedRecurringKeys.includes(dismissKey);
+          if (wasDismissed) {
+            state.dismissedRecurringKeys = state.dismissedRecurringKeys.filter((k) => k !== dismissKey);
+          }
+          rec.active = true;
+          if (rec.start_month && targetMonth < rec.start_month) {
+            showToast(`${targetMonth}은 시작 년월(${rec.start_month}) 이전입니다.`);
+            return;
+          }
+          if (rec.end_month && targetMonth > rec.end_month) {
+            showToast(`${targetMonth}은 종료 년월(${rec.end_month}) 이후입니다.`);
+            return;
+          }
+          const added = applyRecurringForMonth(targetMonth);
+          if (wasDismissed || added > 0) {
+            persistAll();
+            renderLedger();
+            renderAlertBanner();
+            showToast(`${targetMonth} ${rec.category} 고정 내역 활성화됨`);
+          } else {
+            showToast(`이미 ${targetMonth} 내역에 활성화되어 있습니다.`);
+          }
+          return;
+        }
         const editBtn = e.target.closest('[data-edit-rec]');
         if (editBtn) {
           const id = editBtn.dataset.editRec;
@@ -4470,7 +4522,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 31,
+          version: 34,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -4491,7 +4543,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v31-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v34-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
