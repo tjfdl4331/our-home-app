@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v28 (가계부 보유현금 카드 제거)</title>
+  <title>우리집 앱 v12</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -42,24 +42,39 @@
     }
 
     /* 상단 헤더 */
-    .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-    .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
+    .title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; flex-shrink: 0; }
+    .toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; }
     input, select {
       border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text);
       font-size: 13px; padding: 7px 9px; height: 34px;
     }
     .btn-mini {
-      height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: #f9fafb; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+      height: 32px; padding: 0 8px; border-radius: 9px; border: 1px solid var(--border);
+      background: #f9fafb; color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; display: inline-flex; align-items: center; justify-content: center;
     }
+    .btn-icon {
+      width: 32px; height: 32px; padding: 0; border-radius: 9px;
+      border: 1px solid var(--border); background: #f9fafb; color: var(--text);
+      font-size: 16px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .btn-icon:active { background: #e5e7eb; }
     .btn-mini:active { background: #e5e7eb; }
+    #homeEmojiRefresh {
+      transition: transform 0.08s ease, opacity 0.08s ease;
+    }
+    #homeEmojiRefresh:active, #homeEmojiRefresh.pressed {
+      transform: scale(0.86);
+      opacity: 0.7;
+    }
     .sync-pill {
-      font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px;
-      background: #eef2ff; color: #3730a3; white-space: nowrap;
+      font-size: 10.5px; font-weight: 800; padding: 4px 7px; border-radius: 999px;
+      background: #eef2ff; color: #3730a3; white-space: nowrap; flex-shrink: 0;
     }
 
-    /* 상단 탭바 (5탭) */
+    /* 상단 탭바 (6탭) */
     .tab-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 12px; }
     .tab-btn {
       height: 40px; border-radius: 12px; border: 1.5px solid var(--border);
@@ -72,21 +87,6 @@
 
     /* 요약 그리드 */
     .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
-    .c-sch { color: var(--primary); }
-    .ledger-sched-box {
-      margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; display: none;
-    }
-    .ledger-sched-box.show { display: block; }
-    .ledger-sched-head {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; font-weight: 800; color: var(--sub); margin-bottom: 6px;
-    }
-    .ledger-sched-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 8px; border-radius: 10px; background: var(--bg); margin-bottom: 5px;
-      font-size: 12px; cursor: pointer;
-    }
-    .ledger-sched-item:last-child { margin-bottom: 0; }
     .summary-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .stat { background: var(--bg); border-radius: 12px; padding: 10px 6px; text-align: center; }
     .stat-label { font-size: 11px; color: var(--sub); font-weight: 600; }
@@ -94,7 +94,6 @@
     .c-exp { color: var(--expense); }
     .c-inc { color: var(--income); }
     .c-sav { color: var(--saving); }
-
 
     .budget-box {
       margin-top: 10px; padding: 10px 12px; border-radius: 14px;
@@ -122,14 +121,6 @@
     }
     .budget-edit-row.show { display: flex; }
 
-    .cash-box {
-      margin-top: 8px; padding: 9px 12px; border-radius: 14px;
-      background: #f8fafc; border: 1px solid var(--border);
-    }
-    .cash-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 12px; font-weight: 800;
-    }
     .cash-sub {
       margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--sub);
       display: flex; justify-content: space-between; gap: 8px;
@@ -138,7 +129,6 @@
       display: none; gap: 6px; margin-top: 8px; align-items: center;
     }
     .cash-edit-row.show { display: flex; }
-
 
     .budget-cats-wrap {
       display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
@@ -151,14 +141,13 @@
       border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
     }
 
-
     .notice {
       margin-top: 8px; font-size: 12px; color: #b45309; background: var(--warn-bg);
       border: 1px solid var(--warn-border); border-radius: 10px; padding: 8px 10px; display: none;
     }
     .notice.show { display: block; }
 
-    /* 상단 알림 배너 (오늘 일정 · 유통기한 임박/만료) */
+    /* 상단 알림 배너 */
     .alert-banner {
       display: none; align-items: center; justify-content: space-between; gap: 10px;
       margin-top: 10px; padding: 11px 12px; border-radius: 14px;
@@ -174,9 +163,7 @@
     .alert-banner-left {
       display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;
     }
-    .alert-banner-icon {
-      font-size: 17px; flex-shrink: 0; line-height: 1;
-    }
+    .alert-banner-icon { font-size: 17px; flex-shrink: 0; line-height: 1; }
     .alert-banner-text { word-break: keep-all; }
     .alert-banner-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .alert-banner-btn {
@@ -252,14 +239,14 @@
     .sav-type-badge.deposit { background: #ecfdf5; color: #047857; }
     .sav-type-badge.installment { background: #eef2ff; color: #4338ca; }
     .sav-type-badge.other { background: #f3f4f6; color: #4b5563; }
-    .rec-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .rec-form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
+    .rec-form-grid > *, .rec-form-grid label { min-width: 0; }
+    .rec-form-grid input, .rec-form-grid select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
     .collapse-toggle {
       display: inline-flex; align-items: center; gap: 4px;
       cursor: pointer; user-select: none; color: var(--sub); font-weight: 700;
     }
-    .collapse-arrow {
-      display: inline-block; font-size: 10px; transition: transform 0.18s ease;
-    }
+    .collapse-arrow { display: inline-block; font-size: 10px; transition: transform 0.18s ease; }
     .rec-body { margin-top: 10px; }
     .rec-body.collapsed { display: none; }
     .del-btn {
@@ -367,7 +354,6 @@
     /* 자유게시판 */
     .post-composer { display: flex; flex-direction: column; gap: 8px; }
     .post-input { width: 100%; height: 40px; font-size: 14px; }
-
     .post-inline-form {
       display: flex; flex-direction: column; gap: 8px; margin-top: 10px;
       padding-top: 10px; border-top: 1px solid rgba(37, 99, 235, 0.22);
@@ -381,7 +367,6 @@
     .post-inline-foot {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
-
     .post-textarea {
       width: 100%; min-height: 130px; resize: vertical;
       border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
@@ -450,6 +435,21 @@
     .cal-day.muted { opacity: 0.35; background: #f9fafb; }
     .cal-day.today { border-color: var(--primary); }
     .cal-day.selected { background: var(--primary-bg); border-color: var(--primary); }
+    .cal-day.sunday { color: var(--expense); }
+    .cal-day.saturday { color: var(--primary); }
+    .cal-day.holiday { color: var(--expense); }
+    .cal-hol-name {
+      font-size: 9px; font-weight: 700; color: var(--expense);
+      line-height: 1.05; max-width: 100%; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap; text-align: center;
+    }
+    .cal-day.muted .cal-hol-name { opacity: 0.6; }
+    .hol-banner {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 800; padding: 3px 8px;
+      border-radius: 999px; background: var(--expense-bg); color: var(--expense);
+      margin-bottom: 8px;
+    }
     .cal-dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
     .cal-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--primary); }
     .cal-dot.author-wife { background: #ec4899; }
@@ -494,7 +494,7 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* 커스텀 월 설정 모달 (안드로이드 기본 '삭제 | 취소 | 설정' 대체) */
+    /* 커스텀 월 설정 모달 */
     .month-picker-btn {
       height: 34px; padding: 0 10px; border-radius: 10px;
       border: 1px solid var(--border); background: #fff; color: var(--text);
@@ -502,33 +502,22 @@
       display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
     }
     .month-picker-btn:active { background: var(--primary-bg); border-color: var(--primary); }
-    .mp-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0;
-    }
+    .mp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
     .mp-cell {
       height: 42px; border-radius: 12px; border: 1px solid var(--border);
       background: #f9fafb; color: var(--text); font-size: 13px; font-weight: 700;
       cursor: pointer;
     }
-    .mp-cell.active {
-      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
-    }
+    .mp-cell.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
     .mp-all-btn {
       width: 100%; height: 40px; border-radius: 12px; border: 1.5px solid var(--border);
       background: #fff; color: var(--text); font-size: 13px; font-weight: 800;
       cursor: pointer; margin-bottom: 10px;
     }
-    .mp-all-btn.active {
-      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
-    }
-    .mp-year-row {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 8px; gap: 8px;
-    }
+    .mp-all-btn.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
+    .mp-year-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
     .mp-year-label { font-size: 16px; font-weight: 900; }
-    .mp-actions {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
-    }
+    .mp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .mp-actions .primary-btn { height: 44px; font-size: 14px; }
     .mp-actions .btn-mini { height: 44px; font-size: 14px; border-radius: 12px; }
     .wrap { touch-action: pan-y; }
@@ -539,19 +528,19 @@
   <div class="wrap">
     <section class="card">
       <div class="header">
-        <h1 class="title">🏠👨👩👧 우리집 앱</h1>
+        <h1 class="title"><span id="homeEmojiRefresh" role="button" tabindex="0" title="새로고침" aria-label="새로고침" style="cursor:pointer; display:inline-block; user-select:none;">🏠👨👩👧</span> 우리집 앱</h1>
         <div class="toolbar">
           <span class="sync-pill" id="syncStatus">동기화 대기</span>
-          <button type="button" class="btn-mini" id="pullNowBtn">새로고침</button>
           <button type="button" class="btn-mini" id="exportBtn">백업</button>
           <button type="button" class="btn-mini" id="importBtn">복원</button>
+          <button type="button" class="btn-icon" id="pullNowBtn" title="새로고침" aria-label="새로고침"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
           <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
         </div>
       </div>
       <div class="tab-bar" id="tabBar">
         <button type="button" class="tab-btn active" data-tab="ledger">가계부</button>
         <button type="button" class="tab-btn" data-tab="cash">현금</button>
-        <button type="button" class="tab-btn" data-tab="dash">대시보드</button>
+        <button type="button" class="tab-btn" data-tab="dash">장부</button>
         <button type="button" class="tab-btn" data-tab="board">게시판</button>
         <button type="button" class="tab-btn" data-tab="calendar">일정</button>
         <button type="button" class="tab-btn" data-tab="food">유통기한</button>
@@ -579,8 +568,8 @@
             <input type="hidden" id="filterMonth" value="" />
             <select id="filterAuthor" aria-label="작성자 필터">
               <option value="all">전체</option>
-              <option value="김종설">김종설</option>
-              <option value="조소정">조소정</option>
+              <option value="종설">종설</option>
+              <option value="소정">소정</option>
             </select>
           </div>
         </div>
@@ -589,7 +578,6 @@
           <div class="stat"><div class="stat-label">지출</div><div class="stat-val c-exp" id="sumExpense">0원</div></div>
           <div class="stat"><div class="stat-label">저축</div><div class="stat-val c-sav" id="sumSaving">0원</div></div>
           <div class="stat"><div class="stat-label">잔액</div><div class="stat-val" id="sumBalance">0원</div></div>
-
         </div>
         <div class="budget-box" id="budgetBox">
           <div class="budget-head">
@@ -613,7 +601,6 @@
             <div class="budget-cats-wrap" id="budgetCatChips"></div>
           </div>
         </div>
-
       </section>
 
       <section class="card">
@@ -660,52 +647,56 @@
           </div>
         </div>
         <div class="rec-body collapsed" id="recBody">
-        <div id="recFormWrap" style="display:none; background:var(--bg); border-radius:12px; padding:12px; margin-bottom:10px;">
-          <div class="rec-form-grid">
-            <select id="recType" aria-label="고정 구분">
-              <option value="expense">지출 (소비)</option>
-              <option value="saving">저축 / 투자</option>
-              <option value="income">수입 (월급 등)</option>
-            </select>
-            <select id="recDay" aria-label="매월 결제일"></select>
+          <div id="recFormWrap" style="display:none; background:var(--bg); border-radius:12px; padding:12px; margin-bottom:10px;">
+            <div class="rec-form-grid">
+              <select id="recType" aria-label="고정 구분">
+                <option value="expense">지출 (소비)</option>
+                <option value="saving">저축 / 투자</option>
+                <option value="income">수입 (월급 등)</option>
+              </select>
+              <select id="recDay" aria-label="매월 결제일"></select>
+            </div>
+            <div class="rec-form-grid">
+              <label style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--sub);">
+                <span>시작 년월</span>
+                <button type="button" class="month-picker-btn" id="recStartMonthBtn" style="width:100%; justify-content:space-between;"><span id="recStartMonthLabel">선택</span><span style="font-size:10px; color:var(--sub);">▾</span></button>
+                <input type="hidden" id="recStartMonth" value="" />
+              </label>
+              <label style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--sub);">
+                <span>종료 년월 (선택)</span>
+                <button type="button" class="month-picker-btn" id="recEndMonthBtn" style="width:100%; justify-content:space-between;"><span id="recEndMonthLabel">무기한</span><span style="font-size:10px; color:var(--sub);">▾</span></button>
+                <input type="hidden" id="recEndMonth" value="" />
+              </label>
+            </div>
+            <div class="rec-form-grid">
+              <select id="recCategory" aria-label="카테고리"></select>
+              <input type="number" id="recAmount" inputmode="numeric" pattern="[0-9]*" min="1" placeholder="금액 (원)" />
+            </div>
+            <div class="rec-form-grid">
+              <select id="recAuthor" aria-label="작성자">
+                <option value="종설">종설</option>
+                <option value="소정">소정</option>
+              </select>
+              <select id="recPayment" aria-label="결제수단">
+                <option value="자동이체">자동이체</option>
+                <option value="카드">카드</option>
+                <option value="계좌이체">계좌이체</option>
+                <option value="현금">현금</option>
+                <option value="지역화폐">지역화폐</option>
+              </select>
+            </div>
+            <div id="recSavingPickerWrap" style="display:none; margin-bottom:8px;">
+              <div style="font-size:11px; font-weight:700; color:var(--saving); margin-bottom:4px;">현금 탭 저축 리스트 (터치 시 이름 자동 입력)</div>
+              <div class="chips" id="recSavingChips" style="margin-bottom:0;"></div>
+            </div>
+            <input type="text" id="recMemo" class="post-input" list="savingMemoDatalist" placeholder="이름/메모 (예: 청약통장, 정기예금, 아파트 관리비)" style="margin-bottom:8px;" />
+            <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center;">
+              <span id="recEditBadge" style="margin-right:auto; font-size:11.5px; font-weight:800; color:var(--primary); display:none;">수정 중</span>
+              <button type="button" class="btn-mini" id="cancelRecBtn">닫기</button>
+              <button type="button" class="primary-btn" id="saveRecBtn" style="height:34px; padding:0 14px; font-size:12px;">고정 항목 저장</button>
+            </div>
           </div>
-          <div class="rec-form-grid">
-            <label style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--sub);">
-              <span>시작 년월</span>
-              <button type="button" class="month-picker-btn" id="recStartMonthBtn" style="width:100%; justify-content:space-between;"><span id="recStartMonthLabel">선택</span><span style="font-size:10px; color:var(--sub);">▾</span></button>
-              <input type="hidden" id="recStartMonth" value="" />
-            </label>
-            <label style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--sub);">
-              <span>종료 년월 (선택)</span>
-              <button type="button" class="month-picker-btn" id="recEndMonthBtn" style="width:100%; justify-content:space-between;"><span id="recEndMonthLabel">무기한</span><span style="font-size:10px; color:var(--sub);">▾</span></button>
-              <input type="hidden" id="recEndMonth" value="" />
-            </label>
-          </div>
-          <div class="rec-form-grid">
-            <select id="recCategory" aria-label="카테고리"></select>
-            <input type="number" id="recAmount" inputmode="numeric" pattern="[0-9]*" min="1" placeholder="금액 (원)" />
-          </div>
-          <div class="rec-form-grid">
-            <select id="recAuthor" aria-label="작성자">
-              <option value="김종설">김종설</option>
-              <option value="조소정">조소정</option>
-            </select>
-            <select id="recPayment" aria-label="결제수단">
-              <option value="자동이체">자동이체</option>
-              <option value="카드">카드</option>
-              <option value="계좌이체">계좌이체</option>
-              <option value="현금">현금</option>
-              <option value="지역화폐">지역화폐</option>
-            </select>
-          </div>
-          <input type="text" id="recMemo" class="post-input" placeholder="이름/메모 (예: 아파트 관리비, 청약, 보험료, 통신비)" style="margin-bottom:8px;" />
-          <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center;">
-            <span id="recEditBadge" style="margin-right:auto; font-size:11.5px; font-weight:800; color:var(--primary); display:none;">수정 중</span>
-            <button type="button" class="btn-mini" id="cancelRecBtn">닫기</button>
-            <button type="button" class="primary-btn" id="saveRecBtn" style="height:34px; padding:0 14px; font-size:12px;">고정 항목 저장</button>
-          </div>
-        </div>
-        <div id="recList"></div>
+          <div id="recList"></div>
         </div>
       </section>
 
@@ -739,7 +730,7 @@
       </section>
     </div>
 
-    <!-- 탭: 현금 (보유 현금/저축 · 별도 잔액 완전 분리) -->
+    <!-- 탭: 현금 -->
     <div class="tab-panel" id="panel-cash">
       <section class="card">
         <div class="grid-title" style="margin-bottom:8px;">
@@ -757,12 +748,12 @@
           </div>
         </div>
         <div class="cash-edit-row" id="cashTabEditRow">
-          <input type="number" id="cashTabBaseInput" inputmode="numeric" pattern="[0-9]*" min="0" step="1000" placeholder="초기 보유 현금 (원)" style="flex:1; height:32px; font-size:12.5px;" />
+          <input type="number" id="cashTabBaseInput" inputmode="numeric" pattern="[0-9]*" min="0" step="1000" placeholder="초기 별도 잔액 (원)" style="flex:1; height:32px; font-size:12.5px;" />
           <button type="button" class="primary-btn" id="saveCashTabBaseBtn" style="height:32px; padding:0 12px; font-size:12px;">저장</button>
         </div>
         <div class="cash-sub" style="margin-top:10px;">
           <span id="ctBaseNote">초기 별도 잔액 0원</span>
-          <span id="ctFlowNote">수입 0원 - 지출 0원 - 저축 0원</span>
+          <span id="ctFlowNote">초기 0원 + 0원</span>
         </div>
       </section>
 
@@ -845,7 +836,7 @@
       </section>
     </div>
 
-    <!-- 탭 2: 대시보드 (월별 · 년별 · 카테고리별) -->
+    <!-- 탭 2: 대시보드 -->
     <div class="tab-panel" id="panel-dash">
       <section class="card">
         <div class="dash-mode-row">
@@ -854,13 +845,13 @@
             <button type="button" class="chip" data-mode="year">년별</button>
           </div>
           <div class="toolbar">
-            <button type="button" class="month-picker-btn" id="dashMonthBtn" aria-label="대시보드 조회 월"><span id="dashMonthLabel">2026년 12월</span><span style="font-size:10px; color:var(--sub);">▾</span></button>
+            <button type="button" class="month-picker-btn" id="dashMonthBtn" aria-label="장부 조회 월"><span id="dashMonthLabel">2026년 12월</span><span style="font-size:10px; color:var(--sub);">▾</span></button>
             <input type="hidden" id="dashMonth" value="" />
-            <select id="dashYear" aria-label="대시보드 조회 년도" style="display:none;"></select>
-            <select id="dashAuthor" aria-label="대시보드 작성자 필터">
+            <select id="dashYear" aria-label="장부 조회 년도" style="display:none;"></select>
+            <select id="dashAuthor" aria-label="장부 작성자 필터">
               <option value="all">전체</option>
-              <option value="김종설">김종설</option>
-              <option value="조소정">조소정</option>
+              <option value="종설">종설</option>
+              <option value="소정">소정</option>
             </select>
           </div>
         </div>
@@ -921,8 +912,8 @@
         </div>
         <div class="post-composer">
           <div class="chips" id="boardAuthorChips">
-            <button type="button" class="chip active" data-board-author="김종설">김종설</button>
-            <button type="button" class="chip" data-board-author="조소정">조소정</button>
+            <button type="button" class="chip active" data-board-author="종설">종설</button>
+            <button type="button" class="chip" data-board-author="소정">소정</button>
           </div>
           <input type="text" id="postTitle" class="post-input" placeholder="제목 (예: 소윤이 기저귀 재고, 주말 장보기)" />
           <textarea id="postBody" class="post-textarea" placeholder="자유롭게 남겨주세요."></textarea>
@@ -952,7 +943,6 @@
           <label class="cal-month" id="calMonthWrap" style="position:relative; cursor:pointer; display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:10px;" title="눌러서 연/월 바로 선택">
             <span id="calMonthLabel">2026년 12월</span>
             <span style="font-size:11px; color:var(--sub);">▾</span>
-            
           </label>
           <button type="button" class="btn-mini" id="nextMonthBtn">다음 달</button>
         </div>
@@ -1046,13 +1036,25 @@
         <button type="button" class="btn-mini" id="closeEventBtn">닫기</button>
       </div>
       <div class="meta-row">
-        <input type="date" id="eventDate" />
-        <input type="time" id="eventTime" value="10:00" />
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--sub);">
+          <span>시작일</span>
+          <input type="date" id="eventDate" style="width:100%;" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--sub);">
+          <span>종료일 (선택)</span>
+          <input type="date" id="eventEndDate" style="width:100%;" />
+        </label>
+      </div>
+      <div class="meta-row" style="grid-template-columns: 1fr;">
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--sub);">
+          <span>시간</span>
+          <input type="time" id="eventTime" value="10:00" style="width:100%;" />
+        </label>
       </div>
       <input type="text" id="eventTitle" class="memo-input" placeholder="일정 제목 (예: 소아과 예방접종, 관리비 납부)" />
       <div class="chips" id="eventAuthorChips">
-        <button type="button" class="chip active" data-event-author="김종설">김종설</button>
-        <button type="button" class="chip" data-event-author="조소정">조소정</button>
+        <button type="button" class="chip active" data-event-author="종설">종설</button>
+        <button type="button" class="chip" data-event-author="소정">소정</button>
       </div>
       <input type="text" id="eventMemo" class="memo-input" placeholder="메모 (선택)" />
       <button type="button" class="primary-btn" style="width:100%; height:46px;" id="saveEventBtn">일정 저장</button>
@@ -1091,8 +1093,8 @@
       </div>
 
       <div class="chips" id="authorChips">
-        <button type="button" class="chip active" data-author="김종설">김종설</button>
-        <button type="button" class="chip" data-author="조소정">조소정</button>
+        <button type="button" class="chip active" data-author="종설">종설</button>
+        <button type="button" class="chip" data-author="소정">소정</button>
       </div>
 
       <div id="savingAccountPickerWrap" style="display:none; margin-bottom:8px;">
@@ -1116,8 +1118,7 @@
     </div>
   </div>
 
-
-  <!-- 커스텀 월 설정 모달 (설정 · 취소 순서, 삭제 없음) -->
+  <!-- 커스텀 월 설정 모달 -->
   <div class="backdrop" id="monthPickerBackdrop" data-open="false" role="dialog" aria-modal="true" aria-labelledby="mpTitle">
     <div class="sheet">
       <div class="sheet-top">
@@ -1168,9 +1169,9 @@
         memoryFallback: false,
         activeCategory: '육아',
         activeType: 'expense',
-        activeAuthor: '김종설',
-        boardAuthor: '김종설',
-        eventAuthor: '김종설',
+        activeAuthor: '종설',
+        boardAuthor: '종설',
+        eventAuthor: '종설',
         dashMode: 'month',
         dashType: 'expense',
         calYear: new Date().getFullYear(),
@@ -1181,7 +1182,6 @@
         editingTxId: null,
         editingEventId: null,
         editingSavingAccountName: null,
-        ledgerScheduleOpen: false,
         dismissedRecurringKeys: [],
         armedDelete: null,
         armTimer: null,
@@ -1235,10 +1235,6 @@
         return Array.from(map.values());
       }
 
-      function getSavingAccountNames() {
-        return normalizeSavingAccounts(state.savingAccounts).map((a) => a.name);
-      }
-
       function normalizeTx(r) {
         if (!r || typeof r !== 'object') return null;
         const amount = Math.floor(Number(r.amount || 0));
@@ -1253,12 +1249,19 @@
           category: String(r.category || (txType === 'saving' ? '저축' : txType === 'income' ? '급여' : '기타')),
           payment_method: String(r.payment_method || (txType === 'saving' ? '자동이체' : '카드')),
           amount,
-          author_name: String(r.author_name || '김종설'),
+          author_name: String(r.author_name || '종설'),
           memo: String(r.memo || ''),
           recurring_id: r.recurring_id ? String(r.recurring_id) : undefined,
           recurring_month: r.recurring_month ? String(r.recurring_month) : undefined,
           created_at: String(r.created_at || new Date().toISOString())
         };
+      }
+
+      function resolveRecurringTxType(rec) {
+        if (rec && rec.tx_type === 'saving') return 'saving';
+        if (rec && rec.tx_type === 'income') return 'income';
+        if (rec && (rec.category === '저축' || rec.category === '투자/연금')) return 'saving';
+        return 'expense';
       }
 
       function mergeById(existing, incoming, normalizer) {
@@ -1287,8 +1290,8 @@
               rows: (Array.isArray(parsed.rows) ? parsed.rows : []).map(normalizeTx).filter(Boolean),
               recurring: Array.isArray(parsed.recurring) ? parsed.recurring : [],
               dismissedRecurringKeys: Array.isArray(parsed.dismissedRecurringKeys) ? parsed.dismissedRecurringKeys : [],
-              budgets: (parsed.budgets && typeof parsed.budgets === "object") ? parsed.budgets : {},
-              budgetCategories: (parsed.budgetCategories && typeof parsed.budgetCategories === "object") ? parsed.budgetCategories : {},
+              budgets: (parsed.budgets && typeof parsed.budgets === 'object') ? parsed.budgets : {},
+              budgetCategories: (parsed.budgetCategories && typeof parsed.budgetCategories === 'object') ? parsed.budgetCategories : {},
               cashBalanceBase: Math.floor(Number(parsed.cashBalanceBase || 0)),
               separateBalanceBase: Math.floor(Number(parsed.separateBalanceBase || 0)),
               savingAccounts: normalizeSavingAccounts(parsed.savingAccounts),
@@ -1375,6 +1378,8 @@
         } finally {
           window._skipCloudPush = false;
         }
+        renderSavingAccountChips();
+        renderRecSavingChips();
         renderActiveTab();
       }
       window.ourHomeApplyRemote = applyRemotePayload;
@@ -1386,7 +1391,21 @@
         if (!banner) return;
 
         const todayStr = fmtDate(new Date());
-        const todayEvents = (state.events || []).filter((ev) => ev.date === todayStr);
+        const evList = state.events || [];
+        const todayEvents = evList.filter((ev) => daysUntil(ev.date) === 0);
+        const tomorrowEvents = evList.filter((ev) => daysUntil(ev.date) === 1);
+        const d3Events = evList.filter((ev) => daysUntil(ev.date) === 3);
+
+        const savAccounts = normalizeSavingAccounts(state.savingAccounts);
+        const savDueToday = [];
+        const savExpired = [];
+        for (const acc of savAccounts) {
+          if (!acc.end_date) continue;
+          const d = daysUntil(acc.end_date);
+          if (d === 0) savDueToday.push(acc.name);
+          else if (d < 0) savExpired.push(acc.name);
+        }
+
         const diffs = (state.foods || []).map((f) => daysUntil(f.expiry));
         const expiredCnt = diffs.filter((d) => d < 0).length;
         const soonCnt = diffs.filter((d) => d >= 0 && d <= 3).length;
@@ -1401,6 +1420,19 @@
         let level = 'warn';
 
         if (todayEvents.length) parts.push(`오늘 일정 ${todayEvents.length}건`);
+        if (tomorrowEvents.length) parts.push(`내일(D-1) 일정 ${tomorrowEvents.length}건`);
+        if (d3Events.length) parts.push(`3일 뒤(D-3) 일정 ${d3Events.length}건`);
+
+        if (savDueToday.length) {
+          parts.push(`저축 종료일 오늘: ${savDueToday.join(', ')}`);
+          targetTab = 'cash';
+          level = 'danger';
+        } else if (savExpired.length) {
+          parts.push(`저축 종료됨: ${savExpired.join(', ')}`);
+          targetTab = 'cash';
+          level = 'danger';
+        }
+
         if (monthBudget > 0 && budgetRatio >= 1) {
           const overAmt = monthExpense - monthBudget;
           parts.push(`${curMonthKey} 예산 ${fmtWon(overAmt)} 초과`);
@@ -1408,7 +1440,7 @@
           level = 'danger';
         } else if (monthBudget > 0 && budgetRatio >= 0.8) {
           parts.push(`${curMonthKey} 예산 ${Math.round(budgetRatio * 100)}% 사용`);
-          targetTab = 'ledger';
+          if (!savDueToday.length && !savExpired.length) targetTab = 'ledger';
         }
         if (expiredCnt) {
           parts.push(`유통기한 지남 ${expiredCnt}개`);
@@ -1417,7 +1449,7 @@
         }
         if (soonCnt) {
           parts.push(`임박 ${soonCnt}개`);
-          if (!expiredCnt && !(monthBudget > 0 && budgetRatio >= 1)) targetTab = 'food';
+          if (!expiredCnt && !savDueToday.length && !savExpired.length && !(monthBudget > 0 && budgetRatio >= 1)) targetTab = 'food';
         }
 
         const text = `알림: ${parts.join(' · ')}`;
@@ -1467,6 +1499,7 @@
 
       function switchTab(tab) {
         state.activeTab = tab;
+        try { window.localStorage.setItem('home_app_active_tab', tab); } catch (_) {}
         document.querySelectorAll('#tabBar .tab-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.tab === tab);
         });
@@ -1534,7 +1567,7 @@
         if (existingTx) {
           $('sheetDate').value = String(existingTx.tx_date || fmtDate(new Date())).slice(0, 10);
           document.querySelectorAll('#dayChips .chip').forEach((chip) => chip.classList.remove('active'));
-          setAuthor(existingTx.author_name || '김종설');
+          setAuthor(existingTx.author_name || '종설');
         } else {
           setDayOffset(0);
           setAuthor(state.activeAuthor);
@@ -1562,6 +1595,28 @@
           : '<span style="font-size:11px; color:var(--sub);">현금 탭에서 저축 리스트를 추가하세요.</span>';
       }
 
+      function renderRecSavingChips() {
+        const wrap = $('recSavingPickerWrap');
+        const chipsEl = $('recSavingChips');
+        const dl = $('savingMemoDatalist');
+        const accounts = normalizeSavingAccounts(state.savingAccounts);
+        if (dl) {
+          dl.innerHTML = accounts.map((a) => `<option value="${esc(a.name)}"></option>`).join('');
+        }
+        if (!wrap || !chipsEl) return;
+        const isSaving = ($('recType')?.value || 'expense') === 'saving';
+        wrap.style.display = isSaving ? 'block' : 'none';
+        if (!isSaving) return;
+        const curMemo = String($('recMemo')?.value || '').trim();
+        chipsEl.innerHTML = accounts.length
+          ? accounts.map((a) => {
+              const active = curMemo === a.name ? 'active' : '';
+              const badge = a.type ? `[${esc(a.type)}] ` : '';
+              return `<button type="button" class="chip ${active}" data-rec-sav-acc="${esc(a.name)}">${badge}${esc(a.name)}</button>`;
+            }).join('')
+          : '<span style="font-size:11px; color:var(--sub);">현금 탭에서 저축 리스트를 먼저 추가하세요.</span>';
+      }
+
       function closeSheet() {
         $('sheetBackdrop').setAttribute('data-open', 'false');
         $('sheetErr').textContent = '';
@@ -1576,11 +1631,12 @@
           ? String(existingEvent.date || state.selectedDate || fmtDate(new Date())).slice(0, 10)
           : (dateStr || state.selectedDate || fmtDate(new Date()));
         $('eventDate').value = targetDate;
+        $('eventEndDate').value = existingEvent ? String(existingEvent.end_date || '').slice(0, 10) : '';
         $('eventTime').value = existingEvent ? (existingEvent.time || '10:00') : '10:00';
         $('eventTitle').value = existingEvent ? (existingEvent.title || '') : '';
         $('eventMemo').value = existingEvent ? (existingEvent.memo || '') : '';
         $('eventErr').textContent = '';
-        setEventAuthor(existingEvent ? (existingEvent.author_name || '김종설') : state.eventAuthor);
+        setEventAuthor(existingEvent ? (existingEvent.author_name || '종설') : state.eventAuthor);
         $('eventBackdrop').setAttribute('data-open', 'true');
         syncBodyModalLock();
         setTimeout(() => $('eventTitle').focus(), 40);
@@ -1626,6 +1682,7 @@
         const t = $('recType').value || 'expense';
         const list = CATS_BY_TYPE[t] || CATS_BY_TYPE.expense;
         $('recCategory').innerHTML = list.map((c) => `<option value="${c}">${c}</option>`).join('');
+        renderRecSavingChips();
       }
 
       function isRecurringDismissed(recId, monthStr) {
@@ -1650,11 +1707,11 @@
             state.rows.push({
               id: `rec-${rec.id}-${monthStr}`,
               tx_date: txDate,
-              tx_type: rec.tx_type || 'expense',
-              category: rec.category || '기타',
+              tx_type: resolveRecurringTxType(rec),
+              category: rec.category || (resolveRecurringTxType(rec) === 'saving' ? '저축' : '기타'),
               payment_method: rec.payment_method || '자동이체',
               amount: Math.floor(Number(rec.amount) || 0),
-              author_name: rec.author_name || '김종설',
+              author_name: rec.author_name || '종설',
               memo: rec.memo ? `[고정] ${rec.memo}` : '[고정]',
               recurring_id: rec.id,
               recurring_month: monthStr,
@@ -1675,8 +1732,9 @@
           return;
         }
         $('recList').innerHTML = list.map((rec) => {
-          const meta = TYPE_META[rec.tx_type] || TYPE_META.expense;
-          const bCls = rec.tx_type === 'saving' ? 'sav' : rec.tx_type === 'income' ? 'inc' : 'exp';
+          const effType = resolveRecurringTxType(rec);
+          const meta = TYPE_META[effType] || TYPE_META.expense;
+          const bCls = effType === 'saving' ? 'sav' : effType === 'income' ? 'inc' : 'exp';
           const armed = state.armedDelete === `rec:${rec.id}`;
           return `
             <div class="rec-item">
@@ -1684,7 +1742,7 @@
                 <div class="tx-main">
                   <span class="rec-badge ${bCls}">매월 ${esc(rec.day)}일</span>${esc(rec.category)}${rec.memo ? ` <span class="tx-memo">· ${esc(rec.memo)}</span>` : ''}
                 </div>
-                <div class="tx-sub">${esc(meta.label)} · ${esc(rec.start_month || '전체')} ~ ${esc(rec.end_month || '무기한')} · ${esc(rec.payment_method || '자동이체')} · ${esc(rec.author_name || '김종설')}</div>
+                <div class="tx-sub">${esc(meta.label)} · ${esc(rec.start_month || '전체')} ~ ${esc(rec.end_month || '무기한')} · ${esc(rec.payment_method || '자동이체')} · ${esc(rec.author_name || '종설')}</div>
               </div>
               <div class="tx-right">
                 <span class="tx-amt ${meta.cls}">${meta.sign}${fmtWon(rec.amount)}</span>
@@ -1747,21 +1805,14 @@
         return { base, sepBase, totalInitialSaving, totalSaving, holdingCash, totalIncome, totalExpense, separateBalance };
       }
 
-      function renderCashCard() {
-        const box = $('cashBox');
-        if (!box) return;
-        const info = calcCashBalance();
-        $('cashTitle').textContent = `보유 현금: ${fmtWon(info.holdingCash)}`;
-        $('cashBaseText').textContent = `저축·예금 ${fmtWon(info.totalInitialSaving + info.totalSaving)}`;
-        $('cashDeltaText').textContent = `별도 잔액 ${info.separateBalance >= 0 ? fmtWon(info.separateBalance) : '-' + fmtWon(Math.abs(info.separateBalance))}`;
-      }
-
       function renderCashTab() {
         const info = calcCashBalance();
         $('ctSaving').textContent = fmtWon(info.holdingCash);
         $('ctCarry').textContent = fmtWon(info.separateBalance);
-        $('ctBaseNote').textContent = `저축·예금 합계: 기존 ${fmtWon(info.totalInitialSaving)} + 기록 ${fmtWon(info.totalSaving)}`;
-        $('ctFlowNote').textContent = `별도 잔액: 초기 ${fmtWon(info.sepBase)} + 수입 ${fmtWon(info.totalIncome)} - 지출 ${fmtWon(info.totalExpense)} - 저축 ${fmtWon(info.totalSaving)}`;
+        $('ctBaseNote').textContent = `기존 ${fmtWon(info.totalInitialSaving)} + ${fmtWon(info.totalSaving)}`;
+        const netFlow = info.totalIncome - info.totalExpense - info.totalSaving;
+        const flowSign = netFlow >= 0 ? '+' : '-';
+        $('ctFlowNote').textContent = `초기 ${fmtWon(info.sepBase)} ${flowSign} ${fmtWon(Math.abs(netFlow))}`;
 
         const accounts = normalizeSavingAccounts(state.savingAccounts);
         state.savingAccounts = accounts;
@@ -1770,7 +1821,6 @@
           .filter((r) => r.tx_type === 'saving')
           .sort((a, b) => String(b.tx_date).localeCompare(String(a.tx_date)));
 
-        // Group savings by account name (matching memo)
         const accMap = new Map();
         accounts.forEach((a) => accMap.set(a.name, { total: Number(a.initial_amount) || 0, count: Number(a.initial_count) || 0, initAmount: Number(a.initial_amount) || 0, initCount: Number(a.initial_count) || 0, isCustom: true, type: a.type || '적금', start_date: a.start_date || '', end_date: a.end_date || '' }));
         for (const r of savRows) {
@@ -1820,7 +1870,7 @@
                     const rest = raw.replace(/^\[고정\]\s*/, '').trim();
                     return `${hasFixed ? '<span class="tx-fixed-tag">고정</span>' : ''}${rest ? ` <span class="tx-memo">· ${esc(rest)}</span>` : ''}`;
                   })()}</div>
-                  <div class="tx-sub">${esc(r.tx_date)} · ${esc(r.payment_method || '자동이체')} · ${esc(r.author_name || '김종설')}</div>
+                  <div class="tx-sub">${esc(r.tx_date)} · ${esc(r.payment_method || '자동이체')} · ${esc(r.author_name || '종설')}</div>
                 </div>
                 <div class="tx-right">
                   <span class="tx-amt c-sav">+${fmtWon(r.amount)}</span>
@@ -1864,7 +1914,7 @@
         }
       }
 
-      function renderBudgetCard(monthKey, monthExpense) {
+      function renderBudgetCard(monthKey) {
         const box = $('budgetBox');
         if (!box) return;
         const budget = Number((state.budgets && state.budgets[monthKey]) || 0);
@@ -1928,27 +1978,8 @@
         $('sumExpense').textContent = fmtWon(expense);
         $('sumSaving').textContent = fmtWon(saving);
         $('sumBalance').textContent = fmtWon(income - expense - saving);
-        renderBudgetCard(month || fmtDate(new Date()).slice(0, 7), expense);
+        renderBudgetCard(month || fmtDate(new Date()).slice(0, 7));
 
-        const monthEvents = (state.events || [])
-          .filter((ev) => !month || String(ev.date || '').startsWith(month))
-          .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.time || '').localeCompare(String(b.time || '')));
-        if ($('sumSchedule')) $('sumSchedule').textContent = `${monthEvents.length}건`;
-        const schedBox = $('ledgerScheduleBox');
-        if (schedBox) {
-          schedBox.classList.toggle('show', Boolean(state.ledgerScheduleOpen));
-          if (state.ledgerScheduleOpen) {
-            $('ledgerScheduleTitle').textContent = `${month || '전체'} 일정 (${monthEvents.length}건)`;
-            $('ledgerScheduleList').innerHTML = monthEvents.length
-              ? monthEvents.map((ev) => `
-                  <div class="ledger-sched-item" data-jump-cal-date="${esc(ev.date)}">
-                    <div><strong>${esc(String(ev.date).slice(5))}</strong> ${esc(ev.time || '')} · ${esc(ev.title)}</div>
-                    <span style="color:var(--sub); font-size:11px;">${esc(ev.author_name || '')}</span>
-                  </div>
-                `).join('')
-              : '<div class="empty" style="padding:8px 4px;">이 달에 등록된 일정이 없습니다.</div>';
-          }
-        }
         $('txCount').textContent = `${filtered.length}건`;
 
         if (!filtered.length) {
@@ -1971,7 +2002,7 @@
             <div class="tx-item">
               <div>
                 <div class="tx-main">${esc(r.category)}${memoHtml}</div>
-                <div class="tx-sub">${esc(String(r.tx_date).slice(5))} · ${esc(r.payment_method || '카드')} · ${esc(r.author_name || '김종설')}</div>
+                <div class="tx-sub">${esc(String(r.tx_date).slice(5))} · ${esc(r.payment_method || '카드')} · ${esc(r.author_name || '종설')}</div>
               </div>
               <div class="tx-right">
                 <span class="tx-amt ${meta.cls}">${meta.sign}${fmtWon(r.amount)}</span>
@@ -2012,7 +2043,6 @@
         $('dSumSav').textContent = fmtWon(sav);
         $('dSavRate').textContent = `${savRate}%`;
 
-        // 카테고리별 집계
         const catMap = new Map();
         let typeTotal = 0;
         for (const r of scopeRows) {
@@ -2047,7 +2077,6 @@
           }).join('');
         }
 
-        // 연간 12개월 추이
         $('dashYearlyTitle').textContent = `${selYear}년 월별 추이 (지출 vs 저축)`;
         const yearRows = state.rows
           .filter((r) => author === 'all' || r.author_name === author)
@@ -2118,7 +2147,7 @@
             ? `${String(p.created_at || '').slice(0, 16).replace('T', ' ')} (수정됨)`
             : String(p.created_at || '').slice(0, 16).replace('T', ' ');
           if (isEditing) {
-            const curAuthor = p.author_name || '김종설';
+            const curAuthor = p.author_name || '종설';
             return `
               <div class="post-card ${isPinned ? 'pinned' : ''} editing" data-editing-card="${esc(p.id)}">
                 <div class="post-head">
@@ -2130,8 +2159,8 @@
                 </div>
                 <div class="post-inline-form">
                   <div class="chips" data-inline-author-group="${esc(p.id)}" style="margin-bottom:0;">
-                    <button type="button" class="chip ${curAuthor === '김종설' ? 'active' : ''}" data-inline-author="김종설">김종설</button>
-                    <button type="button" class="chip ${curAuthor === '조소정' ? 'active' : ''}" data-inline-author="조소정">조소정</button>
+                    <button type="button" class="chip ${curAuthor === '종설' ? 'active' : ''}" data-inline-author="종설">종설</button>
+                    <button type="button" class="chip ${curAuthor === '소정' ? 'active' : ''}" data-inline-author="소정">소정</button>
                   </div>
                   <input type="text" class="post-input" data-inline-title="${esc(p.id)}" value="${esc(p.title)}" placeholder="제목" />
                   <textarea class="post-inline-textarea" data-inline-body="${esc(p.id)}" placeholder="내용을 입력하세요.">${esc(p.body)}</textarea>
@@ -2153,11 +2182,107 @@
                   <button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-post="${esc(p.id)}">${armed ? '확인' : '삭제'}</button>
                 </div>
               </div>
-              <div class="post-meta">${esc(p.author_name || '김종설')} · ${esc(metaTime)}</div>
+              <div class="post-meta">${esc(p.author_name || '종설')} · ${esc(metaTime)}</div>
               <div class="post-body">${esc(p.body)}</div>
             </div>
           `;
         }).join('');
+      }
+
+      /* ========== 대한민국 공휴일 (2025~2028) ========== */
+      const KR_HOLIDAYS = {
+        // 2025년
+        '2025-01-01': '신정',
+        '2025-01-27': '임시공휴일',
+        '2025-01-28': '설날 연휴',
+        '2025-01-29': '설날',
+        '2025-01-30': '설날 연휴',
+        '2025-03-01': '삼일절',
+        '2025-03-03': '대체공휴일',
+        '2025-05-05': '어린이날·부처님오신날',
+        '2025-05-06': '대체공휴일',
+        '2025-06-06': '현충일',
+        '2025-08-15': '광복절',
+        '2025-10-03': '개천절',
+        '2025-10-05': '추석 연휴',
+        '2025-10-06': '추석',
+        '2025-10-07': '추석 연휴',
+        '2025-10-08': '대체공휴일',
+        '2025-10-09': '한글날',
+        '2025-12-25': '성탄절',
+        // 2026년
+        '2026-01-01': '신정',
+        '2026-02-16': '설날 연휴',
+        '2026-02-17': '설날',
+        '2026-02-18': '설날 연휴',
+        '2026-03-01': '삼일절',
+        '2026-03-02': '대체공휴일',
+        '2026-05-05': '어린이날',
+        '2026-05-24': '부처님오신날',
+        '2026-05-25': '대체공휴일',
+        '2026-06-03': '지방선거일',
+        '2026-06-06': '현충일',
+        '2026-08-15': '광복절',
+        '2026-08-17': '대체공휴일',
+        '2026-09-24': '추석 연휴',
+        '2026-09-25': '추석',
+        '2026-09-26': '추석 연휴',
+        '2026-10-03': '개천절',
+        '2026-10-05': '대체공휴일',
+        '2026-10-09': '한글날',
+        '2026-12-25': '성탄절',
+        // 2027년
+        '2027-01-01': '신정',
+        '2027-02-06': '설날 연휴',
+        '2027-02-07': '설날',
+        '2027-02-08': '설날 연휴',
+        '2027-02-09': '대체공휴일',
+        '2027-03-01': '삼일절',
+        '2027-05-05': '어린이날',
+        '2027-05-13': '부처님오신날',
+        '2027-06-06': '현충일',
+        '2027-08-15': '광복절',
+        '2027-08-16': '대체공휴일',
+        '2027-09-14': '추석 연휴',
+        '2027-09-15': '추석',
+        '2027-09-16': '추석 연휴',
+        '2027-10-03': '개천절',
+        '2027-10-04': '대체공휴일',
+        '2027-10-09': '한글날',
+        '2027-10-11': '대체공휴일',
+        '2027-12-25': '성탄절',
+        '2027-12-27': '대체공휴일',
+        // 2028년
+        '2028-01-01': '신정',
+        '2028-01-26': '설날 연휴',
+        '2028-01-27': '설날',
+        '2028-01-28': '설날 연휴',
+        '2028-03-01': '삼일절',
+        '2028-05-02': '부처님오신날',
+        '2028-05-05': '어린이날',
+        '2028-06-06': '현충일',
+        '2028-08-15': '광복절',
+        '2028-10-02': '추석 연휴',
+        '2028-10-03': '추석·개천절',
+        '2028-10-04': '추석 연휴',
+        '2028-10-05': '대체공휴일',
+        '2028-10-09': '한글날',
+        '2028-12-25': '성탄절'
+      };
+      function getHolidayName(dateStr) {
+        if (KR_HOLIDAYS[dateStr]) return KR_HOLIDAYS[dateStr];
+        const mmdd = String(dateStr || '').slice(5);
+        const fixed = {
+          '01-01': '신정',
+          '03-01': '삼일절',
+          '05-05': '어린이날',
+          '06-06': '현충일',
+          '08-15': '광복절',
+          '10-03': '개천절',
+          '10-09': '한글날',
+          '12-25': '성탄절'
+        };
+        return fixed[mmdd] || '';
       }
 
       /* ========== 탭 4: 캘린더 ========== */
@@ -2165,7 +2290,6 @@
         const y = state.calYear;
         const m = state.calMonth;
         $('calMonthLabel').textContent = `${y}년 ${m + 1}월`;
-        if ($('calMonthPicker')) $('calMonthPicker').value = `${y}-${pad2(m + 1)}`;
 
         const firstDay = new Date(y, m, 1);
         const startWeekday = firstDay.getDay();
@@ -2190,37 +2314,84 @@
           cells.push({ date: `${ny}-${pad2(nm)}-${pad2(nextIdx)}`, day: nextIdx, muted: true });
         }
 
-        $('calGrid').innerHTML = cells.map((c) => {
-          const dayEvents = state.events.filter((ev) => ev.date === c.date);
+        function isEventOnDate(ev, dateStr) {
+          const start = String(ev.date || '').slice(0, 10);
+          const end = String(ev.end_date || start).slice(0, 10);
+          return dateStr >= start && dateStr <= end;
+        }
+        function isEventInMonth(ev, monthPrefix) {
+          const start = String(ev.date || '').slice(0, 10);
+          const end = String(ev.end_date || start).slice(0, 10);
+          const mStart = `${monthPrefix}-01`;
+          const [my, mm] = monthPrefix.split('-').map(Number);
+          const mEnd = `${monthPrefix}-${pad2(new Date(my, mm, 0).getDate())}`;
+          return start <= mEnd && end >= mStart;
+        }
+
+        $('calGrid').innerHTML = cells.map((c, idx) => {
+          const dayEvents = state.events.filter((ev) => isEventOnDate(ev, c.date));
+          const holName = getHolidayName(c.date);
+          const dow = idx % 7;
           const dots = dayEvents.slice(0, 4).map((ev) =>
-            `<span class="cal-dot ${ev.author_name === '조소정' ? 'author-wife' : ''}"></span>`
+            `<span class="cal-dot ${ev.author_name === '소정' ? 'author-wife' : ''}"></span>`
           ).join('');
           const cls = [
             'cal-day',
             c.muted ? 'muted' : '',
+            holName ? 'holiday' : (dow === 0 ? 'sunday' : (dow === 6 ? 'saturday' : '')),
             c.date === todayStr ? 'today' : '',
             c.date === state.selectedDate ? 'selected' : ''
           ].filter(Boolean).join(' ');
-          return `<button type="button" class="${cls}" data-cal-date="${c.date}"><span>${c.day}</span><span class="cal-dots">${dots}</span></button>`;
+          const holHtml = holName ? `<span class="cal-hol-name" title="${esc(holName)}">${esc(holName)}</span>` : '';
+          return `<button type="button" class="${cls}" data-cal-date="${c.date}"><span>${c.day}</span>${holHtml}<span class="cal-dots">${dots}</span></button>`;
         }).join('');
 
-        const sel = state.selectedDate || todayStr;
-        $('selectedDateLabel').textContent = `${sel} 일정`;
-        const dayEvents = state.events
-          .filter((ev) => ev.date === sel)
-          .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+        const monthPrefix = `${y}-${pad2(m + 1)}`;
+        const monthEvents = state.events
+          .filter((ev) => isEventInMonth(ev, monthPrefix))
+          .sort((a, b) =>
+            String(a.date || '').localeCompare(String(b.date || '')) ||
+            String(a.time || '').localeCompare(String(b.time || ''))
+          );
 
-        if (!dayEvents.length) {
-          $('eventList').innerHTML = '<div class="empty">이 날짜에 등록된 일정이 없습니다. <strong>+ 일정 추가</strong>를 눌러 적어보세요.</div>';
+        $('selectedDateLabel').textContent = `${y}년 ${m + 1}월 일정 (${monthEvents.length}건)`;
+
+        const sel = state.selectedDate || todayStr;
+        const selHol = sel.startsWith(monthPrefix) ? getHolidayName(sel) : '';
+        const holBannerHtml = selHol ? `<div class="hol-banner">${esc(sel)} · ${esc(selHol)}</div>` : '';
+
+        if (!monthEvents.length) {
+          $('eventList').innerHTML = holBannerHtml + `<div class="empty">${y}년 ${m + 1}월에 등록된 일정이 없습니다. <strong>+ 일정 추가</strong>를 눌러 적어보세요.</div>`;
           return;
         }
 
-        $('eventList').innerHTML = dayEvents.map((ev) => {
+        const weekdaysKo = ['일', '월', '화', '수', '목', '금', '토'];
+        $('eventList').innerHTML = holBannerHtml + monthEvents.map((ev) => {
           const armed = state.armedDelete === `evt:${ev.id}`;
+          const startStr = String(ev.date || '').slice(0, 10);
+          const endStr = String(ev.end_date || '').slice(0, 10);
+          const [ey, em, ed] = startStr.split('-').map(Number);
+          const dowLabel = (!isNaN(ey) && !isNaN(em) && !isNaN(ed))
+            ? `(${weekdaysKo[new Date(ey, em - 1, ed).getDay()]})`
+            : '';
+          let rangeLabel = `${em}월 ${ed}일 ${dowLabel}`;
+          if (endStr && endStr > startStr) {
+            const [ny, nm, nd] = endStr.split('-').map(Number);
+            const ndow = (!isNaN(ny) && !isNaN(nm) && !isNaN(nd))
+              ? `(${weekdaysKo[new Date(ny, nm - 1, nd).getDay()]})`
+              : '';
+            rangeLabel = `${em}월 ${ed}일 ${dowLabel} ~ ${nm}월 ${nd}일 ${ndow}`;
+          }
+          const evHol = getHolidayName(startStr);
+          const isSelectedDay = isEventOnDate(ev, sel);
+          const dateBadgeStyle = isSelectedDay
+            ? 'display:inline-block; padding:1px 6px; border-radius:6px; background:var(--primary-bg); color:var(--primary); margin-right:4px;'
+            : 'display:inline-block; padding:1px 6px; border-radius:6px; background:var(--bg); color:var(--text); margin-right:4px;';
+          const holTag = evHol ? ` <span style="color:var(--expense); font-weight:800;">(${esc(evHol)})</span>` : '';
           return `
-            <div class="evt-item">
+            <div class="evt-item" style="${isSelectedDay ? 'background:rgba(37,99,235,0.04); border-radius:10px; padding:10px 6px; margin:2px -6px;' : ''}">
               <div>
-                <div class="evt-time">${esc(ev.time || '종일')} · ${esc(ev.author_name || '김종설')}</div>
+                <div class="evt-time"><span style="${dateBadgeStyle}">${rangeLabel}</span>${holTag} ${esc(ev.time || '종일')} · ${esc(ev.author_name || '종설')}</div>
                 <div class="evt-title">${esc(ev.title)}</div>
                 ${ev.memo ? `<div class="evt-sub">${esc(ev.memo)}</div>` : ''}
               </div>
@@ -2403,7 +2574,6 @@
         dragSrcBtn = null;
       });
 
-      // 모바일 터치 롱프레스(0.28초) 드래그 순서 변경
       let touchDragBtn = null;
       let touchTimer = null;
       let touchStartX = 0;
@@ -2523,6 +2693,7 @@
           persistAll();
           $('filterMonth').value = txDate.slice(0, 7);
           $('dashMonth').value = txDate.slice(0, 7);
+          syncMonthLabels();
           closeSheet();
           renderActiveTab();
           showToast(`${state.activeCategory} ${fmtWon(amount)} 수정됨`);
@@ -2542,6 +2713,7 @@
         persistAll();
         $('filterMonth').value = txDate.slice(0, 7);
         $('dashMonth').value = txDate.slice(0, 7);
+        syncMonthLabels();
         closeSheet();
         renderActiveTab();
         showToast(`${state.activeCategory} ${fmtWon(amount)} 저장됨`);
@@ -2573,6 +2745,7 @@
         if (!col) return;
         state.dashMode = 'month';
         $('dashMonth').value = col.dataset.jumpMonth;
+        syncMonthLabels();
         document.querySelectorAll('#dashModeChips .chip').forEach((c) => {
           c.classList.toggle('active', c.dataset.mode === 'month');
         });
@@ -2642,16 +2815,6 @@
         if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
         renderCalendar();
       });
-      if ($('calMonthPicker')) {
-        $('calMonthPicker').addEventListener('change', (e) => {
-          const val = String(e.target.value || '');
-          if (!/^\d{4}-\d{2}$/.test(val)) return;
-          const [yy, mm] = val.split('-').map(Number);
-          state.calYear = yy;
-          state.calMonth = mm - 1;
-          renderCalendar();
-        });
-      }
       $('calGrid').addEventListener('click', (e) => {
         const cell = e.target.closest('.cal-day[data-cal-date]');
         if (!cell) return;
@@ -2674,13 +2837,20 @@
       $('saveEventBtn').addEventListener('click', () => {
         const title = $('eventTitle').value.trim();
         const date = $('eventDate').value || state.selectedDate || fmtDate(new Date());
+        const endDateRaw = $('eventEndDate').value || '';
         if (!title) { $('eventErr').textContent = '일정 제목을 입력하세요.'; return; }
+        if (endDateRaw && endDateRaw < date) {
+          $('eventErr').textContent = '종료일은 시작일보다 빠를 수 없습니다.';
+          return;
+        }
+        const end_date = (endDateRaw && endDateRaw > date) ? endDateRaw : '';
         if (state.editingEventId) {
           const idx = state.events.findIndex((ev) => ev.id === state.editingEventId);
           if (idx !== -1) {
             state.events[idx] = {
               ...state.events[idx],
               date,
+              end_date,
               time: $('eventTime').value || '종일',
               title,
               memo: $('eventMemo').value.trim(),
@@ -2703,6 +2873,7 @@
         state.events.push({
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           date,
+          end_date,
           time: $('eventTime').value || '종일',
           title,
           memo: $('eventMemo').value.trim(),
@@ -2820,12 +2991,23 @@
         $('recEndMonth').value = '';
         $('recEditBadge').style.display = 'none';
         $('saveRecBtn').textContent = '고정 항목 저장';
+        renderRecSavingChips();
       }
       $('cancelRecBtn').addEventListener('click', () => {
         resetRecForm();
         $('recFormWrap').style.display = 'none';
       });
       $('recType').addEventListener('change', populateRecCategories);
+      $('recCategory').addEventListener('change', renderRecSavingChips);
+      $('recMemo').addEventListener('input', renderRecSavingChips);
+      if ($('recSavingChips')) {
+        $('recSavingChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.chip[data-rec-sav-acc]');
+          if (!chip) return;
+          $('recMemo').value = chip.dataset.recSavAcc;
+          renderRecSavingChips();
+        });
+      }
       $('saveRecBtn').addEventListener('click', () => {
         const amount = Math.floor(Number($('recAmount').value || 0));
         if (!amount || amount <= 0) { showToast('고정 금액을 1원 이상 입력하세요.'); return; }
@@ -2836,19 +3018,23 @@
           return;
         }
         const curMonth = $('filterMonth').value || fmtDate(new Date()).slice(0, 7);
+        const nextType = resolveRecurringTxType({
+          tx_type: $('recType').value || 'expense',
+          category: $('recCategory').value || '기타'
+        });
         if (state.editingRecId) {
           const idx = state.recurring.findIndex((r) => r.id === state.editingRecId);
           if (idx !== -1) {
             const prev = state.recurring[idx];
             state.recurring[idx] = {
               ...prev,
-              tx_type: $('recType').value || 'expense',
+              tx_type: nextType,
               day: Number($('recDay').value) || 1,
               start_month: startMonth,
               end_month: endMonth,
               category: $('recCategory').value || '기타',
               amount,
-              author_name: $('recAuthor').value || '김종설',
+              author_name: $('recAuthor').value || '종설',
               payment_method: $('recPayment').value || '자동이체',
               memo: $('recMemo').value.trim(),
               updated_at: new Date().toISOString()
@@ -2865,11 +3051,11 @@
               return {
                 ...r,
                 tx_date: `${mKey}-${pad2(d)}`,
-                tx_type: $('recType').value || 'expense',
+                tx_type: nextType,
                 category: $('recCategory').value || '기타',
                 payment_method: $('recPayment').value || '자동이체',
                 amount,
-                author_name: $('recAuthor').value || '김종설',
+                author_name: $('recAuthor').value || '종설',
                 memo: $('recMemo').value.trim() ? `[고정] ${$('recMemo').value.trim()}` : '[고정]'
               };
             });
@@ -2885,13 +3071,13 @@
         }
         const rec = {
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          tx_type: $('recType').value || 'expense',
+          tx_type: nextType,
           day: Number($('recDay').value) || 1,
           start_month: startMonth,
           end_month: endMonth,
           category: $('recCategory').value || '기타',
           amount,
-          author_name: $('recAuthor').value || '김종설',
+          author_name: $('recAuthor').value || '종설',
           payment_method: $('recPayment').value || '자동이체',
           memo: $('recMemo').value.trim(),
           active: true,
@@ -2914,16 +3100,18 @@
           if (!rec) return;
           populateRecDayOptions();
           state.editingRecId = id;
-          $('recType').value = rec.tx_type || 'expense';
+          $('recType').value = resolveRecurringTxType(rec);
           populateRecCategories();
           $('recDay').value = String(rec.day || 1);
           $('recStartMonth').value = rec.start_month || '';
-          $('recEndMonth').value = rec.end_month || ''; syncMonthLabels();
+          $('recEndMonth').value = rec.end_month || '';
+          syncMonthLabels();
           $('recCategory').value = rec.category || '기타';
           $('recAmount').value = String(rec.amount || '');
-          $('recAuthor').value = rec.author_name || '김종설';
+          $('recAuthor').value = rec.author_name || '종설';
           $('recPayment').value = rec.payment_method || '자동이체';
           $('recMemo').value = rec.memo || '';
+          renderRecSavingChips();
           $('recEditBadge').style.display = 'inline';
           $('saveRecBtn').textContent = '수정 저장';
           setRecCollapsed(false);
@@ -2939,8 +3127,6 @@
           if (state.editingRecId === id) resetRecForm();
         }, '고정 항목이 삭제되었습니다. (기존 내역은 유지됩니다)', renderLedger);
       });
-
-
 
       $('txList').addEventListener('click', (e) => {
         const editBtn = e.target.closest('[data-edit-tx]');
@@ -2965,6 +3151,7 @@
           state.rows = state.rows.filter((r) => r.id !== id);
         }, '내역이 삭제되었습니다.', renderLedger);
       });
+
       $('postList').addEventListener('click', (e) => {
         const pinBtn = e.target.closest('[data-pin-post]');
         if (pinBtn) {
@@ -3007,7 +3194,7 @@
           if (!nextTitle && !nextBody) { showToast('제목이나 내용을 입력하세요.'); return; }
           target.title = nextTitle || '메모';
           target.body = nextBody;
-          target.author_name = activeAuthorEl ? activeAuthorEl.dataset.inlineAuthor : (target.author_name || '김종설');
+          target.author_name = activeAuthorEl ? activeAuthorEl.dataset.inlineAuthor : (target.author_name || '종설');
           target.pinned = Boolean(pinEl && pinEl.checked);
           target.updated_at = new Date().toISOString();
           persistAll();
@@ -3039,6 +3226,7 @@
           if (state.editingPostId === id) resetPostComposer();
         }, '게시글이 삭제되었습니다.', renderPosts);
       });
+
       $('eventList').addEventListener('click', (e) => {
         const editBtn = e.target.closest('[data-edit-evt]');
         if (editBtn) {
@@ -3056,6 +3244,7 @@
           if (state.editingEventId === id) state.editingEventId = null;
         }, '일정이 삭제되었습니다.', () => { renderCalendar(); renderAlertBanner(); });
       });
+
       function onFoodDelClick(e) {
         const btn = e.target.closest('[data-del-food]');
         if (!btn) return;
@@ -3065,16 +3254,35 @@
       $('expiredList').addEventListener('click', onFoodDelClick);
       $('activeFoodList').addEventListener('click', onFoodDelClick);
 
+      function triggerManualRefresh() {
+        if (window.ourHomeSync && typeof window.ourHomeSync.pullAndApply === 'function') {
+          window.ourHomeSync.pullAndApply();
+          showToast('새로고침 중...');
+        } else {
+          showToast('동기화 준비 중입니다.');
+        }
+      }
       if ($('pullNowBtn')) {
-        $('pullNowBtn').addEventListener('click', () => {
-          if (window.ourHomeSync && typeof window.ourHomeSync.pullAndApply === 'function') {
-            window.ourHomeSync.pullAndApply();
+        $('pullNowBtn').addEventListener('click', triggerManualRefresh);
+      }
+      if ($('homeEmojiRefresh')) {
+        const emojiBtn = $('homeEmojiRefresh');
+        const triggerEmojiFeedback = () => {
+          emojiBtn.classList.add('pressed');
+          setTimeout(() => emojiBtn.classList.remove('pressed'), 140);
+          triggerManualRefresh();
+        };
+        emojiBtn.addEventListener('click', triggerEmojiFeedback);
+        emojiBtn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerEmojiFeedback();
           }
         });
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 7,
+          version: 8,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -3093,7 +3301,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v28-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v29-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -3117,8 +3325,8 @@
               if (Array.isArray(parsed.dismissedRecurringKeys)) {
                 state.dismissedRecurringKeys = Array.from(new Set([...state.dismissedRecurringKeys, ...parsed.dismissedRecurringKeys]));
               }
-              if (parsed.budgets && typeof parsed.budgets === "object") state.budgets = { ...state.budgets, ...parsed.budgets };
-              if (parsed.budgetCategories && typeof parsed.budgetCategories === "object") state.budgetCategories = { ...state.budgetCategories, ...parsed.budgetCategories };
+              if (parsed.budgets && typeof parsed.budgets === 'object') state.budgets = { ...state.budgets, ...parsed.budgets };
+              if (parsed.budgetCategories && typeof parsed.budgetCategories === 'object') state.budgetCategories = { ...state.budgetCategories, ...parsed.budgetCategories };
               if (parsed.cashBalanceBase !== undefined) state.cashBalanceBase = Math.floor(Number(parsed.cashBalanceBase || 0));
               if (parsed.separateBalanceBase !== undefined) state.separateBalanceBase = Math.floor(Number(parsed.separateBalanceBase || 0));
               if (Array.isArray(parsed.savingAccounts) && parsed.savingAccounts.length) state.savingAccounts = normalizeSavingAccounts([...normalizeSavingAccounts(state.savingAccounts), ...parsed.savingAccounts]);
@@ -3131,6 +3339,8 @@
               return;
             }
             persistAll();
+            renderSavingAccountChips();
+            renderRecSavingChips();
             renderActiveTab();
             showToast('데이터 병합 복원 완료');
           } catch (_) {
@@ -3145,8 +3355,7 @@
       $('filterAuthor').addEventListener('change', renderLedger);
       if ($('filterCategory')) $('filterCategory').addEventListener('change', renderLedger);
 
-
-      /* ========== 커스텀 월 설정 모달 (설정 · 취소, 삭제 없음) ========== */
+      /* ========== 커스텀 월 설정 모달 ========== */
       const mpState = {
         target: null,
         year: new Date().getFullYear(),
@@ -3257,7 +3466,7 @@
         openMonthPicker({ title: '조회 월 설정', currentValue: $('filterMonth').value, allowAll: true, allLabel: '전체 기간', target: 'filterMonth' });
       });
       $('dashMonthBtn').addEventListener('click', () => {
-        openMonthPicker({ title: '대시보드 월 설정', currentValue: $('dashMonth').value, allowAll: false, target: 'dashMonth' });
+        openMonthPicker({ title: '장부 월 설정', currentValue: $('dashMonth').value, allowAll: false, target: 'dashMonth' });
       });
       $('recStartMonthBtn').addEventListener('click', () => {
         openMonthPicker({ title: '시작 년월 설정', currentValue: $('recStartMonth').value, allowAll: false, target: 'recStartMonth' });
@@ -3345,10 +3554,9 @@
           persistAll();
           $('cashTabEditRow').classList.remove('show');
           renderCashTab();
-            showToast(`초기 별도 잔액 ${fmtWon(state.separateBalanceBase)} 저장됨`);
+          showToast(`초기 별도 잔액 ${fmtWon(state.separateBalanceBase)} 저장됨`);
         });
       }
-
 
       if ($('sheetSavingChips')) {
         $('sheetSavingChips').addEventListener('click', (e) => {
@@ -3434,7 +3642,8 @@
             persistAll();
             resetSavingAccountForm();
             renderCashTab();
-                renderSavingAccountChips();
+            renderSavingAccountChips();
+            renderRecSavingChips();
             showToast(`'${name}' 항목이 수정되었습니다.`);
             return;
           }
@@ -3443,7 +3652,8 @@
           persistAll();
           resetSavingAccountForm();
           renderCashTab();
-            renderSavingAccountChips();
+          renderSavingAccountChips();
+          renderRecSavingChips();
           showToast(`'${name}' 저축 리스트에 추가됨`);
         });
       }
@@ -3475,8 +3685,44 @@
           armOrDelete(`savacc:${name}`, () => {
             state.savingAccounts = normalizeSavingAccounts(state.savingAccounts).filter((a) => a.name !== name);
             if (state.editingSavingAccountName === name) resetSavingAccountForm();
+            renderSavingAccountChips();
+            renderRecSavingChips();
           }, `'${name}' 항목이 리스트에서 삭제되었습니다.`, renderCashTab);
         });
+      }
+
+      /* ========== 일정 탭 달력 좌우 슬라이드 (이전달 / 다음달) ========== */
+      const calGridEl = $('calGrid');
+      if (calGridEl) {
+        let calSwipeX = 0;
+        let calSwipeY = 0;
+        let calSwipeActive = false;
+
+        calGridEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) { calSwipeActive = false; return; }
+          const t = e.touches[0];
+          calSwipeX = t.clientX;
+          calSwipeY = t.clientY;
+          calSwipeActive = true;
+        }, { passive: true });
+
+        calGridEl.addEventListener('touchend', (e) => {
+          if (!calSwipeActive || !e.changedTouches.length) return;
+          calSwipeActive = false;
+          const t = e.changedTouches[0];
+          const dx = t.clientX - calSwipeX;
+          const dy = t.clientY - calSwipeY;
+          if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+          if (dx < 0) {
+            state.calMonth += 1;
+            if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+          } else {
+            state.calMonth -= 1;
+            if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+          }
+          renderCalendar();
+          showToast(`${state.calYear}년 ${state.calMonth + 1}월`);
+        }, { passive: true });
       }
 
       /* ========== 좌우 스와이프 탭 전환 ========== */
@@ -3532,7 +3778,7 @@
           const nextTab = TAB_ORDER[nextIdx];
           switchTab(nextTab);
           const tabNames = {
-            ledger: '가계부', cash: '현금', dash: '대시보드',
+            ledger: '가계부', cash: '현금', dash: '장부',
             board: '게시판', calendar: '일정', food: '유통기한'
           };
           showToast(tabNames[nextTab] || nextTab);
@@ -3554,7 +3800,6 @@
       state.cashBalanceBase = Math.floor(Number(loaded.cashBalanceBase || 0));
       state.separateBalanceBase = Math.floor(Number(loaded.separateBalanceBase || 0));
       state.savingAccounts = normalizeSavingAccounts(loaded.savingAccounts);
-      // 1회 마이그레이션: 기존 cashBalanceBase가 8,210,000원이고 separateBalanceBase가 0이면 별도 잔액으로 이관
       if (state.cashBalanceBase === 8210000 && state.separateBalanceBase === 0) {
         state.separateBalanceBase = 8210000;
         state.cashBalanceBase = 0;
@@ -3564,8 +3809,15 @@
       state.padOrder = loaded.padOrder || null;
       applyPadOrder();
       setFoodExpiryPlusDays(7);
-      renderLedger();
-      renderAlertBanner();
+      renderSavingAccountChips();
+      renderRecSavingChips();
+      let initialTab = 'ledger';
+      try {
+        const savedTab = String(window.localStorage.getItem('home_app_active_tab') || '').trim();
+        const validTabs = ['ledger', 'cash', 'dash', 'board', 'calendar', 'food'];
+        if (validTabs.includes(savedTab)) initialTab = savedTab;
+      } catch (_) {}
+      switchTab(initialTab);
     })();
   </script>
 
