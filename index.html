@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v24</title>
+  <title>우리집 앱 v25</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -557,6 +557,39 @@
     .post-meta { font-size: 11px; color: var(--sub); margin-top: 2px; }
     .post-body { font-size: 13px; line-height: 1.48; margin-top: 6px; white-space: pre-wrap; word-break: break-word; }
 
+
+    /* 가계부 일별 달력 (v25) */
+    .lcal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .lcal-day {
+      min-height: 52px; padding: 4px 2px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px;
+      cursor: pointer; font-size: 11.5px; font-weight: 700; min-width: 0;
+    }
+    .lcal-day.muted { opacity: 0.32; background: #f9fafb; }
+    .lcal-day.today { border-color: var(--primary); }
+    .lcal-day.sunday, .lcal-day.holiday { color: var(--expense); }
+    .lcal-day.saturday { color: var(--primary); }
+    .lcal-day.selected {
+      background: var(--primary); border-color: var(--primary); color: #fff !important;
+    }
+    .lcal-num { font-size: 11.5px; font-weight: 800; line-height: 1.1; }
+    .lcal-amt {
+      font-size: 8.5px; font-weight: 800; line-height: 1.05;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.04em;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .lcal-amt.exp { color: var(--expense); }
+    .lcal-amt.inc { color: var(--income); }
+    .lcal-amt.sav { color: var(--saving); }
+    .lcal-day.selected .lcal-amt { color: #e0e7ff !important; }
+    .lcal-day-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 8px; padding: 8px 10px; border-radius: 11px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 800;
+    }
+
     /* 일정 캘린더 */
     .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .cal-month { font-size: 16px; font-weight: 800; }
@@ -939,6 +972,29 @@
             </div>
           </div>
           <div id="recList"></div>
+        </div>
+      </section>
+
+      <section class="card" id="ledgerCalCard">
+        <div class="grid-title" style="margin-bottom:0;">
+          <span class="collapse-toggle" id="toggleLedgerCalBtn" role="button" tabindex="0" aria-expanded="true">
+            <span class="collapse-arrow" id="ledgerCalArrow">▼</span>
+            <span id="ledgerCalTitle">일별 사용 달력</span>
+          </span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span id="ledgerCalMonthTotal" style="font-size:11.5px; font-weight:800; color:var(--expense);">지출 0원</span>
+            <button type="button" class="btn-mini" id="ledgerCalClearDayBtn" style="display:none; height:24px; padding:0 7px; font-size:10.5px;">전체일</button>
+          </div>
+        </div>
+        <div class="rec-body" id="ledgerCalBody">
+          <div class="cal-weekdays" style="margin-bottom:4px;">
+            <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+          </div>
+          <div class="lcal-grid" id="ledgerCalGrid"></div>
+          <div class="lcal-day-bar" id="ledgerCalDayBar" style="display:none;">
+            <span id="ledgerCalDayLabel"></span>
+            <span id="ledgerCalDaySummary"></span>
+          </div>
         </div>
       </section>
 
@@ -1501,6 +1557,8 @@
         foodPlaceFilter: 'all',
         padOrder: null,
         padCollapsed: true,
+        ledgerCalCollapsed: false,
+        ledgerSelectedDate: '',
         activeTab: 'overview',
         memoryFallback: false,
         activeCategory: '육아',
@@ -2648,6 +2706,113 @@
       }
 
       /* ========== 탭 1: 가계부 렌더링 ========== */
+      function setLedgerCalCollapsed(collapsed) {
+        state.ledgerCalCollapsed = collapsed;
+        const body = $('ledgerCalBody');
+        const arrow = $('ledgerCalArrow');
+        const btn = $('toggleLedgerCalBtn');
+        if (body) body.classList.toggle('collapsed', collapsed);
+        if (arrow) arrow.textContent = collapsed ? '▶' : '▼';
+        if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
+      }
+
+      function renderLedgerCalendar(monthKey, baseRows) {
+        const card = $('ledgerCalCard');
+        const grid = $('ledgerCalGrid');
+        if (!card || !grid) return;
+
+        // 전체 기간일 때는 현재 달(또는 오늘 기준 월)을 달력으로 표시
+        const effectiveMonth = (monthKey && /^\d{4}-\d{2}$/.test(monthKey))
+          ? monthKey
+          : fmtDate(new Date()).slice(0, 7);
+        const [y, m] = effectiveMonth.split('-').map(Number);
+
+        // 일별 합계 집계 (작성자·카테고리 필터 반영)
+        const dailyMap = new Map();
+        let monthExpTotal = 0;
+        for (const r of (baseRows || [])) {
+          const dStr = String(r.tx_date || '').slice(0, 10);
+          if (!dStr.startsWith(effectiveMonth)) continue;
+          if (!dailyMap.has(dStr)) dailyMap.set(dStr, { exp: 0, inc: 0, sav: 0 });
+          const entry = dailyMap.get(dStr);
+          const amt = Number(r.amount) || 0;
+          if (r.tx_type === 'income') entry.inc += amt;
+          else if (r.tx_type === 'saving') entry.sav += amt;
+          else { entry.exp += amt; monthExpTotal += amt; }
+        }
+
+        if ($('ledgerCalTitle')) $('ledgerCalTitle').textContent = `${y}년 ${m}월 일별 사용 달력`;
+        if ($('ledgerCalMonthTotal')) $('ledgerCalMonthTotal').textContent = `지출 ${fmtWon(monthExpTotal)}`;
+
+        const sel = state.ledgerSelectedDate;
+        const hasSel = Boolean(sel && sel.startsWith(effectiveMonth));
+        if ($('ledgerCalClearDayBtn')) {
+          $('ledgerCalClearDayBtn').style.display = hasSel ? 'inline-flex' : 'none';
+        }
+
+        const firstDay = new Date(y, m - 1, 1);
+        const startWeekday = firstDay.getDay();
+        const daysInMonth = new Date(y, m, 0).getDate();
+        const prevDays = new Date(y, m - 1, 0).getDate();
+        const todayStr = fmtDate(new Date());
+
+        const cells = [];
+        for (let i = startWeekday - 1; i >= 0; i--) {
+          const d = prevDays - i;
+          const py = m === 1 ? y - 1 : y;
+          const pm = m === 1 ? 12 : m - 1;
+          cells.push({ date: `${py}-${pad2(pm)}-${pad2(d)}`, day: d, muted: true });
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          cells.push({ date: `${y}-${pad2(m)}-${pad2(d)}`, day: d, muted: false });
+        }
+        while (cells.length % 7 !== 0) {
+          const nextIdx = (cells.length - (startWeekday + daysInMonth)) + 1;
+          const ny = m === 12 ? y + 1 : y;
+          const nm = m === 12 ? 1 : m + 1;
+          cells.push({ date: `${ny}-${pad2(nm)}-${pad2(nextIdx)}`, day: nextIdx, muted: true });
+        }
+
+        grid.innerHTML = cells.map((c, idx) => {
+          const dow = idx % 7;
+          const holName = getHolidayName(c.date);
+          const stat = dailyMap.get(c.date);
+          const cls = [
+            'lcal-day',
+            c.muted ? 'muted' : '',
+            holName ? 'holiday' : (dow === 0 ? 'sunday' : (dow === 6 ? 'saturday' : '')),
+            c.date === todayStr ? 'today' : '',
+            hasSel && c.date === sel ? 'selected' : ''
+          ].filter(Boolean).join(' ');
+
+          let amtHtml = '';
+          if (stat) {
+            if (stat.exp > 0) amtHtml += `<span class="lcal-amt exp">${stat.exp.toLocaleString('ko-KR')}</span>`;
+            else if (stat.sav > 0) amtHtml += `<span class="lcal-amt sav">${stat.sav.toLocaleString('ko-KR')}</span>`;
+            else if (stat.inc > 0) amtHtml += `<span class="lcal-amt inc">+${stat.inc.toLocaleString('ko-KR')}</span>`;
+          }
+          return `<button type="button" class="${cls}" data-lcal-date="${c.date}"><span class="lcal-num">${c.day}</span>${amtHtml}</button>`;
+        }).join('');
+
+        const bar = $('ledgerCalDayBar');
+        if (bar) {
+          if (hasSel) {
+            const st = dailyMap.get(sel) || { exp: 0, inc: 0, sav: 0 };
+            const [, sm, sd] = sel.split('-').map(Number);
+            const parts = [];
+            if (st.exp > 0) parts.push(`<span class="c-exp">지출 ${fmtWon(st.exp)}</span>`);
+            if (st.inc > 0) parts.push(`<span class="c-inc">수입 ${fmtWon(st.inc)}</span>`);
+            if (st.sav > 0) parts.push(`<span class="c-sav">저축 ${fmtWon(st.sav)}</span>`);
+            $('ledgerCalDayLabel').textContent = `${sm}월 ${sd}일`;
+            $('ledgerCalDaySummary').innerHTML = parts.length ? parts.join(' · ') : '<span style="color:var(--sub);">내역 없음</span>';
+            bar.style.display = 'flex';
+          } else {
+            bar.style.display = 'none';
+          }
+        }
+      }
+
+
       function renderLedger() {
         const month = $('filterMonth').value;
         if (month) applyRecurringForMonth(month);
@@ -2675,9 +2840,17 @@
         $('sumBalance').textContent = fmtWon(income - expense - saving);
         renderBudgetCard(month || fmtDate(new Date()).slice(0, 7));
 
-        $('txCount').textContent = `${filtered.length}건`;
+        renderLedgerCalendar(month, filtered);
 
-        if (!filtered.length) {
+        const listRows = state.ledgerSelectedDate
+          ? filtered.filter((r) => String(r.tx_date || '').slice(0, 10) === state.ledgerSelectedDate)
+          : filtered;
+
+        $('txCount').textContent = state.ledgerSelectedDate
+          ? `${state.ledgerSelectedDate.slice(5)} · ${listRows.length}건`
+          : `${listRows.length}건`;
+
+        if (!listRows.length) {
           $('txList').innerHTML = '<div class="empty">선택한 조건의 내역이 없습니다. 위 버튼을 눌러 기록해 보세요.</div>';
           return;
         }
@@ -2689,7 +2862,7 @@
           const note = rest ? ` <span class="tx-memo">· ${esc(rest)}</span>` : '';
           return `${badge}${note}`;
         }
-        $('txList').innerHTML = filtered.map((r) => {
+        $('txList').innerHTML = listRows.map((r) => {
           const meta = TYPE_META[r.tx_type] || TYPE_META.expense;
           const armed = state.armedDelete === `tx:${r.id}`;
           const memoHtml = formatTxMemoHtml(r.memo, Boolean(r.recurring_id));
@@ -4215,7 +4388,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 24,
+          version: 25,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -4236,7 +4409,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v24-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v25-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -4289,6 +4462,39 @@
         reader.readAsText(file);
         e.target.value = '';
       });
+
+
+      /* ========== 가계부 일별 사용 달력 이벤트 (v25) ========== */
+      if ($('toggleLedgerCalBtn')) {
+        $('toggleLedgerCalBtn').addEventListener('click', () => {
+          setLedgerCalCollapsed(!state.ledgerCalCollapsed);
+        });
+        $('toggleLedgerCalBtn').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setLedgerCalCollapsed(!state.ledgerCalCollapsed);
+          }
+        });
+      }
+      if ($('ledgerCalGrid')) {
+        $('ledgerCalGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-lcal-date]');
+          if (!btn) return;
+          const clicked = btn.dataset.lcalDate;
+          if (state.ledgerSelectedDate === clicked) {
+            state.ledgerSelectedDate = '';
+          } else {
+            state.ledgerSelectedDate = clicked;
+          }
+          renderLedger();
+        });
+      }
+      if ($('ledgerCalClearDayBtn')) {
+        $('ledgerCalClearDayBtn').addEventListener('click', () => {
+          state.ledgerSelectedDate = '';
+          renderLedger();
+        });
+      }
 
       $('filterMonth').addEventListener('change', renderLedger);
       $('filterAuthor').addEventListener('change', renderLedger);
@@ -4380,6 +4586,7 @@
         const val = mpState.isAll ? '' : `${mpState.year}-${pad2(mpState.month)}`;
         if (mpState.target === 'filterMonth') {
           $('filterMonth').value = val;
+          state.ledgerSelectedDate = '';
           syncMonthLabels();
           renderLedger();
         } else if (mpState.target === 'dashMonth') {
