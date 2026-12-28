@@ -1,58 +1,58 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="ko">
-<머리>
- <meta charset=>UTF-8" />
- <meta 이름="viewport" 콘텐츠="width=장치 너비, 초기 스케일=1.0, viewport-fit=cover" />
- <title>우리집 앱 v19</title>
-  <스타일.>
- 루트 {
- --bg: #f3f5f8;
- --card: #ffffff;
- --텍스트: #191f28;
- --sub: #6b7684;
- --기본: #2563eb;
- --primary-bg: #eff6ff;
- --비용: #dc2626;
- --expense-bg: #fef2f2;
- --수입: #059669;
- --income-bg: #ecfdf5;
- --saving: #4f46e5;
- --saving-bg: #eef2ff;
- --위험: #dc2626;
- --danger-bg: #fef2f2;
- --위험 경계: #fec카카;
- --warn: #d97706;
- --warn-bg: #fffbeb;
- --경고 경계: #fde68a;
- --알겠습니다: #059669;
- --ok-bg: #ecfdf5;
- --border: #e5e7eb;
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>우리집 앱 v19</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --primary: #2563eb;
+      --primary-bg: #eff6ff;
+      --expense: #dc2626;
+      --expense-bg: #fef2f2;
+      --income: #059669;
+      --income-bg: #ecfdf5;
+      --saving: #4f46e5;
+      --saving-bg: #eef2ff;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --border: #e5e7eb;
     }
- * { 박스-sizing: 테두리-박스; -웹킷-탭-highlight-색상: 투명; }
- HTML, 본문 {
- 여백: 0; 패딩: 0; 배경: var(--bg); 색상: var(--text);
- 폰트 패밀리: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
     }
- 바디 { 패딩: 12 px 12 px 96 px; }
- 본문: modal 열기 {넘침}: 숨김; }
- .wrap {최대 너비: 540 px; 여백: 0 auto; }
- .카드 {
- 배경: var(--카드); 경계: 1 px 솔리드 var(--경계);
- 테두리 radius: 18 px; 패딩: 14 px; 여백 하단: 12 px;
+    body { padding: 12px 12px 96px; }
+    body.modal-open { overflow: hidden; }
+    .wrap { max-width: 540px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; margin-bottom: 12px;
     }
 
     /* 상단 헤더 */
- .header {디스플레이}: 플렉스; 정렬 items: 중심; 정당화 내용: 간격; 간격: 6 px; 플렉스 wrap: 나우랩; }
- .title { 여백: 0; 글꼴 크기: 17 px; 글꼴 무게: 800; 문자 spacing: -0.02em; 공백: 나우랩; 플렉스 shrink: 0; }
- .toolbar {디스플레이: 플렉스; 정렬 items: 중심; 간격: 4px; 플렉스 wrap: 나우랩; 플렉스 shrink: 0; }
- 입력, {} 선택
- 테두리: 1 px 솔리드 var(--경계); 테두리-radius: 10 px; 배경: #ffff; 색상: var(--텍스트);
- 글꼴 크기: 13 px; 패딩: 7 px 9 px; 높이: 34 px;
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
+    .title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; flex-shrink: 0; }
+    .toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; }
+    input, select {
+      border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text);
+      font-size: 13px; padding: 7px 9px; height: 34px;
     }
- .btn-미니 {
- 높이: 32 px; 패딩: 0 8 px; 경계-radius: 9 px; 경계: 1 px 솔리드 var(--경계);
- 배경: #f9fafb; 색상: var(--텍스트); 글꼴 크기: 11.5 px; 글꼴 무게: 700; 커서: 포인터;
- 화이트 스페이스: 나우랩; 디스플레이: 인라인 플렉스; 정렬-items: 센터; 정당화-콘텐츠: 센터;
+    .btn-mini {
+      height: 32px; padding: 0 8px; border-radius: 9px; border: 1px solid var(--border);
+      background: #f9fafb; color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; display: inline-flex; align-items: center; justify-content: center;
     }
     .btn-icon {
       width: 32px; height: 32px; padding: 0; border-radius: 9px;
@@ -1506,9 +1506,9 @@
       function mergeById(existing, incoming, normalizer) {
         const map = new Map();
         existing.forEach((item) => { if (item && item.id) map.set(item.id, item); });
- 들어오는.각자(원시) => {
- 구성 항목 = 노멀라이저 ? 노멀라이저(원시) : 원시;
- 만약 (항목 & item.id ) map.set(item.id , 항목);
+        incoming.forEach((raw) => {
+          const item = normalizer ? normalizer(raw) : raw;
+          if (item && item.id) map.set(item.id, item);
         });
         return Array.from(map.values());
       }
@@ -1542,51 +1542,51 @@
               padOrder: Array.isArray(parsed.padOrder) ? parsed.padOrder : null
             };
           }
- const 레거시 = window.localStorage.getItem('home_ledger_v2_rows');
-          한다면 (유산) {
- constarr = JSON.parse (레거시);
-            돌아가다 {
- 행: (Array.isArray(arr)) ? arr : [].map(normalize)Tx.filter(불리언),
- 반복: [], 비용프레셋: [], 게시물: [], 이벤트: [], 음식: []
- }
+          const legacy = window.localStorage.getItem('home_ledger_v2_rows');
+          if (legacy) {
+            const arr = JSON.parse(legacy);
+            return {
+              rows: (Array.isArray(arr) ? arr : []).map(normalizeTx).filter(Boolean),
+              recurring: [], expensePresets: [], posts: [], events: [], foods: []
+            };
           }
- {행: [], 반복: [], 비용프레셋: [], 게시물: [], 이벤트: [], 음식: [] };
-        } 또 만나 (_) {
- state.memoryFallback = true;
- ('스토리지 알림').textContent = '브라우저 저장소 접근이 제한되어 현재 탭 메모리로만 동작합니다. 백업 버튼을 자주 눌러주세요.';
- $('storageNotice')classList.add('show');
- {행: [], 반복: [], 비용프레셋: [], 게시물: [], 이벤트: [], 음식: [] };
+          return { rows: [], recurring: [], expensePresets: [], posts: [], events: [], foods: [] };
+        } catch (_) {
+          state.memoryFallback = true;
+          $('storageNotice').textContent = '브라우저 저장소 접근이 제한되어 현재 탭 메모리로만 동작합니다. 백업 버튼을 자주 눌러주세요.';
+          $('storageNotice').classList.add('show');
+          return { rows: [], recurring: [], expensePresets: [], posts: [], events: [], foods: [] };
         }
       }
 
-      기능. 빌드 스냅샷() {
-        돌아가다 {
- 행: state.rows,
- 반복: state.recurring,
- 해제된 반복 키: state.disposed 반복 키,
- 예산: 주.예산,
- 예산 카테고리: 주.예산 카테고리,
- cashBalanceBase: state.cashBalanceBase,
- separateBalanceBase: state.separateBalanceBase,
- 계정 저장: state.계정 저장,
- expositPresets: state.expositPresets,
- 게시물: 상태.게시물,
- 이벤트: 상태.events,
- 반복 이벤트: state.recurringEvents,
- 음식: 상태.음식,
- padOrder: state.padOrder,
- update_at: 새로운 날짜(.toISOString()
- }
+      function buildSnapshot() {
+        return {
+          rows: state.rows,
+          recurring: state.recurring,
+          dismissedRecurringKeys: state.dismissedRecurringKeys,
+          budgets: state.budgets,
+          budgetCategories: state.budgetCategories,
+          cashBalanceBase: state.cashBalanceBase,
+          separateBalanceBase: state.separateBalanceBase,
+          savingAccounts: state.savingAccounts,
+          expensePresets: state.expensePresets,
+          posts: state.posts,
+          events: state.events,
+          recurringEvents: state.recurringEvents,
+          foods: state.foods,
+          padOrder: state.padOrder,
+          updated_at: new Date().toISOString()
+        };
       }
 
-      기능. 지속모든.() {
- snapshot = 빌드스냅샷();
- 만약 (!state.memoryFallback) {
-          해라 {
- window.localStore.setItem(STATORY_KEY, JSON.stringify(스냅샷));
-          } 또 만나 (_) {
- state.memoryFallback = true;
- ('스토리지 알림').textContent = '저장 공간이 가득 차거나 제한되어 메모리 모드로 전환되었습니다.';
+      function persistAll() {
+        const snapshot = buildSnapshot();
+        if (!state.memoryFallback) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+          } catch (_) {
+            state.memoryFallback = true;
+            $('storageNotice').textContent = '저장 공간이 가득 차거나 제한되어 메모리 모드로 전환되었습니다.';
             $('storageNotice').classList.add('show');
           }
         }
@@ -2521,25 +2521,25 @@
         $('txCount').textContent = `${filtered.length}건`;
 
         if (!filtered.length) {
- ('txList').innerHTML = '<div class="empty">선택한 조건의 내역이 없습니다. 위 버튼을 눌러 기록해 보세요.</div>';
- 반환;
+          $('txList').innerHTML = '<div class="empty">선택한 조건의 내역이 없습니다. 위 버튼을 눌러 기록해 보세요.</div>';
+          return;
         }
- 함수 형식TxMemoHtml(memo, isRec) {
- constraw = String(메모 || '').trim();
- const에는 고정된 = Boolean(isRec) || /^\\[고정\\]/.test(raw);
- const rest = raw.replace(/^\[고정\\]\\s*/, '''.trim();
- const 배지 = hasFixed ? '<span class="tx-고정 태그">고정</span>' : '';
- const note = rest ? ' <span class="tx-memo">· ${esc(rest)}/<span>'' : '';
- '${badge}${노트}'를 반환합니다;
+        function formatTxMemoHtml(memo, isRec) {
+          const raw = String(memo || '').trim();
+          const hasFixed = Boolean(isRec) || /^\[고정\]/.test(raw);
+          const rest = raw.replace(/^\[고정\]\s*/, '').trim();
+          const badge = hasFixed ? `<span class="tx-fixed-tag">고정</span>` : '';
+          const note = rest ? ` <span class="tx-memo">· ${esc(rest)}</span>` : '';
+          return `${badge}${note}`;
         }
- ('txList').innerHTML = filtered.map(((r)) => {
- const meta = TYPE_META[r.tx_type] || TYPE_META.expose;
- const armed = state.armedlete === 'tx:${r.id }';
- const memoHtml = 형식TxMemoHtml(r.memo, Boolean(r.recurring_id));
-          돌아가다 `
- <div class="tx-아이템">
- <div>
- <div class="tx-main">${esc(r.category)}${emoHtml}<div>
+        $('txList').innerHTML = filtered.map((r) => {
+          const meta = TYPE_META[r.tx_type] || TYPE_META.expense;
+          const armed = state.armedDelete === `tx:${r.id}`;
+          const memoHtml = formatTxMemoHtml(r.memo, Boolean(r.recurring_id));
+          return `
+            <div class="tx-item">
+              <div>
+                <div class="tx-main">${esc(r.category)}${memoHtml}</div>
                 <div class="tx-sub">${esc(String(r.tx_date).slice(5))} · ${esc(r.payment_method || '카드')} · ${esc(r.author_name || '종설')}</div>
               </div>
               <div class="tx-right">
@@ -2582,26 +2582,26 @@
         $('dSavRate').textContent = `${savRate}%`;
 
         const catMap = new Map();
- typeTotal = 0을 입력합니다;
-        위해서 (컨스펙트 r 의 스코프로우) {
- (r. tx_type!== state.dashType)이 계속되면;
- constamt = Number(r. 금액) || 0;
- typeTotal += amt;
- catMap.set(r.category, (catMap.get(r.category)) || 0 + amt;
+        let typeTotal = 0;
+        for (const r of scopeRows) {
+          if (r.tx_type !== state.dashType) continue;
+          const amt = Number(r.amount) || 0;
+          typeTotal += amt;
+          catMap.set(r.category, (catMap.get(r.category) || 0) + amt);
         }
 
- const typeLabel = TYPE_META[state.dashType]label;
- $('dashCatTitle').텍스트 내용 = '${isMonth ? selMonth : '${selYear}년'} 카테고리별 ${typeLabel};
- ('dashTotalOut').텍스트 내용 = fmtWon (typeTotal);
+        const typeLabel = TYPE_META[state.dashType].label;
+        $('dashCatTitle').textContent = `${isMonth ? selMonth : `${selYear}년`} 카테고리별 ${typeLabel}`;
+        $('dashTotalOut').textContent = fmtWon(typeTotal);
 
- const sortedCats = Array.from(catMap.entries()).sort(((a, b) => b[1] - a[1]);
- 만약 (!sortedCats.length) {
- ('대시캣바').innerHTML = '<div class="empty">해당 기간의 ${typeLabel} 내역이 없습니다.</div>;
-        } 또 다른 {
- const maxVal = sortedCats [0][1] || 1;
- constitutefillCls = state.dashType === '저장' ? '저장' : state.dashType === '소득' ? '소득' : '';
- ('대시캣바').innerHTML = sortedCats.map([cat, amt]) => {
- const pct = type합계 > 0? math.round(((amt / typeTotal)) * 1000) / 10 : 0;
+        const sortedCats = Array.from(catMap.entries()).sort((a, b) => b[1] - a[1]);
+        if (!sortedCats.length) {
+          $('dashCatBars').innerHTML = `<div class="empty">해당 기간의 ${typeLabel} 내역이 없습니다.</div>`;
+        } else {
+          const maxVal = sortedCats[0][1] || 1;
+          const fillCls = state.dashType === 'saving' ? 'saving' : state.dashType === 'income' ? 'income' : '';
+          $('dashCatBars').innerHTML = sortedCats.map(([cat, amt]) => {
+            const pct = typeTotal > 0 ? Math.round((amt / typeTotal) * 1000) / 10 : 0;
             const width = Math.max(2, Math.round((amt / maxVal) * 100));
             return `
               <div class="bar-row">
@@ -2733,18 +2733,18 @@
         '2025-01-27': '임시공휴일',
         '2025-01-28': '설날 연휴',
         '2025-01-29': '설날',
- '2025-01-30': '설날 연휴',
- '2025-03-01': '삼일절',
- '2025-03-03': '대체공휴일',
- '2025-05-05': '어린이날·부처님오신날',
- '2025-05-06': '대체공휴일',
- '2025-06-06': '현충일',
- '2025-08-15': '광복절',
- '2025-10-03': '개천절',
- '2025-10-05': '추석 연휴',
- '2025-10-06': '추석',
- '2025-10-07': '추석 연휴',
- '2025-10-08': '대체공휴일',
+        '2025-01-30': '설날 연휴',
+        '2025-03-01': '삼일절',
+        '2025-03-03': '대체공휴일',
+        '2025-05-05': '어린이날·부처님오신날',
+        '2025-05-06': '대체공휴일',
+        '2025-06-06': '현충일',
+        '2025-08-15': '광복절',
+        '2025-10-03': '개천절',
+        '2025-10-05': '추석 연휴',
+        '2025-10-06': '추석',
+        '2025-10-07': '추석 연휴',
+        '2025-10-08': '대체공휴일',
         '2025-10-09': '한글날',
         '2025-12-25': '성탄절',
         '2026-01-01': '신정',
@@ -4427,36 +4427,36 @@
             populateExpPresetCategories();
             $('expPresetCatSelect').value = target.category;
             $('expPresetNameInput').value = target.name;
- $('expPresetEditBagge')style.display = 'inline';
- $('cancellExpPresetEditBtn')style.display = 'inline-플렉스';
- $('addExpPresetBtn')textContent = '수정 저장';
- ('expPresetNameInput').포커스 ();
- 반환;
+            $('expPresetEditBadge').style.display = 'inline';
+            $('cancelExpPresetEditBtn').style.display = 'inline-flex';
+            $('addExpPresetBtn').textContent = '수정 저장';
+            $('expPresetNameInput').focus();
+            return;
           }
- const btn = e.target.closest('[data-del-expreset];
- 만약 (!btn)이 돌아온다면;
- const id = btn.dataset.delExppreset;
- armOrDelete('expreset:${id}', () => {
- state.exposePresets = state.exposePresets.필터((p) => p.id !== id);
- (state.editExpPresetId === id) resetExpPresetForm();
- renderExposePresetChips();
- 렌더RecExpenseChips();
- }, '소비 리스트 항목이 삭제되었습니다.', renderSettingsTab);
- });
+          const btn = e.target.closest('[data-del-exppreset]');
+          if (!btn) return;
+          const id = btn.dataset.delExppreset;
+          armOrDelete(`exppreset:${id}`, () => {
+            state.expensePresets = state.expensePresets.filter((p) => p.id !== id);
+            if (state.editingExpPresetId === id) resetExpPresetForm();
+            renderExpensePresetChips();
+            renderRecExpenseChips();
+          }, '소비 리스트 항목이 삭제되었습니다.', renderSettingsTab);
+        });
       }
 
-      기능. setSavingListCollapse(붕괴된) {
- const body = ('saveListBody');
- const 화살표 = ('saveListArrow');
- const btn = ('toggleSavingListBtn');
- 만약 (!body)가 돌아온다면;
- body.classList.toggle('붕괴', 붕괴);
- if (arrow) 화살표.textcontent =가 무너졌나요? '▶' : '▼';
- (btn) btn.setAttribute('아리아 확장', 문자열(!collapsed));
+      function setSavingListCollapsed(collapsed) {
+        const body = $('savingListBody');
+        const arrow = $('savingListArrow');
+        const btn = $('toggleSavingListBtn');
+        if (!body) return;
+        body.classList.toggle('collapsed', collapsed);
+        if (arrow) arrow.textContent = collapsed ? '▶' : '▼';
+        if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
       }
-      한다면 ($('토글세이빙리스트Btn')) {
- $('toggleSavingListBtn').addEventListener('클릭', () => {
- constant isCollapsed = ('saveListBody')classList.contains('collapsed');
+      if ($('toggleSavingListBtn')) {
+        $('toggleSavingListBtn').addEventListener('click', () => {
+          const isCollapsed = $('savingListBody').classList.contains('collapsed');
           setSavingListCollapsed(!isCollapsed);
         });
         $('toggleSavingListBtn').addEventListener('keydown', (e) => {
@@ -4528,90 +4528,90 @@
           }
           if (state.savingAccounts.some((a) => a.name === name)) { showToast('이미 등록된 항목입니다.'); return; }
           state.savingAccounts.push({ name, type, start_date, end_date, initial_count, initial_amount });
- persistAll();
- 계정 양식 재설정;
- renderCashTab();
- 렌더세이빙계정칩();
- renderRecSavingChips();
- showToast(`'${name}' 저축 리스트에 추가됨`);
- });
+          persistAll();
+          resetSavingAccountForm();
+          renderCashTab();
+          renderSavingAccountChips();
+          renderRecSavingChips();
+          showToast(`'${name}' 저축 리스트에 추가됨`);
+        });
       }
-      한다면 ($('ctAccountSummaryList')) {
- $('ctAccountSummaryList').addEventListener('클릭', (e) => {
- const editBtn = e.target.closest('[data-edit-savacc]';
-          한다면 (편집Btn) {
- const name = editBtn.dataset.editSavacc;
- state.savingAccounts = 정상적인 절약Accounts (state.savingAccounts);
- const acc = state.savingAccounts.find((a) => a.name === name);
- 만약 (!acc)가 돌아온다면;
- state.편집SavingAccountName = name;
- $('새 저축 계좌')입력').값 = acc.name ;
- ('newSavingTypeSelect').값 = acc.type || '적금';
- ('새로운 저장 시작 입력').값 = acc.start_date || '';
- ('새로운 저장 끝 입력').값 = acc.end_date || '';
- 만약 ($('newSavingInitCountInput') ('newSavingInitCountInput') ('newSavingInitCountInput').값 = acc.initial_count ? 문자열(acc.initial_count) : '';
- 만약 ($('newSavingInitAmountInput') ('newSavingInitAmountInput') ('newSavingInitAmountInput').값 = acc.initial_금액 ? 문자열(acc.initial_alume) : '';
- $('savEditBagge')style.display = 'inline';
- $('cancellSavingEditBtn')style.display = 'inline-플렉스';
- $('addSavingAccountBtn')textContent = '수정 저장';
- setSavingListCollapsed(거짓);
- $('새 저축 계좌')입력').포커스 ();
- 반환;
+      if ($('ctAccountSummaryList')) {
+        $('ctAccountSummaryList').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-savacc]');
+          if (editBtn) {
+            const name = editBtn.dataset.editSavacc;
+            state.savingAccounts = normalizeSavingAccounts(state.savingAccounts);
+            const acc = state.savingAccounts.find((a) => a.name === name);
+            if (!acc) return;
+            state.editingSavingAccountName = name;
+            $('newSavingAccountInput').value = acc.name;
+            $('newSavingTypeSelect').value = acc.type || '적금';
+            $('newSavingStartInput').value = acc.start_date || '';
+            $('newSavingEndInput').value = acc.end_date || '';
+            if ($('newSavingInitCountInput')) $('newSavingInitCountInput').value = acc.initial_count ? String(acc.initial_count) : '';
+            if ($('newSavingInitAmountInput')) $('newSavingInitAmountInput').value = acc.initial_amount ? String(acc.initial_amount) : '';
+            $('savEditBadge').style.display = 'inline';
+            $('cancelSavingEditBtn').style.display = 'inline-flex';
+            $('addSavingAccountBtn').textContent = '수정 저장';
+            setSavingListCollapsed(false);
+            $('newSavingAccountInput').focus();
+            return;
           }
- const btn = e.target.closest('[data-del-savacc]';
- 만약 (!btn)이 돌아온다면;
- const 이름 = btn.dataset.delSavacc;
- armOrDelete('savac:${name}', () => {
- state.savingAccounts = 정상적인 절약Accounts (state.savingAccounts).필터((a) => a.name !== 이름);
- (state.editSavingAccountName === name) resetSavingAccountForm();
- 렌더세이빙계정칩();
- renderRecSavingChips();
- }, `'${name}' 항목이 리스트에서 삭제되었습니다.`, renderCashTab);
- });
+          const btn = e.target.closest('[data-del-savacc]');
+          if (!btn) return;
+          const name = btn.dataset.delSavacc;
+          armOrDelete(`savacc:${name}`, () => {
+            state.savingAccounts = normalizeSavingAccounts(state.savingAccounts).filter((a) => a.name !== name);
+            if (state.editingSavingAccountName === name) resetSavingAccountForm();
+            renderSavingAccountChips();
+            renderRecSavingChips();
+          }, `'${name}' 항목이 리스트에서 삭제되었습니다.`, renderCashTab);
+        });
       }
 
       /* ========== 일정 탭 달력 좌우 슬라이드 (이전달 / 다음달) ========== */
- const calGridEl = $('calGrid');
-      한다면 (calGridEl) {
- let calSwipeX = 0;
- let calSwipeY = 0;
- calSwipeActive = false를 허용합니다;
+      const calGridEl = $('calGrid');
+      if (calGridEl) {
+        let calSwipeX = 0;
+        let calSwipeY = 0;
+        let calSwipeActive = false;
 
- calGridEl.addEventListener('touchstart', (e) => {
- 만약 (예: touches.length!== 1) {calSwipeActive = false; 반환; }
- const t = e. touches[0];
- calSwipeX = t.clientX;
- calSwipeY = t.클라이언트Y;
- calSwipeActive = true;
- }, {passive: true };
+        calGridEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) { calSwipeActive = false; return; }
+          const t = e.touches[0];
+          calSwipeX = t.clientX;
+          calSwipeY = t.clientY;
+          calSwipeActive = true;
+        }, { passive: true });
 
- calGridEl.addEventListener('touchend', (e) => {
- 만약 (!calSwipeActive ||!e.변경된 경우Touchs.length) 반환;
- calSwipeActive = 거짓;
- const t = e. changed터치[0];
- const dx = t.c라이언트X - calSwipeX;
- const dy = t.클라이언트Y - calSwipeY;
- 만약 (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3)이 반환된다면;
- 만약 (dx < 0) {
- state.calMonth += 1;
- 만약 (state.calMonth > 11) {state.calMonth = 0; state.calYear += 1; }
-          } 또 다른 {
- state.calMonth -= 1;
- 만약 (state.calMonth < 0) {state.calMonth = 11; state.calYear -= 1; }
+        calGridEl.addEventListener('touchend', (e) => {
+          if (!calSwipeActive || !e.changedTouches.length) return;
+          calSwipeActive = false;
+          const t = e.changedTouches[0];
+          const dx = t.clientX - calSwipeX;
+          const dy = t.clientY - calSwipeY;
+          if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+          if (dx < 0) {
+            state.calMonth += 1;
+            if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+          } else {
+            state.calMonth -= 1;
+            if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
           }
- 렌더 캘린더();
- showToast('${state.calYear}년 ${state.calMonth + 1}월');
- }, {passive: true };
+          renderCalendar();
+          showToast(`${state.calYear}년 ${state.calMonth + 1}월`);
+        }, { passive: true });
       }
 
       /* ========== 종합 대시보드 바로가기 클릭 ========== */
-      한다면 ($('패널 overview')) {
- $('패널 개요').AddEventListener('클릭', (e) => {
- const target = e.target.closest('[data-ov-go]';
- 만약 (!타겟)이 돌아온다면;
- const 탭 = target.dataset.ovGo;
- 만약 (탭 === 'calendar') {
- const now = 새 날짜();
+      if ($('panel-overview')) {
+        $('panel-overview').addEventListener('click', (e) => {
+          const target = e.target.closest('[data-ov-go]');
+          if (!target) return;
+          const tab = target.dataset.ovGo;
+          if (tab === 'calendar') {
+            const now = new Date();
             state.calYear = now.getFullYear();
             state.calMonth = now.getMonth();
             state.selectedDate = fmtDate(now);
@@ -4635,162 +4635,162 @@
         return false;
       }
 
- constwrapEl = 문서.쿼리 선택기(.wrap');
-      한다면 (랩엘) {
- wrapEl.addEventListener('touchstart', (e) => {
- 만약 (예: touches.length!== 1) { 스와이프추적 = 거짓; 반환; }
- swipeBlocked =는 swipeBlockedTarget(예: target)입니다;
- 만약 (스와이프 차단됨) { 스와이프추적 = 거짓; 반환; }
- const t = e. touches[0];
- 스와이프StartX = t.c라이언트X;
- 스와이프StartY = t.클라이언트Y;
- 스와이프 트래킹 = true;
- }, {passive: true };
+      const wrapEl = document.querySelector('.wrap');
+      if (wrapEl) {
+        wrapEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) { swipeTracking = false; return; }
+          swipeBlocked = isSwipeBlockedTarget(e.target);
+          if (swipeBlocked) { swipeTracking = false; return; }
+          const t = e.touches[0];
+          swipeStartX = t.clientX;
+          swipeStartY = t.clientY;
+          swipeTracking = true;
+        }, { passive: true });
 
- wrapEl.addEventListener('touchmove', (e) => {
- (!swipeTracking || e.touches.length!== 1) 반환되는 경우;
- 만약 (isTouchDragging || dragSrcBtn) { 스와이프트래킹 = 거짓; 반환; }
- const t = e. touches[0];
- const dx = t.c라이언트X - 스와이프StartX;
- const dy = t.c라이언트Y - 스와이프시작Y;
- 만약 (Math.abs(dy) > 28 & Math.abs(dy) > Math.abs(dx) * 1.2) {
- 스와이프 트래킹 = 거짓;
+        wrapEl.addEventListener('touchmove', (e) => {
+          if (!swipeTracking || e.touches.length !== 1) return;
+          if (isTouchDragging || dragSrcBtn) { swipeTracking = false; return; }
+          const t = e.touches[0];
+          const dx = t.clientX - swipeStartX;
+          const dy = t.clientY - swipeStartY;
+          if (Math.abs(dy) > 28 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+            swipeTracking = false;
           }
- }, {passive: true };
+        }, { passive: true });
 
- wrapEl.addEventListener('touchend', (e) => {
- 만약 (!swipeTracking ||!e.변경된 경우Touchs.length) 반환;
- 스와이프 트래킹 = 거짓;
- (isTouchDragging || dragSrcBtn)이 반환되는 경우;
- const t = e. changed터치[0];
- const dx = t.c라이언트X - 스와이프StartX;
- const dy = t.c라이언트Y - 스와이프시작Y;
- (Math.abs(dx) < 68 || Math.abs(dx) < Math.abs(dy) * 1.45)가 반환되는 경우;
+        wrapEl.addEventListener('touchend', (e) => {
+          if (!swipeTracking || !e.changedTouches.length) return;
+          swipeTracking = false;
+          if (isTouchDragging || dragSrcBtn) return;
+          const t = e.changedTouches[0];
+          const dx = t.clientX - swipeStartX;
+          const dy = t.clientY - swipeStartY;
+          if (Math.abs(dx) < 68 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
 
- curIdx = TAB_ORDER.indexOf(state.activeTab)를 구성합니다;
- (curIdx === -1) 반환되는 경우;
- const nextIdx = dx < 0 ? curIdx + 1 : curIdx - 1;
- (nextIdx < 0 || nextIdx >= TAB_ORDER.length) 반환되는 경우;
- const nextTab = TAB_ORDER [nextIdx];
- 스위치탭(다음 탭);
- const tabNames = {
- 개요: '대시보드', 원장: '가계부', 현금: '현금', 대시: '장부',
- 보드: '게시판', 달력: '일정', 음식: '유통기한'
- }
- showToast(탭Names[다음 탭] || 다음 탭);
- }, {passive: true };
+          const curIdx = TAB_ORDER.indexOf(state.activeTab);
+          if (curIdx === -1) return;
+          const nextIdx = dx < 0 ? curIdx + 1 : curIdx - 1;
+          if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) return;
+          const nextTab = TAB_ORDER[nextIdx];
+          switchTab(nextTab);
+          const tabNames = {
+            overview: '대시보드', ledger: '가계부', cash: '현금', dash: '장부',
+            board: '게시판', calendar: '일정', food: '유통기한'
+          };
+          showToast(tabNames[nextTab] || nextTab);
+        }, { passive: true });
       }
 
- 이번 달 const = fMTDate(새 날짜()).슬라이스 (0, 7);
- $('filterMonth')값 = 이번 달;
- $('dashMonth').값 = 이번 달;
- syncMonthLabels();
- const loaded = loadAll();
- state.rows = loaded.rows;
- state.recurring = 로드됨.recurring || [];
- state.dismissedRecurringKeys = loaded.dismissedRecurringKeys || [];
- 상태.게시물 = 로드됨.게시물;
- state.events = 로드됨.events;
- state.recurringEvents = loaded.recurringEvents || [];
- 상태.예산 = 로드됨.예산 || {};
- 상태.예산 카테고리 = 로드됨.예산 카테고리 || {};
- state.cashBalanceBase = Math.floor(Number(loaded.cashBalanceBase || 0);
- state.separateBalanceBase = Math.floor(Number(로드됨).separBalanceBase || 0);
- state.savingAccounts = 정규화SavingAccounts(로드된.savingAccounts);
- state.exposePresets = 정규화ExpositPresets(loaded.exposePresets);
- 만약 (state.cashBalanceBase === 8210000 & & state.separateBalanceBase === 0) {
- state.separateBalanceBase = 8210000;
- state.cashBalanceBase = 0;
- persistAll();
+      const thisMonth = fmtDate(new Date()).slice(0, 7);
+      $('filterMonth').value = thisMonth;
+      $('dashMonth').value = thisMonth;
+      syncMonthLabels();
+      const loaded = loadAll();
+      state.rows = loaded.rows;
+      state.recurring = loaded.recurring || [];
+      state.dismissedRecurringKeys = loaded.dismissedRecurringKeys || [];
+      state.posts = loaded.posts;
+      state.events = loaded.events;
+      state.recurringEvents = loaded.recurringEvents || [];
+      state.budgets = loaded.budgets || {};
+      state.budgetCategories = loaded.budgetCategories || {};
+      state.cashBalanceBase = Math.floor(Number(loaded.cashBalanceBase || 0));
+      state.separateBalanceBase = Math.floor(Number(loaded.separateBalanceBase || 0));
+      state.savingAccounts = normalizeSavingAccounts(loaded.savingAccounts);
+      state.expensePresets = normalizeExpensePresets(loaded.expensePresets);
+      if (state.cashBalanceBase === 8210000 && state.separateBalanceBase === 0) {
+        state.separateBalanceBase = 8210000;
+        state.cashBalanceBase = 0;
+        persistAll();
       }
- 상태.음식 = 적재됨.음식;
- state.padOrder = 로드됨.padOrder || null;
- PadOrder() 적용;
- setFoodExpiryPlusDays(7);
- 렌더세이빙계정칩();
- renderRecSavingChips();
- renderExposePresetChips();
- 렌더RecExpenseChips();
- initialTab = 'overview';
-      해라 {
- const saveTab = String(window.localStorage.getItem('home_app_active_tab')) || trim();
- constvalidTabs = ['overview', 'ledger', '현금', 'dash', '보드', 'calendar', 'settings', '음식', 'settings'];
- (유효한Tabs.include(저장된Tab)) initialTab = saveTab인 경우;
-      } 또 만나 (_) {}
- 스위치 탭(초기 탭);
- })();
- </대본>
+      state.foods = loaded.foods;
+      state.padOrder = loaded.padOrder || null;
+      applyPadOrder();
+      setFoodExpiryPlusDays(7);
+      renderSavingAccountChips();
+      renderRecSavingChips();
+      renderExpensePresetChips();
+      renderRecExpenseChips();
+      let initialTab = 'overview';
+      try {
+        const savedTab = String(window.localStorage.getItem('home_app_active_tab') || '').trim();
+        const validTabs = ['overview', 'ledger', 'cash', 'dash', 'board', 'calendar', 'food', 'settings'];
+        if (validTabs.includes(savedTab)) initialTab = savedTab;
+      } catch (_) {}
+      switchTab(initialTab);
+    })();
+  </script>
 
- <스크립트 타입="module">
- "https://esm.sh/ @supabase/supabase-js@2"에서 {createC라이언트} 가져오기;
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
- const SUPABASE_URL = "https://vigvvklbastixkryuwpe.supabase.co ";
- const SUPABASE_ANON_KEY = "sb_publishable_Dpis5xMj7jsXakWBhH-0VQ_qqB0KHA3";
- 컨스턴트 룸_ID = "우리 홈 앱";
+    const SUPABASE_URL = "https://vigvvklbastixkryuwpe.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Dpis5xMj7jsXakWBhH-0VQ_qqB0KHA3";
+    const ROOM_ID = "our-home-app";
 
- const supabase = createC라이언트(SUPABASE_URL, SUPABASE_ANON_KEY);
- const statusEl = document.getElementById("syncStatus");
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const statusEl = document.getElementById("syncStatus");
 
- 기능. setSyncText(본문) {
- 만약 (statusEl) statusEl.textContent = text;
+    function setSyncText(text) {
+      if (statusEl) statusEl.textContent = text;
     }
 
- 비동기 기능. 풀스테이트() {
- const {data, error } = 대기 supabase
- .from ("home_app_state")
- .select ("payload, update_at")
- .eq("room_id", ROOM_ID)
- .아마도 싱글();
-      한다면 (오류) {
- console.error("Supabase pull error:", error);
- setSyncText("수신 오류");
- null 반환;
+    async function pullState() {
+      const { data, error } = await supabase
+        .from("home_app_state")
+        .select("payload, updated_at")
+        .eq("room_id", ROOM_ID)
+        .maybeSingle();
+      if (error) {
+        console.error("Supabase pull error:", error);
+        setSyncText("수신 오류");
+        return null;
       }
- 데이터를 반환하시겠습니까?페이로드 ?? 널;
+      return data?.payload ?? null;
     }
 
- 비동기 기능. 푸시스테이트(페이로드) {
- setSyncText("저장 중...")...");
- const { error } = 대기 첨자
- .from ("home_app_state")
- .upert({ room_id: ROOM_ID, payload, update_at: new Date(.toISOString() }), {onConflict: "room_id" });
-      한다면 (오류) {
- console.error("Supbase 푸시 오류:", 오류);
- setSyncText("업로드 실패");
- 반환;
+    async function pushState(payload) {
+      setSyncText("저장 중...");
+      const { error } = await supabase
+        .from("home_app_state")
+        .upsert({ room_id: ROOM_ID, payload, updated_at: new Date().toISOString() }, { onConflict: "room_id" });
+      if (error) {
+        console.error("Supabase push error:", error);
+        setSyncText("업로드 실패");
+        return;
       }
- setSyncText("연동됨");
+      setSyncText("연동됨");
     }
 
- 비동기 기능. 당기고 적용하기() {
- const 원격의  = wait pullState();
- 만약 (remote & & type of window.homeApplyRemote === "기능") {
- window.homeApplyRemote(원격);
- setSyncText("연동됨");
- } 그 외 {
- setSyncText("방 대기");
- }
- }
+    async function pullAndApply() {
+      const remote = await pullState();
+      if (remote && typeof window.ourHomeApplyRemote === "function") {
+        window.ourHomeApplyRemote(remote);
+        setSyncText("연동됨");
+      } else {
+        setSyncText("방 대기");
+      }
+    }
 
- window.우리HomeSync = { pullState, pushState, pullAndApply};
- 당기고 적용하기();
+    window.ourHomeSync = { pullState, pushState, pullAndApply };
+    pullAndApply();
 
- 기초
- .채널 (" 아워 홈 앱룸")
- .온(
- "postgres_changes",
- { 이벤트: "*", 스키마: "public", 테이블: "home_app_state", 필터: 'room_id=eq.${룸}_ID}' },
- (ev) => {
- const nextPayload = ev.new?페이로드;
- 만약 (다음 Payload & & 유형의 창.homeApplyRemote === "기능") {
- window.homeApplyRemote(다음 페이로드);
- setSyncText("실시간 반영");
- }
- }
- )
- .subscribe((상태) => {
- (상태 === "SUBSCRIBEED") setSyncText("연동됨")인 경우;
- });
- </script>
+    supabase
+      .channel("our-home-app-room")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "home_app_state", filter: `room_id=eq.${ROOM_ID}` },
+        (ev) => {
+          const nextPayload = ev.new?.payload;
+          if (nextPayload && typeof window.ourHomeApplyRemote === "function") {
+            window.ourHomeApplyRemote(nextPayload);
+            setSyncText("실시간 반영");
+          }
+        }
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") setSyncText("연동됨");
+      });
+  </script>
 </body>
 </html>
