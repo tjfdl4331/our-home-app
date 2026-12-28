@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v12</title>
+  <title>우리집 앱 v14</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -61,6 +61,11 @@
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .btn-icon:active { background: #e5e7eb; }
+    .btn-icon.active {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+      color: var(--primary);
+    }
     .btn-mini:active { background: #e5e7eb; }
     #homeEmojiRefresh {
       transition: transform 0.08s ease, opacity 0.08s ease;
@@ -239,6 +244,13 @@
     .sav-type-badge.deposit { background: #ecfdf5; color: #047857; }
     .sav-type-badge.installment { background: #eef2ff; color: #4338ca; }
     .sav-type-badge.other { background: #f3f4f6; color: #4b5563; }
+    .exp-preset-chip {
+      border: 1.5px solid var(--danger-border); background: #fff; color: var(--expense);
+      border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .exp-preset-chip.active {
+      border-color: var(--expense); background: var(--expense-bg); color: var(--expense);
+    }
     .rec-form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
     .rec-form-grid > *, .rec-form-grid label { min-width: 0; }
     .rec-form-grid input, .rec-form-grid select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
@@ -531,8 +543,9 @@
         <h1 class="title"><span id="homeEmojiRefresh" role="button" tabindex="0" title="새로고침" aria-label="새로고침" style="cursor:pointer; display:inline-block; user-select:none;">🏠👨👩👧</span> 우리집 앱</h1>
         <div class="toolbar">
           <span class="sync-pill" id="syncStatus">동기화 대기</span>
-          <button type="button" class="btn-mini" id="exportBtn">백업</button>
-          <button type="button" class="btn-mini" id="importBtn">복원</button>
+          <button type="button" class="btn-icon" id="exportBtn" title="백업" aria-label="백업">📤</button>
+          <button type="button" class="btn-icon" id="importBtn" title="복원" aria-label="복원">📥</button>
+          <button type="button" class="btn-icon" id="settingsBtn" title="설정" aria-label="설정">⚙️</button>
           <button type="button" class="btn-icon" id="pullNowBtn" title="새로고침" aria-label="새로고침"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
           <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
         </div>
@@ -689,6 +702,10 @@
               <div style="font-size:11px; font-weight:700; color:var(--saving); margin-bottom:4px;">현금 탭 저축 리스트 (터치 시 이름 자동 입력)</div>
               <div class="chips" id="recSavingChips" style="margin-bottom:0;"></div>
             </div>
+            <div id="recExpensePickerWrap" style="display:none; margin-bottom:8px;">
+              <div style="font-size:11px; font-weight:700; color:var(--expense); margin-bottom:4px;">설정 탭 소비 리스트 (터치 시 메모 자동 입력)</div>
+              <div class="chips" id="recExpenseChips" style="margin-bottom:0;"></div>
+            </div>
             <input type="text" id="recMemo" class="post-input" list="savingMemoDatalist" placeholder="이름/메모 (예: 청약통장, 정기예금, 아파트 관리비)" style="margin-bottom:8px;" />
             <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center;">
               <span id="recEditBadge" style="margin-right:auto; font-size:11.5px; font-weight:800; color:var(--primary); display:none;">수정 중</span>
@@ -739,11 +756,11 @@
         </div>
         <div class="summary-2" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="stat" style="background:var(--saving-bg); padding:12px 8px;">
-            <div class="stat-label">보유 현금 (저축·예금)</div>
+            <div class="stat-label">보유 현금</div>
             <div class="stat-val c-sav" id="ctSaving" style="font-size:16px;">0원</div>
           </div>
           <div class="stat" style="background:var(--bg); padding:12px 8px;">
-            <div class="stat-label">별도 잔액 (수입-지출-저축)</div>
+            <div class="stat-label">별도 잔액</div>
             <div class="stat-val" id="ctCarry" style="font-size:16px;">0원</div>
           </div>
         </div>
@@ -1026,6 +1043,38 @@
         <div id="activeFoodList"></div>
       </section>
     </div>
+
+    <!-- 탭 6: 설정 (상단 톱니바퀴 ⚙️ 버튼으로 진입) -->
+    <div class="tab-panel" id="panel-settings">
+      <section class="card">
+        <div class="grid-title" style="margin-bottom:8px;">
+          <span>⚙️ 설정 · 소비 리스트 관리</span>
+          <button type="button" class="btn-mini" id="closeSettingsBtn">돌아가기</button>
+        </div>
+        <p style="margin:0 0 12px; font-size:12px; color:var(--sub); line-height:1.45;">
+          원터치 기록의 빨간 소비 항목(식비, 육아, 용돈 등)을 눌렀을 때 자동으로 뜰 자주 쓰는 메모/항목 리스트를 관리합니다.
+        </p>
+
+        <div style="background:var(--bg); border-radius:12px; padding:10px; margin-bottom:12px;">
+          <div class="rec-form-grid" style="margin-bottom:6px;">
+            <select id="expPresetCatSelect" aria-label="소비 카테고리" style="height:34px; font-size:12.5px;"></select>
+            <input type="text" id="expPresetNameInput" placeholder="항목 이름 (예: 점심, 기저귀, 종설 용돈)" style="height:34px; font-size:13px;" />
+          </div>
+          <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center;">
+            <span id="expPresetEditBadge" style="margin-right:auto; font-size:11.5px; font-weight:800; color:var(--expense); display:none;">수정 중</span>
+            <button type="button" class="btn-mini" id="cancelExpPresetEditBtn" style="display:none; height:32px; padding:0 10px; font-size:12px;">취소</button>
+            <button type="button" class="primary-btn" id="addExpPresetBtn" style="height:32px; padding:0 14px; font-size:12px; background:var(--expense);">리스트 추가</button>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; font-size:12px; font-weight:800; color:var(--sub);">
+          <span id="expPresetListTitle">전체 소비 리스트</span>
+          <span id="expPresetCount">0개</span>
+        </div>
+        <div class="chips" id="expPresetFilterChips" style="margin-bottom:8px;"></div>
+        <div id="expPresetList"></div>
+      </section>
+    </div>
   </div><!-- /.wrap -->
 
   <!-- 일정 추가 모달 -->
@@ -1101,6 +1150,10 @@
         <div style="font-size:11px; font-weight:700; color:var(--saving); margin-bottom:4px;">어떤 저축인가요? (터치 시 메모에 자동 입력)</div>
         <div class="chips" id="sheetSavingChips" style="margin-bottom:0;"></div>
       </div>
+      <div id="expensePresetPickerWrap" style="display:none; margin-bottom:8px;">
+        <div style="font-size:11px; font-weight:700; color:var(--expense); margin-bottom:4px;">자주 쓰는 항목 (터치 시 메모에 자동 입력)</div>
+        <div class="chips" id="sheetExpenseChips" style="margin-bottom:0;"></div>
+      </div>
       <datalist id="savingMemoDatalist"></datalist>
       <div class="meta-row">
         <select id="sheetPayment" aria-label="결제수단">
@@ -1159,6 +1212,10 @@
         cashBalanceBase: 0,
         separateBalanceBase: 0,
         savingAccounts: [],
+        expensePresets: [],
+        expPresetFilterCat: 'all',
+        editingExpPresetId: null,
+        lastNonSettingsTab: 'ledger',
         posts: [],
         events: [],
         foods: [],
@@ -1235,6 +1292,30 @@
         return Array.from(map.values());
       }
 
+      function normalizeExpensePreset(p) {
+        if (!p || typeof p !== 'object') return null;
+        const category = String(p.category || '').trim();
+        const name = String(p.name || '').trim();
+        if (!category || !name) return null;
+        return {
+          id: String(p.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
+          category,
+          name
+        };
+      }
+
+      function normalizeExpensePresets(list) {
+        if (!Array.isArray(list)) return [];
+        const map = new Map();
+        for (const item of list) {
+          const norm = normalizeExpensePreset(item);
+          if (!norm) continue;
+          const key = `${norm.category}::${norm.name}`;
+          if (!map.has(key)) map.set(key, norm);
+        }
+        return Array.from(map.values());
+      }
+
       function normalizeTx(r) {
         if (!r || typeof r !== 'object') return null;
         const amount = Math.floor(Number(r.amount || 0));
@@ -1295,6 +1376,7 @@
               cashBalanceBase: Math.floor(Number(parsed.cashBalanceBase || 0)),
               separateBalanceBase: Math.floor(Number(parsed.separateBalanceBase || 0)),
               savingAccounts: normalizeSavingAccounts(parsed.savingAccounts),
+              expensePresets: normalizeExpensePresets(parsed.expensePresets),
               posts: Array.isArray(parsed.posts) ? parsed.posts : [],
               events: Array.isArray(parsed.events) ? parsed.events : [],
               foods,
@@ -1306,15 +1388,15 @@
             const arr = JSON.parse(legacy);
             return {
               rows: (Array.isArray(arr) ? arr : []).map(normalizeTx).filter(Boolean),
-              recurring: [], posts: [], events: [], foods: []
+              recurring: [], expensePresets: [], posts: [], events: [], foods: []
             };
           }
-          return { rows: [], recurring: [], posts: [], events: [], foods: [] };
+          return { rows: [], recurring: [], expensePresets: [], posts: [], events: [], foods: [] };
         } catch (_) {
           state.memoryFallback = true;
           $('storageNotice').textContent = '브라우저 저장소 접근이 제한되어 현재 탭 메모리로만 동작합니다. 백업 버튼을 자주 눌러주세요.';
           $('storageNotice').classList.add('show');
-          return { rows: [], recurring: [], posts: [], events: [], foods: [] };
+          return { rows: [], recurring: [], expensePresets: [], posts: [], events: [], foods: [] };
         }
       }
 
@@ -1328,6 +1410,7 @@
           cashBalanceBase: state.cashBalanceBase,
           separateBalanceBase: state.separateBalanceBase,
           savingAccounts: state.savingAccounts,
+          expensePresets: state.expensePresets,
           posts: state.posts,
           events: state.events,
           foods: state.foods,
@@ -1362,6 +1445,7 @@
         state.cashBalanceBase = Math.floor(Number(remote.cashBalanceBase || 0));
         state.separateBalanceBase = Math.floor(Number(remote.separateBalanceBase || 0));
         state.savingAccounts = normalizeSavingAccounts(remote.savingAccounts);
+        state.expensePresets = normalizeExpensePresets(remote.expensePresets);
         state.posts = Array.isArray(remote.posts) ? remote.posts : [];
         state.events = Array.isArray(remote.events) ? remote.events : [];
         state.foods = Array.isArray(remote.foods) ? remote.foods : [];
@@ -1380,6 +1464,8 @@
         }
         renderSavingAccountChips();
         renderRecSavingChips();
+        renderExpensePresetChips();
+        renderRecExpenseChips();
         renderActiveTab();
       }
       window.ourHomeApplyRemote = applyRemotePayload;
@@ -1494,17 +1580,21 @@
           case 'board': renderPosts(); break;
           case 'calendar': renderCalendar(); break;
           case 'food': renderFoods(); break;
+          case 'settings': renderSettingsTab(); break;
         }
       }
 
       function switchTab(tab) {
+        if (tab !== 'settings') state.lastNonSettingsTab = tab;
         state.activeTab = tab;
         try { window.localStorage.setItem('home_app_active_tab', tab); } catch (_) {}
         document.querySelectorAll('#tabBar .tab-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.tab === tab);
         });
-        ['ledger', 'cash', 'dash', 'board', 'calendar', 'food'].forEach((name) => {
-          $('panel-' + name).classList.toggle('active', name === tab);
+        if ($('settingsBtn')) $('settingsBtn').classList.toggle('active', tab === 'settings');
+        ['ledger', 'cash', 'dash', 'board', 'calendar', 'food', 'settings'].forEach((name) => {
+          const p = $('panel-' + name);
+          if (p) p.classList.toggle('active', name === tab);
         });
         renderActiveTab();
       }
@@ -1573,6 +1663,7 @@
           setAuthor(state.activeAuthor);
         }
         renderSavingAccountChips();
+        renderExpensePresetChips();
         $('sheetBackdrop').setAttribute('data-open', 'true');
         syncBodyModalLock();
       }
@@ -1595,6 +1686,21 @@
           : '<span style="font-size:11px; color:var(--sub);">현금 탭에서 저축 리스트를 추가하세요.</span>';
       }
 
+      function renderExpensePresetChips() {
+        const wrap = $('expensePresetPickerWrap');
+        const chipsEl = $('sheetExpenseChips');
+        if (!wrap || !chipsEl) return;
+        const isExp = state.activeType === 'expense';
+        wrap.style.display = isExp ? 'block' : 'none';
+        if (!isExp) return;
+        const presets = normalizeExpensePresets(state.expensePresets)
+          .filter((p) => p.category === state.activeCategory);
+        const curMemo = String($('sheetMemo').value || '').trim();
+        chipsEl.innerHTML = presets.length
+          ? presets.map((p) => `<button type="button" class="exp-preset-chip ${curMemo === p.name ? 'active' : ''}" data-exp-preset="${esc(p.name)}">${esc(p.name)}</button>`).join('')
+          : '<span style="font-size:11px; color:var(--sub);">우측 상단 ⚙️ 설정에서 리스트를 추가할 수 있습니다.</span>';
+      }
+
       function renderRecSavingChips() {
         const wrap = $('recSavingPickerWrap');
         const chipsEl = $('recSavingChips');
@@ -1615,6 +1721,22 @@
               return `<button type="button" class="chip ${active}" data-rec-sav-acc="${esc(a.name)}">${badge}${esc(a.name)}</button>`;
             }).join('')
           : '<span style="font-size:11px; color:var(--sub);">현금 탭에서 저축 리스트를 먼저 추가하세요.</span>';
+      }
+
+      function renderRecExpenseChips() {
+        const wrap = $('recExpensePickerWrap');
+        const chipsEl = $('recExpenseChips');
+        if (!wrap || !chipsEl) return;
+        const isExp = ($('recType')?.value || 'expense') === 'expense';
+        wrap.style.display = isExp ? 'block' : 'none';
+        if (!isExp) return;
+        const selCat = $('recCategory')?.value || '';
+        const presets = normalizeExpensePresets(state.expensePresets)
+          .filter((p) => p.category === selCat);
+        const curMemo = String($('recMemo')?.value || '').trim();
+        chipsEl.innerHTML = presets.length
+          ? presets.map((p) => `<button type="button" class="exp-preset-chip ${curMemo === p.name ? 'active' : ''}" data-rec-exp-preset="${esc(p.name)}">${esc(p.name)}</button>`).join('')
+          : '<span style="font-size:11px; color:var(--sub);">해당 카테고리에 등록된 소비 리스트가 없습니다.</span>';
       }
 
       function closeSheet() {
@@ -1683,6 +1805,7 @@
         const list = CATS_BY_TYPE[t] || CATS_BY_TYPE.expense;
         $('recCategory').innerHTML = list.map((c) => `<option value="${c}">${c}</option>`).join('');
         renderRecSavingChips();
+        renderRecExpenseChips();
       }
 
       function isRecurringDismissed(recId, monthStr) {
@@ -1912,6 +2035,72 @@
           });
           $('ctMonthTable').innerHTML = rowsHtml.reverse().join('');
         }
+      }
+
+      /* ========== 탭 6: 설정 (소비 리스트 관리) ========== */
+      function populateExpPresetCategories() {
+        const sel = $('expPresetCatSelect');
+        if (!sel) return;
+        if (!sel.options.length) {
+          sel.innerHTML = EXPENSE_BUDGET_CATS.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        }
+      }
+
+      function resetExpPresetForm() {
+        state.editingExpPresetId = null;
+        if ($('expPresetNameInput')) $('expPresetNameInput').value = '';
+        if ($('expPresetEditBadge')) $('expPresetEditBadge').style.display = 'none';
+        if ($('cancelExpPresetEditBtn')) $('cancelExpPresetEditBtn').style.display = 'none';
+        if ($('addExpPresetBtn')) $('addExpPresetBtn').textContent = '리스트 추가';
+      }
+
+      function renderSettingsTab() {
+        populateExpPresetCategories();
+        state.expensePresets = normalizeExpensePresets(state.expensePresets);
+
+        const filterWrap = $('expPresetFilterChips');
+        if (filterWrap) {
+          const allCats = ['all', ...EXPENSE_BUDGET_CATS];
+          filterWrap.innerHTML = allCats.map((c) => {
+            const active = state.expPresetFilterCat === c;
+            const label = c === 'all' ? '전체' : c;
+            return `<button type="button" class="chip ${active ? 'active' : ''}" data-exp-filter-cat="${esc(c)}">${esc(label)}</button>`;
+          }).join('');
+        }
+
+        const filtered = state.expensePresets
+          .filter((p) => state.expPresetFilterCat === 'all' || p.category === state.expPresetFilterCat)
+          .sort((a, b) => {
+            const ci = EXPENSE_BUDGET_CATS.indexOf(a.category) - EXPENSE_BUDGET_CATS.indexOf(b.category);
+            if (ci !== 0) return ci;
+            return a.name.localeCompare(b.name, 'ko');
+          });
+
+        if ($('expPresetListTitle')) {
+          $('expPresetListTitle').textContent = state.expPresetFilterCat === 'all'
+            ? '전체 소비 리스트'
+            : `${state.expPresetFilterCat} 리스트`;
+        }
+        if ($('expPresetCount')) $('expPresetCount').textContent = `${filtered.length}개`;
+
+        const listEl = $('expPresetList');
+        if (!listEl) return;
+        listEl.innerHTML = filtered.length
+          ? filtered.map((p) => {
+              const armed = state.armedDelete === `exppreset:${p.id}`;
+              return `
+                <div class="tx-item">
+                  <div>
+                    <div class="tx-main"><span class="rec-badge exp">${esc(p.category)}</span>${esc(p.name)}</div>
+                  </div>
+                  <div class="tx-right">
+                    <button type="button" class="edit-btn" data-edit-exppreset="${esc(p.id)}">수정</button>
+                    <button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-exppreset="${esc(p.id)}">${armed ? '확인' : '삭제'}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="empty">등록된 소비 리스트가 없습니다. 위에서 항목을 추가해 보세요.</div>';
       }
 
       function renderBudgetCard(monthKey) {
@@ -2191,7 +2380,6 @@
 
       /* ========== 대한민국 공휴일 (2025~2028) ========== */
       const KR_HOLIDAYS = {
-        // 2025년
         '2025-01-01': '신정',
         '2025-01-27': '임시공휴일',
         '2025-01-28': '설날 연휴',
@@ -2210,7 +2398,6 @@
         '2025-10-08': '대체공휴일',
         '2025-10-09': '한글날',
         '2025-12-25': '성탄절',
-        // 2026년
         '2026-01-01': '신정',
         '2026-02-16': '설날 연휴',
         '2026-02-17': '설날',
@@ -2231,7 +2418,6 @@
         '2026-10-05': '대체공휴일',
         '2026-10-09': '한글날',
         '2026-12-25': '성탄절',
-        // 2027년
         '2027-01-01': '신정',
         '2027-02-06': '설날 연휴',
         '2027-02-07': '설날',
@@ -2252,7 +2438,6 @@
         '2027-10-11': '대체공휴일',
         '2027-12-25': '성탄절',
         '2027-12-27': '대체공휴일',
-        // 2028년
         '2028-01-01': '신정',
         '2028-01-26': '설날 연휴',
         '2028-01-27': '설날',
@@ -2482,6 +2667,17 @@
         const btn = e.target.closest('.tab-btn[data-tab]');
         if (btn) switchTab(btn.dataset.tab);
       });
+      if ($('settingsBtn')) {
+        $('settingsBtn').addEventListener('click', () => {
+          if (state.activeTab === 'settings') switchTab(state.lastNonSettingsTab || 'ledger');
+          else switchTab('settings');
+        });
+      }
+      if ($('closeSettingsBtn')) {
+        $('closeSettingsBtn').addEventListener('click', () => {
+          switchTab(state.lastNonSettingsTab || 'ledger');
+        });
+      }
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -2992,20 +3188,35 @@
         $('recEditBadge').style.display = 'none';
         $('saveRecBtn').textContent = '고정 항목 저장';
         renderRecSavingChips();
+        renderRecExpenseChips();
       }
       $('cancelRecBtn').addEventListener('click', () => {
         resetRecForm();
         $('recFormWrap').style.display = 'none';
       });
       $('recType').addEventListener('change', populateRecCategories);
-      $('recCategory').addEventListener('change', renderRecSavingChips);
-      $('recMemo').addEventListener('input', renderRecSavingChips);
+      $('recCategory').addEventListener('change', () => {
+        renderRecSavingChips();
+        renderRecExpenseChips();
+      });
+      $('recMemo').addEventListener('input', () => {
+        renderRecSavingChips();
+        renderRecExpenseChips();
+      });
       if ($('recSavingChips')) {
         $('recSavingChips').addEventListener('click', (e) => {
           const chip = e.target.closest('.chip[data-rec-sav-acc]');
           if (!chip) return;
           $('recMemo').value = chip.dataset.recSavAcc;
           renderRecSavingChips();
+        });
+      }
+      if ($('recExpenseChips')) {
+        $('recExpenseChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.exp-preset-chip[data-rec-exp-preset]');
+          if (!chip) return;
+          $('recMemo').value = chip.dataset.recExpPreset;
+          renderRecExpenseChips();
         });
       }
       $('saveRecBtn').addEventListener('click', () => {
@@ -3112,6 +3323,7 @@
           $('recPayment').value = rec.payment_method || '자동이체';
           $('recMemo').value = rec.memo || '';
           renderRecSavingChips();
+          renderRecExpenseChips();
           $('recEditBadge').style.display = 'inline';
           $('saveRecBtn').textContent = '수정 저장';
           setRecCollapsed(false);
@@ -3267,22 +3479,22 @@
       }
       if ($('homeEmojiRefresh')) {
         const emojiBtn = $('homeEmojiRefresh');
-        const triggerEmojiFeedback = () => {
-          emojiBtn.classList.add('pressed');
-          setTimeout(() => emojiBtn.classList.remove('pressed'), 140);
-          triggerManualRefresh();
-        };
-        emojiBtn.addEventListener('click', triggerEmojiFeedback);
-        emojiBtn.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            triggerEmojiFeedback();
+ const triggerEmojiFeedback = () => {
+ emojiBtn.classList.add('pressed');
+ setTimeout(() => emojiBtn.classList.remove('pressed'), 140);
+ triggerManualRefresh();
+ };
+ emojiBtn.addEventListener('click', triggerEmojiFeedback);
+ emojiBtn.addEventListener('keydown', (e) => {
+ if (e.key === 'Enter' || e.key === ' ') {
+ e.preventDefault();
+ triggerEmojiFeedback();
           }
-        });
+ });
       }
-      $('exportBtn').addEventListener('click', () => {
-        const payload = {
-          version: 8,
+ $('exportBtn').addEventListener('click', () => {
+ const payload = {
+          version: 14,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -3292,6 +3504,7 @@
           cashBalanceBase: state.cashBalanceBase,
           separateBalanceBase: state.separateBalanceBase,
           savingAccounts: state.savingAccounts,
+          expensePresets: state.expensePresets,
           posts: state.posts,
           events: state.events,
           foods: state.foods,
@@ -3301,7 +3514,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v29-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v14-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -3330,6 +3543,7 @@
               if (parsed.cashBalanceBase !== undefined) state.cashBalanceBase = Math.floor(Number(parsed.cashBalanceBase || 0));
               if (parsed.separateBalanceBase !== undefined) state.separateBalanceBase = Math.floor(Number(parsed.separateBalanceBase || 0));
               if (Array.isArray(parsed.savingAccounts) && parsed.savingAccounts.length) state.savingAccounts = normalizeSavingAccounts([...normalizeSavingAccounts(state.savingAccounts), ...parsed.savingAccounts]);
+              if (Array.isArray(parsed.expensePresets) && parsed.expensePresets.length) state.expensePresets = normalizeExpensePresets([...normalizeExpensePresets(state.expensePresets), ...parsed.expensePresets]);
               if (Array.isArray(parsed.posts)) state.posts = mergeById(state.posts, parsed.posts);
               if (Array.isArray(parsed.events)) state.events = mergeById(state.events, parsed.events);
               if (Array.isArray(parsed.foods)) state.foods = mergeById(state.foods, parsed.foods);
@@ -3341,6 +3555,8 @@
             persistAll();
             renderSavingAccountChips();
             renderRecSavingChips();
+            renderExpensePresetChips();
+            renderRecExpenseChips();
             renderActiveTab();
             showToast('데이터 병합 복원 완료');
           } catch (_) {
@@ -3566,6 +3782,103 @@
           renderSavingAccountChips();
         });
       }
+      if ($('sheetExpenseChips')) {
+        $('sheetExpenseChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.exp-preset-chip[data-exp-preset]');
+          if (!chip) return;
+          $('sheetMemo').value = chip.dataset.expPreset;
+          renderExpensePresetChips();
+        });
+      }
+      if ($('sheetMemo')) {
+        $('sheetMemo').addEventListener('input', () => {
+          if (state.activeType === 'saving') renderSavingAccountChips();
+          else if (state.activeType === 'expense') renderExpensePresetChips();
+        });
+      }
+
+      /* ========== 설정 탭 (소비 리스트) 이벤트 ========== */
+      if ($('cancelExpPresetEditBtn')) {
+        $('cancelExpPresetEditBtn').addEventListener('click', resetExpPresetForm);
+      }
+      if ($('addExpPresetBtn')) {
+        $('addExpPresetBtn').addEventListener('click', () => {
+          const category = $('expPresetCatSelect')?.value || '식비';
+          const name = String($('expPresetNameInput')?.value || '').trim();
+          if (!name) { showToast('항목 이름을 입력하세요.'); return; }
+          state.expensePresets = normalizeExpensePresets(state.expensePresets);
+          if (state.editingExpPresetId) {
+            const idx = state.expensePresets.findIndex((p) => p.id === state.editingExpPresetId);
+            if (idx !== -1) {
+              const dup = state.expensePresets.some((p) => p.id !== state.editingExpPresetId && p.category === category && p.name === name);
+              if (dup) { showToast('같은 카테고리에 이미 등록된 항목입니다.'); return; }
+              state.expensePresets[idx] = { ...state.expensePresets[idx], category, name };
+            }
+            persistAll();
+            resetExpPresetForm();
+            renderSettingsTab();
+            renderExpensePresetChips();
+            renderRecExpenseChips();
+            showToast(`'${name}' 항목이 수정되었습니다.`);
+            return;
+          }
+          if (state.expensePresets.some((p) => p.category === category && p.name === name)) {
+            showToast('이미 등록된 항목입니다.');
+            return;
+          }
+          state.expensePresets.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            category,
+            name
+          });
+          persistAll();
+          resetExpPresetForm();
+          renderSettingsTab();
+          renderExpensePresetChips();
+          renderRecExpenseChips();
+          showToast(`[${category}] '${name}' 추가됨`);
+        });
+      }
+      if ($('expPresetFilterChips')) {
+        $('expPresetFilterChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.chip[data-exp-filter-cat]');
+          if (!chip) return;
+          state.expPresetFilterCat = chip.dataset.expFilterCat;
+          if ($('expPresetCatSelect') && state.expPresetFilterCat !== 'all') {
+            $('expPresetCatSelect').value = state.expPresetFilterCat;
+          }
+          renderSettingsTab();
+        });
+      }
+      if ($('expPresetList')) {
+        $('expPresetList').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-exppreset]');
+          if (editBtn) {
+            const id = editBtn.dataset.editExppreset;
+            const target = state.expensePresets.find((p) => p.id === id);
+            if (!target) return;
+            state.editingExpPresetId = id;
+            populateExpPresetCategories();
+            $('expPresetCatSelect').value = target.category;
+            $('expPresetNameInput').value = target.name;
+            $('expPresetEditBadge').style.display = 'inline';
+            $('cancelExpPresetEditBtn').style.display = 'inline-flex';
+            $('addExpPresetBtn').textContent = '수정 저장';
+            $('expPresetNameInput').focus();
+            return;
+          }
+          const btn = e.target.closest('[data-del-exppreset]');
+          if (!btn) return;
+          const id = btn.dataset.delExppreset;
+          armOrDelete(`exppreset:${id}`, () => {
+            state.expensePresets = state.expensePresets.filter((p) => p.id !== id);
+            if (state.editingExpPresetId === id) resetExpPresetForm();
+            renderExpensePresetChips();
+            renderRecExpenseChips();
+          }, '소비 리스트 항목이 삭제되었습니다.', renderSettingsTab);
+        });
+      }
+
       function setSavingListCollapsed(collapsed) {
         const body = $('savingListBody');
         const arrow = $('savingListArrow');
@@ -3731,6 +4044,7 @@
 
       function isSwipeBlockedTarget(target) {
         if (!target || !(target instanceof Element)) return true;
+        if (state.activeTab === 'settings') return true;
         if ($('sheetBackdrop').getAttribute('data-open') === 'true') return true;
         if ($('eventBackdrop').getAttribute('data-open') === 'true') return true;
         if ($('monthPickerBackdrop').getAttribute('data-open') === 'true') return true;
@@ -3800,6 +4114,7 @@
       state.cashBalanceBase = Math.floor(Number(loaded.cashBalanceBase || 0));
       state.separateBalanceBase = Math.floor(Number(loaded.separateBalanceBase || 0));
       state.savingAccounts = normalizeSavingAccounts(loaded.savingAccounts);
+      state.expensePresets = normalizeExpensePresets(loaded.expensePresets);
       if (state.cashBalanceBase === 8210000 && state.separateBalanceBase === 0) {
         state.separateBalanceBase = 8210000;
         state.cashBalanceBase = 0;
@@ -3811,10 +4126,12 @@
       setFoodExpiryPlusDays(7);
       renderSavingAccountChips();
       renderRecSavingChips();
+      renderExpensePresetChips();
+      renderRecExpenseChips();
       let initialTab = 'ledger';
       try {
         const savedTab = String(window.localStorage.getItem('home_app_active_tab') || '').trim();
-        const validTabs = ['ledger', 'cash', 'dash', 'board', 'calendar', 'food'];
+        const validTabs = ['ledger', 'cash', 'dash', 'board', 'calendar', 'food', 'settings'];
         if (validTabs.includes(savedTab)) initialTab = savedTab;
       } catch (_) {}
       switchTab(initialTab);
@@ -3863,34 +4180,34 @@
     }
 
     async function pullAndApply() {
-      const remote = await pullState();
-      if (remote && typeof window.ourHomeApplyRemote === "function") {
-        window.ourHomeApplyRemote(remote);
-        setSyncText("연동됨");
-      } else {
-        setSyncText("방 대기");
-      }
-    }
+ const remote = await pullState();
+ if (remote && typeof window.ourHomeApplyRemote === "function") {
+ window.ourHomeApplyRemote(remote);
+ setSyncText ("linked");
+ } else {
+ setSyncText ("Room Standby");
+ }
+ }
 
-    window.ourHomeSync = { pullState, pushState, pullAndApply };
-    pullAndApply();
+ window.ourHomeSync = { pullState, pushState, pullAndApply };
+ pullAndApply();
 
-    supabase
-      .channel("our-home-app-room")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "home_app_state", filter: `room_id=eq.${ROOM_ID}` },
-        (ev) => {
-          const nextPayload = ev.new?.payload;
-          if (nextPayload && typeof window.ourHomeApplyRemote === "function") {
-            window.ourHomeApplyRemote(nextPayload);
-            setSyncText("실시간 반영");
-          }
-        }
-      )
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") setSyncText("연동됨");
-      });
+ supabase
+ .channel("our-home-app-room")
+ .on(
+ "postgres_changes",
+ { event: "*", schema: "public", table: "home_app_state", filter: `room_id=eq.${ROOM_ID}` },
+ (ev) => {
+ const nextPayload = ev.new?.payload;
+ if (nextPayload && typeof window.ourHomeApplyRemote === "function") {
+ window.ourHomeApplyRemote(nextPayload);
+ setSyncText ("Real-time Reflection");
+ }
+ }
+ )
+ .subscribe((status) => {
+ if (status === "SUBSCRIBED") setSyncText("연동됨");
+ });
   </script>
 </body>
 </html>
