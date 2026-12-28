@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v14</title>
+  <title>우리집 앱 v19</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -74,21 +74,55 @@
       transform: scale(0.86);
       opacity: 0.7;
     }
+    #homeEmojiRefresh.active-home {
+      background: #dbeafe;
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 2px 6px;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
     .sync-pill {
       font-size: 10.5px; font-weight: 800; padding: 4px 7px; border-radius: 999px;
       background: #eef2ff; color: #3730a3; white-space: nowrap; flex-shrink: 0;
     }
 
     /* 상단 탭바 (6탭) */
-    .tab-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 12px; }
+    .tab-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 12px; }
     .tab-btn {
-      height: 40px; border-radius: 12px; border: 1.5px solid var(--border);
-      background: #f9fafb; color: var(--sub); font-size: 11px; font-weight: 800;
-      cursor: pointer; padding: 0 2px; white-space: nowrap;
+      height: 40px; border-radius: 11px; border: 1.5px solid var(--border);
+      background: #f9fafb; color: var(--sub); font-size: 10px; font-weight: 800;
+      cursor: pointer; padding: 0 1px; white-space: nowrap; letter-spacing: -0.02em;
     }
     .tab-btn.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+
+    /* 종합 대시보드(홈) */
+    .ov-alert-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border-radius: 11px; margin-bottom: 6px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .ov-alert-item:last-child { margin-bottom: 0; }
+    .ov-alert-item.danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+    .ov-alert-item.warn { background: var(--warn-bg); color: #b45309; border: 1px solid var(--warn-border); }
+    .ov-alert-item.info { background: var(--primary-bg); color: var(--primary); border: 1px solid #bfdbfe; }
+    .ov-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .ov-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .ov-link-btn {
+      border: none; background: transparent; color: var(--primary);
+      font-size: 11.5px; font-weight: 800; cursor: pointer; padding: 2px 4px;
+    }
+    .ov-mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .ov-stat-box {
+      background: var(--bg); border-radius: 12px; padding: 10px 10px;
+      display: flex; flex-direction: column; gap: 2px; cursor: pointer;
+    }
+    .ov-stat-box .stat-label { text-align: left; }
+    .ov-stat-box .stat-val { text-align: left; font-size: 14px; }
 
     /* 요약 그리드 */
     .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
@@ -244,6 +278,21 @@
     .sav-type-badge.deposit { background: #ecfdf5; color: #047857; }
     .sav-type-badge.installment { background: #eef2ff; color: #4338ca; }
     .sav-type-badge.other { background: #f3f4f6; color: #4b5563; }
+    .sav-prog-wrap { margin-top: 6px; }
+    .sav-prog-track {
+      width: 100%; height: 6px; border-radius: 999px;
+      background: #e5e7eb; overflow: hidden;
+    }
+    .sav-prog-fill {
+      height: 100%; border-radius: 999px; background: var(--saving);
+      transition: width 0.25s ease;
+    }
+    .sav-prog-fill.deposit { background: #059669; }
+    .sav-prog-fill.done { background: #059669; }
+    .sav-prog-meta {
+      margin-top: 3px; font-size: 10.5px; font-weight: 700; color: var(--sub);
+      display: flex; justify-content: space-between; gap: 6px;
+    }
     .exp-preset-chip {
       border: 1.5px solid var(--danger-border); background: #fff; color: var(--expense);
       border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
@@ -470,6 +519,12 @@
     .evt-time { font-size: 11px; font-weight: 800; color: var(--primary); }
     .evt-title { font-size: 14px; font-weight: 800; margin-top: 2px; }
     .evt-sub { font-size: 12px; color: var(--sub); margin-top: 2px; }
+    .evt-fixed-badge {
+      display: inline-block; font-size: 10px; font-weight: 800;
+      padding: 2px 6px; border-radius: 6px; margin-right: 4px;
+      background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe;
+      vertical-align: middle; line-height: 1.2;
+    }
 
     /* 식품 유통기한 */
     .stat.is-danger { background: var(--danger-bg); }
@@ -540,7 +595,7 @@
   <div class="wrap">
     <section class="card">
       <div class="header">
-        <h1 class="title"><span id="homeEmojiRefresh" role="button" tabindex="0" title="새로고침" aria-label="새로고침" style="cursor:pointer; display:inline-block; user-select:none;">🏠👨👩👧</span> 우리집 앱</h1>
+        <h1 class="title"><span id="homeEmojiRefresh" role="button" tabindex="0" title="대시보드" aria-label="대시보드" style="cursor:pointer; display:inline-block; user-select:none;">🏠👨👩👧</span> 우리집 앱</h1>
         <div class="toolbar">
           <span class="sync-pill" id="syncStatus">동기화 대기</span>
           <button type="button" class="btn-icon" id="exportBtn" title="백업" aria-label="백업">📤</button>
@@ -551,7 +606,7 @@
         </div>
       </div>
       <div class="tab-bar" id="tabBar">
-        <button type="button" class="tab-btn active" data-tab="ledger">가계부</button>
+        <button type="button" class="tab-btn" data-tab="ledger">가계부</button>
         <button type="button" class="tab-btn" data-tab="cash">현금</button>
         <button type="button" class="tab-btn" data-tab="dash">장부</button>
         <button type="button" class="tab-btn" data-tab="board">게시판</button>
@@ -571,8 +626,73 @@
       </div>
     </section>
 
+    <!-- 탭 0: 종합 대시보드 -->
+    <div class="tab-panel active" id="panel-overview">
+      <section class="card">
+        <div class="grid-title" style="margin-bottom:8px;">
+          <span>🔔 통합 알림 · 확인 필요</span>
+          <span id="ovTodayLabel" style="font-size:11.5px; color:var(--sub);"></span>
+        </div>
+        <div id="ovAlertList"></div>
+      </section>
+
+      <section class="card">
+        <div class="grid-title" style="margin-bottom:8px;">
+          <span id="ovMonthTitle">💰 이번 달 가계 요약</span>
+          <button type="button" class="ov-link-btn" data-ov-go="ledger">가계부 보기 ›</button>
+        </div>
+        <div class="summary" style="margin-top:0;">
+          <div class="stat"><div class="stat-label">수입</div><div class="stat-val c-inc" id="ovInc">0원</div></div>
+          <div class="stat"><div class="stat-label">지출</div><div class="stat-val c-exp" id="ovExp">0원</div></div>
+          <div class="stat"><div class="stat-label">저축</div><div class="stat-val c-sav" id="ovSav">0원</div></div>
+          <div class="stat"><div class="stat-label">잔액</div><div class="stat-val" id="ovBal">0원</div></div>
+        </div>
+        <div class="budget-box" style="margin-top:10px;">
+          <div class="budget-head" style="margin-bottom:5px;">
+            <span id="ovBudgetTitle" style="font-size:11.5px;">월 예산: 미설정</span>
+            <span id="ovBudgetPct" style="font-size:11.5px; color:var(--sub);"></span>
+          </div>
+          <div class="budget-track"><div class="budget-fill" id="ovBudgetFill"></div></div>
+        </div>
+        <div class="ov-mini-grid">
+          <div class="ov-stat-box" data-ov-go="cash">
+            <div class="stat-label">보유 현금 (저축)</div>
+            <div class="stat-val c-sav" id="ovHoldingCash">0원</div>
+          </div>
+          <div class="ov-stat-box" data-ov-go="cash">
+            <div class="stat-label">별도 잔액</div>
+            <div class="stat-val" id="ovSepBal">0원</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="grid-title" style="margin-bottom:6px;">
+          <span>📅 다가오는 일정 (오늘 ~ 7일)</span>
+          <button type="button" class="ov-link-btn" data-ov-go="calendar">일정 보기 ›</button>
+        </div>
+        <div id="ovEventList"></div>
+      </section>
+
+      <section class="card">
+        <div class="grid-title" style="margin-bottom:6px;">
+          <span>🥫 유통기한 주의 (지남 · 3일 이내)</span>
+          <button type="button" class="ov-link-btn" data-ov-go="food">유통기한 보기 ›</button>
+        </div>
+        <div id="ovFoodList"></div>
+      </section>
+
+      <section class="card">
+        <div class="grid-title" style="margin-bottom:6px;">
+          <span>📌 게시판 고정 · 최근 글</span>
+          <button type="button" class="ov-link-btn" data-ov-go="board">게시판 보기 ›</button>
+        </div>
+        <div id="ovBoardList"></div>
+      </section>
+    </div>
+
     <!-- 탭 1: 가계부 -->
-    <div class="tab-panel active" id="panel-ledger">
+    <div class="tab-panel" id="panel-ledger">
       <section class="card">
         <div class="header">
           <div class="grid-title" style="margin:0;">월간 요약</div>
@@ -970,6 +1090,42 @@
       </section>
 
       <section class="card">
+        <div class="grid-title" style="margin-bottom:0;">
+          <span class="collapse-toggle" id="toggleRecEvtCardBtn" role="button" tabindex="0" aria-expanded="false">
+            <span class="collapse-arrow" id="recEvtArrow">▶</span>
+            <span>연간 고정 일정 (매년 자동 등록)</span>
+          </span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span id="recEvtCount" style="font-size:12px;">0건</span>
+            <button type="button" class="btn-mini" id="toggleRecEvtFormBtn">+ 고정 추가</button>
+          </div>
+        </div>
+        <div class="rec-body collapsed" id="recEvtBody">
+          <div id="recEvtFormWrap" style="display:none; background:var(--bg); border-radius:12px; padding:12px; margin-bottom:10px;">
+            <div class="rec-form-grid">
+              <select id="recEvtMonth" aria-label="매년 월"></select>
+              <select id="recEvtDay" aria-label="매년 일"></select>
+            </div>
+            <div class="rec-form-grid">
+              <select id="recEvtAuthor" aria-label="작성자">
+                <option value="종설">종설</option>
+                <option value="소정">소정</option>
+              </select>
+              <input type="time" id="recEvtTime" value="09:00" aria-label="시간" />
+            </div>
+            <input type="text" id="recEvtTitle" class="post-input" placeholder="일정 제목 (예: 종설 생일, 결혼기념일)" style="margin-bottom:8px;" />
+            <input type="text" id="recEvtMemo" class="post-input" placeholder="메모 (선택)" style="margin-bottom:8px;" />
+            <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center;">
+              <span id="recEvtEditBadge" style="margin-right:auto; font-size:11.5px; font-weight:800; color:var(--primary); display:none;">수정 중</span>
+              <button type="button" class="btn-mini" id="cancelRecEvtBtn">닫기</button>
+              <button type="button" class="primary-btn" id="saveRecEvtBtn" style="height:34px; padding:0 14px; font-size:12px;">고정 일정 저장</button>
+            </div>
+          </div>
+          <div id="recEvtList"></div>
+        </div>
+      </section>
+
+      <section class="card">
         <div class="grid-title">
           <span id="selectedDateLabel">선택한 날짜 일정</span>
           <button type="button" class="btn-mini" id="openEventModalBtn">+ 일정 추가</button>
@@ -1215,14 +1371,16 @@
         expensePresets: [],
         expPresetFilterCat: 'all',
         editingExpPresetId: null,
-        lastNonSettingsTab: 'ledger',
+        lastNonSettingsTab: 'overview',
         posts: [],
         events: [],
+        recurringEvents: [],
+        editingRecEvtId: null,
         foods: [],
         foodPlaceFilter: 'all',
         padOrder: null,
         padCollapsed: true,
-        activeTab: 'ledger',
+        activeTab: 'overview',
         memoryFallback: false,
         activeCategory: '육아',
         activeType: 'expense',
@@ -1379,6 +1537,7 @@
               expensePresets: normalizeExpensePresets(parsed.expensePresets),
               posts: Array.isArray(parsed.posts) ? parsed.posts : [],
               events: Array.isArray(parsed.events) ? parsed.events : [],
+              recurringEvents: Array.isArray(parsed.recurringEvents) ? parsed.recurringEvents : [],
               foods,
               padOrder: Array.isArray(parsed.padOrder) ? parsed.padOrder : null
             };
@@ -1413,6 +1572,7 @@
           expensePresets: state.expensePresets,
           posts: state.posts,
           events: state.events,
+          recurringEvents: state.recurringEvents,
           foods: state.foods,
           padOrder: state.padOrder,
           updated_at: new Date().toISOString()
@@ -1448,6 +1608,7 @@
         state.expensePresets = normalizeExpensePresets(remote.expensePresets);
         state.posts = Array.isArray(remote.posts) ? remote.posts : [];
         state.events = Array.isArray(remote.events) ? remote.events : [];
+        state.recurringEvents = Array.isArray(remote.recurringEvents) ? remote.recurringEvents : [];
         state.foods = Array.isArray(remote.foods) ? remote.foods : [];
         if (Array.isArray(remote.padOrder)) {
           state.padOrder = remote.padOrder;
@@ -1477,7 +1638,12 @@
         if (!banner) return;
 
         const todayStr = fmtDate(new Date());
-        const evList = state.events || [];
+        const curYear = new Date().getFullYear();
+        const evList = [
+          ...(state.events || []),
+          ...getExpandedRecurringEventsForYear(curYear),
+          ...getExpandedRecurringEventsForYear(curYear + 1)
+        ];
         const todayEvents = evList.filter((ev) => daysUntil(ev.date) === 0);
         const tomorrowEvents = evList.filter((ev) => daysUntil(ev.date) === 1);
         const d3Events = evList.filter((ev) => daysUntil(ev.date) === 3);
@@ -1574,6 +1740,7 @@
       function renderActiveTab() {
         renderAlertBanner();
         switch (state.activeTab) {
+          case 'overview': renderOverview(); break;
           case 'ledger': renderLedger(); break;
           case 'cash': renderCashTab(); break;
           case 'dash': renderDashboard(); break;
@@ -1592,7 +1759,8 @@
           btn.classList.toggle('active', btn.dataset.tab === tab);
         });
         if ($('settingsBtn')) $('settingsBtn').classList.toggle('active', tab === 'settings');
-        ['ledger', 'cash', 'dash', 'board', 'calendar', 'food', 'settings'].forEach((name) => {
+        if ($('homeEmojiRefresh')) $('homeEmojiRefresh').classList.toggle('active-home', tab === 'overview');
+        ['overview', 'ledger', 'cash', 'dash', 'board', 'calendar', 'food', 'settings'].forEach((name) => {
           const p = $('panel-' + name);
           if (p) p.classList.toggle('active', name === tab);
         });
@@ -1967,16 +2135,47 @@
               const initNote = (d.initCount > 0 || d.initAmount > 0)
                 ? ` (기존 ${d.initCount}회·${fmtWon(d.initAmount)} 포함)`
                 : '';
+
+              let progHtml = '';
+              if (d.isCustom && (d.start_date && d.end_date && d.end_date > d.start_date)) {
+                const sMs = parseLocalDate(d.start_date)?.getTime();
+                const eMs = parseLocalDate(d.end_date)?.getTime();
+                const tMs = todayMidnight().getTime();
+                if (sMs && eMs && eMs > sMs) {
+                  const rawPct = Math.round(((tMs - sMs) / (eMs - sMs)) * 100);
+                  const pct = Math.min(100, Math.max(0, rawPct));
+                  const remainDays = Math.round((eMs - tMs) / 86400000);
+                  const dText = remainDays < 0 ? '만기 완료' : (remainDays === 0 ? '오늘 만기' : `만기 D-${remainDays}`);
+                  const fillCls = remainDays <= 0 ? 'done' : (d.type === '예금' ? 'deposit' : '');
+                  const targetMonths = Math.max(1, Math.round((eMs - sMs) / (86400000 * 30.4375)));
+                  const leftLabel = d.type === '적금'
+                    ? `진행 ${pct}% (${d.count}/${targetMonths}회)`
+                    : `기간 진행 ${pct}%`;
+                  progHtml = `
+                    <div class="sav-prog-wrap">
+                      <div class="sav-prog-track"><div class="sav-prog-fill ${fillCls}" style="width:${pct}%;"></div></div>
+                      <div class="sav-prog-meta"><span>${leftLabel}</span><span>${dText}</span></div>
+                    </div>`;
+                }
+              } else if (d.isCustom && d.end_date) {
+                const rem = daysUntil(d.end_date);
+                const dText = rem < 0 ? '만기 완료' : (rem === 0 ? '오늘 만기' : `만기 D-${rem}`);
+                progHtml = `<div class="sav-prog-meta" style="margin-top:4px;"><span>종료일 ${esc(d.end_date)}</span><span>${dText}</span></div>`;
+              }
+
               return `
-                <div class="tx-item">
-                  <div>
-                    <div class="tx-main">${badgeHtml}${esc(name)}</div>
-                    <div class="tx-sub">${countText}${initNote}${periodText}${d.isCustom ? '' : ' · 메모 자동 집계'}</div>
+                <div class="tx-item" style="flex-direction:column; align-items:stretch; gap:6px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                    <div style="min-width:0;">
+                      <div class="tx-main">${badgeHtml}${esc(name)}</div>
+                      <div class="tx-sub">${countText}${initNote}${periodText}${d.isCustom ? '' : ' · 메모 자동 집계'}</div>
+                    </div>
+                    <div class="tx-right">
+                      <span class="tx-amt c-sav">${fmtWon(d.total)}</span>
+                      ${d.isCustom ? `<button type="button" class="edit-btn" data-edit-savacc="${esc(name)}">수정</button><button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-savacc="${esc(name)}">${armed ? '확인' : '삭제'}</button>` : ''}
+                    </div>
                   </div>
-                  <div class="tx-right">
-                    <span class="tx-amt c-sav">${fmtWon(d.total)}</span>
-                    ${d.isCustom ? `<button type="button" class="edit-btn" data-edit-savacc="${esc(name)}">수정</button><button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-savacc="${esc(name)}">${armed ? '확인' : '삭제'}</button>` : ''}
-                  </div>
+                  ${progHtml}
                 </div>
               `;
             }).join('')
@@ -2138,6 +2337,156 @@
         } else {
           remainEl.textContent = `남은 예산 ${fmtWon(budget - targetExpense)}`;
           remainEl.style.color = pct >= 80 ? '#b45309' : 'var(--sub)';
+        }
+      }
+
+      /* ========== 탭 0: 종합 대시보드 렌더링 ========== */
+      function renderOverview() {
+        const now = new Date();
+        const todayStr = fmtDate(now);
+        const curMonthKey = todayStr.slice(0, 7);
+        const curYear = now.getFullYear();
+        const weekdaysKo = ['일', '월', '화', '수', '목', '금', '토'];
+        if ($('ovTodayLabel')) {
+          $('ovTodayLabel').textContent = `${now.getFullYear()}.${pad2(now.getMonth() + 1)}.${pad2(now.getDate())} (${weekdaysKo[now.getDay()]})`;
+        }
+
+        // 1. 통합 알림
+        const alerts = [];
+        const evList = [
+          ...(state.events || []),
+          ...getExpandedRecurringEventsForYear(curYear),
+          ...getExpandedRecurringEventsForYear(curYear + 1)
+        ];
+        const todayEvts = evList.filter((ev) => daysUntil(ev.date) === 0);
+        const d1Evts = evList.filter((ev) => daysUntil(ev.date) === 1);
+        const d3Evts = evList.filter((ev) => daysUntil(ev.date) === 3);
+
+        if (todayEvts.length) alerts.push({ cls: 'info', tab: 'calendar', text: `오늘 일정 ${todayEvts.length}건 (${todayEvts[0].title}${todayEvts.length > 1 ? ' 외' : ''})` });
+        if (d1Evts.length) alerts.push({ cls: 'info', tab: 'calendar', text: `내일(D-1) 일정 ${d1Evts.length}건 (${d1Evts[0].title}${d1Evts.length > 1 ? ' 외' : ''})` });
+        if (d3Evts.length) alerts.push({ cls: 'info', tab: 'calendar', text: `3일 뒤(D-3) 일정 ${d3Evts.length}건` });
+
+        const savAccounts = normalizeSavingAccounts(state.savingAccounts);
+        savAccounts.forEach((acc) => {
+          if (!acc.end_date) return;
+          const d = daysUntil(acc.end_date);
+          if (d < 0) alerts.push({ cls: 'danger', tab: 'cash', text: `저축 만기 지남: ${acc.name} (${acc.end_date})` });
+          else if (d === 0) alerts.push({ cls: 'danger', tab: 'cash', text: `저축 만기 오늘: ${acc.name}` });
+          else if (d <= 7) alerts.push({ cls: 'warn', tab: 'cash', text: `저축 만기 D-${d}: ${acc.name}` });
+        });
+
+        const monthBudget = Number((state.budgets && state.budgets[curMonthKey]) || 0);
+        const budgetExp = getBudgetExpenseForMonth(curMonthKey);
+        if (monthBudget > 0) {
+          const ratio = budgetExp / monthBudget;
+          if (ratio >= 1) alerts.push({ cls: 'danger', tab: 'ledger', text: `${curMonthKey} 예산 ${fmtWon(budgetExp - monthBudget)} 초과` });
+          else if (ratio >= 0.8) alerts.push({ cls: 'warn', tab: 'ledger', text: `${curMonthKey} 예산 ${Math.round(ratio * 100)}% 사용` });
+        }
+
+        const enrichedFoods = (state.foods || []).map((f) => ({ ...f, diff: daysUntil(f.expiry) }));
+        const expFoods = enrichedFoods.filter((f) => f.diff < 0).sort((a, b) => a.diff - b.diff);
+        const soonFoods = enrichedFoods.filter((f) => f.diff >= 0 && f.diff <= 3).sort((a, b) => a.diff - b.diff);
+        if (expFoods.length) alerts.push({ cls: 'danger', tab: 'food', text: `유통기한 지난 식품 ${expFoods.length}개` });
+        if (soonFoods.length) alerts.push({ cls: 'warn', tab: 'food', text: `유통기한 임박(3일 이내) ${soonFoods.length}개` });
+
+        if ($('ovAlertList')) {
+          $('ovAlertList').innerHTML = alerts.length
+            ? alerts.map((a) => `<div class="ov-alert-item ${a.cls}" data-ov-go="${a.tab}"><span>${esc(a.text)}</span><span>›</span></div>`).join('')
+            : '<div class="empty" style="padding:10px 4px;">현재 확인이 필요한 알림이 없습니다. 👍</div>';
+        }
+
+        // 2. 이번 달 가계 요약 & 현금
+        if ($('ovMonthTitle')) $('ovMonthTitle').textContent = `💰 ${now.getMonth() + 1}월 가계 요약`;
+        let inc = 0, exp = 0, sav = 0;
+        for (const r of (state.rows || [])) {
+          if (!String(r.tx_date || '').startsWith(curMonthKey)) continue;
+          const amt = Number(r.amount) || 0;
+          if (r.tx_type === 'income') inc += amt;
+          else if (r.tx_type === 'saving') sav += amt;
+          else exp += amt;
+        }
+        if ($('ovInc')) $('ovInc').textContent = fmtWon(inc);
+        if ($('ovExp')) $('ovExp').textContent = fmtWon(exp);
+        if ($('ovSav')) $('ovSav').textContent = fmtWon(sav);
+        if ($('ovBal')) $('ovBal').textContent = fmtWon(inc - exp - sav);
+
+        const ovFill = $('ovBudgetFill');
+        if (monthBudget > 0) {
+          const pct = Math.round((budgetExp / monthBudget) * 1000) / 10;
+          $('ovBudgetTitle').textContent = `예산 ${fmtWon(monthBudget)} 중 ${fmtWon(budgetExp)}`;
+          $('ovBudgetPct').textContent = `${pct}%`;
+          ovFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+          ovFill.className = 'budget-fill' + (pct >= 100 ? ' over' : pct >= 80 ? ' warn' : '');
+        } else {
+          $('ovBudgetTitle').textContent = '월 예산: 미설정';
+          $('ovBudgetPct').textContent = '';
+          ovFill.style.width = '0%';
+          ovFill.className = 'budget-fill';
+        }
+
+        const cashInfo = calcCashBalance();
+        if ($('ovHoldingCash')) $('ovHoldingCash').textContent = fmtWon(cashInfo.holdingCash);
+        if ($('ovSepBal')) $('ovSepBal').textContent = fmtWon(cashInfo.separateBalance);
+
+        // 3. 다가오는 일정 (오늘 ~ 7일)
+        const upcomingEvts = evList
+          .map((ev) => ({ ...ev, diff: daysUntil(ev.date) }))
+          .filter((ev) => ev.diff >= 0 && ev.diff <= 7)
+          .sort((a, b) => a.diff - b.diff || String(a.time || '').localeCompare(String(b.time || '')))
+          .slice(0, 6);
+        if ($('ovEventList')) {
+          $('ovEventList').innerHTML = upcomingEvts.length
+            ? upcomingEvts.map((ev) => {
+                const dLabel = ev.diff === 0 ? '오늘' : `D-${ev.diff}`;
+                const bCls = ev.diff === 0 ? 'expired' : (ev.diff <= 3 ? 'soon' : 'ok');
+                const fixedTag = ev.is_recurring ? '<span class="evt-fixed-badge">고정</span>' : '';
+                return `
+                  <div class="ov-row">
+                    <div style="min-width:0;">
+                      <div style="font-weight:800;">${fixedTag}${esc(ev.title)}</div>
+                      <div class="tx-sub">${esc(String(ev.date).slice(5))} · ${esc(ev.time || '종일')} · ${esc(ev.author_name || '종설')}</div>
+                    </div>
+                    <span class="badge ${bCls}">${dLabel}</span>
+                  </div>
+                `;
+              }).join('')
+            : '<div class="empty" style="padding:10px 4px;">향후 7일 이내 등록된 일정이 없습니다.</div>';
+        }
+
+        // 4. 유통기한 주의 (지남 · 3일 이내)
+        const warnFoods = [...expFoods, ...soonFoods].slice(0, 6);
+        if ($('ovFoodList')) {
+          $('ovFoodList').innerHTML = warnFoods.length
+            ? warnFoods.map((f) => {
+                const b = foodBadge(f.diff);
+                return `
+                  <div class="ov-row">
+                    <div style="min-width:0;">
+                      <div style="font-weight:800;">${esc(f.name)}</div>
+                      <div class="tx-sub">${esc(f.place || '냉장')} · ~${esc(f.expiry)}</div>
+                    </div>
+                    <span class="badge ${b.cls}">${b.text}</span>
+                  </div>
+                `;
+              }).join('')
+            : '<div class="empty" style="padding:10px 4px;">기간이 지났거나 임박한 식품이 없습니다.</div>';
+        }
+
+        // 5. 게시판 고정 · 최근 글
+        const recentPosts = [...(state.posts || [])]
+          .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.created_at).localeCompare(String(a.created_at)))
+          .slice(0, 4);
+        if ($('ovBoardList')) {
+          $('ovBoardList').innerHTML = recentPosts.length
+            ? recentPosts.map((p) => `
+                <div class="ov-row">
+                  <div style="min-width:0;">
+                    <div style="font-weight:800;">${p.pinned ? '<span class="pin-badge">고정</span>' : ''}${esc(p.title)}</div>
+                    <div class="tx-sub">${esc(p.author_name || '종설')} · ${esc(String(p.created_at || '').slice(5, 16).replace('T', ' '))}</div>
+                  </div>
+                </div>
+              `).join('')
+            : '<div class="empty" style="padding:10px 4px;">등록된 게시글이 없습니다.</div>';
         }
       }
 
@@ -2470,8 +2819,94 @@
         return fixed[mmdd] || '';
       }
 
-      /* ========== 탭 4: 캘린더 ========== */
+      /* ========== 탭 4: 캘린더 & 연간 고정 일정 ========== */
+      function getExpandedRecurringEventsForYear(year) {
+        const list = Array.isArray(state.recurringEvents) ? state.recurringEvents : [];
+        return list.map((rec) => {
+          const mm = Math.min(12, Math.max(1, Number(rec.month) || 1));
+          const maxD = new Date(year, mm, 0).getDate();
+          const dd = Math.min(maxD, Math.max(1, Number(rec.day) || 1));
+          return {
+            id: `recevt-${rec.id}-${year}`,
+            recurring_event_id: rec.id,
+            is_recurring: true,
+            date: `${year}-${pad2(mm)}-${pad2(dd)}`,
+            end_date: '',
+            time: rec.time || '종일',
+            title: rec.title || '',
+            memo: rec.memo || '',
+            author_name: rec.author_name || '종설'
+          };
+        });
+      }
+
+      function populateRecEvtOptions() {
+        const mEl = $('recEvtMonth');
+        const dEl = $('recEvtDay');
+        if (mEl && !mEl.options.length) {
+          let opts = '';
+          for (let m = 1; m <= 12; m++) opts += `<option value="${m}">매년 ${m}월</option>`;
+          mEl.innerHTML = opts;
+        }
+        if (dEl && !dEl.options.length) {
+          let opts = '';
+          for (let d = 1; d <= 31; d++) opts += `<option value="${d}">${d}일</option>`;
+          dEl.innerHTML = opts;
+        }
+      }
+
+      function setRecEvtCollapsed(collapsed) {
+        const body = $('recEvtBody');
+        const arrow = $('recEvtArrow');
+        const btn = $('toggleRecEvtCardBtn');
+        if (!body) return;
+        body.classList.toggle('collapsed', collapsed);
+        if (arrow) arrow.textContent = collapsed ? '▶' : '▼';
+        if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
+      }
+
+      function resetRecEvtForm() {
+        state.editingRecEvtId = null;
+        if ($('recEvtTitle')) $('recEvtTitle').value = '';
+        if ($('recEvtMemo')) $('recEvtMemo').value = '';
+        if ($('recEvtTime')) $('recEvtTime').value = '09:00';
+        if ($('recEvtEditBadge')) $('recEvtEditBadge').style.display = 'none';
+        if ($('saveRecEvtBtn')) $('saveRecEvtBtn').textContent = '고정 일정 저장';
+      }
+
+      function renderRecurringEvents() {
+        const list = [...(state.recurringEvents || [])].sort((a, b) =>
+          (Number(a.month) || 1) - (Number(b.month) || 1) ||
+          (Number(a.day) || 1) - (Number(b.day) || 1)
+        );
+        if ($('recEvtCount')) $('recEvtCount').textContent = `${list.length}건`;
+        const el = $('recEvtList');
+        if (!el) return;
+        if (!list.length) {
+          el.innerHTML = '<div class="empty" style="padding:10px 4px;">등록된 고정 일정이 없습니다. <strong>+ 고정 추가</strong>로 생일·기념일 등을 넣어보세요.</div>';
+          return;
+        }
+        el.innerHTML = list.map((rec) => {
+          const armed = state.armedDelete === `recevt:${rec.id}`;
+          return `
+            <div class="rec-item">
+              <div>
+                <div class="tx-main">
+                  <span class="rec-badge">매년 ${esc(rec.month)}월 ${esc(rec.day)}일</span>${esc(rec.title)}${rec.memo ? ` <span class="tx-memo">· ${esc(rec.memo)}</span>` : ''}
+                </div>
+                <div class="tx-sub">${esc(rec.time || '종일')} · ${esc(rec.author_name || '종설')}</div>
+              </div>
+              <div class="tx-right">
+                <button type="button" class="edit-btn" data-edit-recevt="${esc(rec.id)}">수정</button>
+                <button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-recevt="${esc(rec.id)}">${armed ? '확인' : '삭제'}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function renderCalendar() {
+        renderRecurringEvents();
         const y = state.calYear;
         const m = state.calMonth;
         $('calMonthLabel').textContent = `${y}년 ${m + 1}월`;
@@ -2513,8 +2948,15 @@
           return start <= mEnd && end >= mStart;
         }
 
+        const combinedEvents = [
+          ...state.events,
+          ...getExpandedRecurringEventsForYear(y - 1),
+          ...getExpandedRecurringEventsForYear(y),
+          ...getExpandedRecurringEventsForYear(y + 1)
+        ];
+
         $('calGrid').innerHTML = cells.map((c, idx) => {
-          const dayEvents = state.events.filter((ev) => isEventOnDate(ev, c.date));
+          const dayEvents = combinedEvents.filter((ev) => isEventOnDate(ev, c.date));
           const holName = getHolidayName(c.date);
           const dow = idx % 7;
           const dots = dayEvents.slice(0, 4).map((ev) =>
@@ -2532,7 +2974,7 @@
         }).join('');
 
         const monthPrefix = `${y}-${pad2(m + 1)}`;
-        const monthEvents = state.events
+        const monthEvents = combinedEvents
           .filter((ev) => isEventInMonth(ev, monthPrefix))
           .sort((a, b) =>
             String(a.date || '').localeCompare(String(b.date || '')) ||
@@ -2573,16 +3015,20 @@
             ? 'display:inline-block; padding:1px 6px; border-radius:6px; background:var(--primary-bg); color:var(--primary); margin-right:4px;'
             : 'display:inline-block; padding:1px 6px; border-radius:6px; background:var(--bg); color:var(--text); margin-right:4px;';
           const holTag = evHol ? ` <span style="color:var(--expense); font-weight:800;">(${esc(evHol)})</span>` : '';
+          const fixedBadge = ev.is_recurring ? '<span class="evt-fixed-badge">고정</span>' : '';
+          const recIdAttr = ev.is_recurring ? `data-edit-recevt="${esc(ev.recurring_event_id)}"` : `data-edit-evt="${esc(ev.id)}"`;
+          const delIdAttr = ev.is_recurring ? `data-del-recevt="${esc(ev.recurring_event_id)}"` : `data-del-evt="${esc(ev.id)}"`;
+          const isArmed = ev.is_recurring ? (state.armedDelete === `recevt:${ev.recurring_event_id}`) : armed;
           return `
             <div class="evt-item" style="${isSelectedDay ? 'background:rgba(37,99,235,0.04); border-radius:10px; padding:10px 6px; margin:2px -6px;' : ''}">
               <div>
                 <div class="evt-time"><span style="${dateBadgeStyle}">${rangeLabel}</span>${holTag} ${esc(ev.time || '종일')} · ${esc(ev.author_name || '종설')}</div>
-                <div class="evt-title">${esc(ev.title)}</div>
+                <div class="evt-title">${fixedBadge}${esc(ev.title)}</div>
                 ${ev.memo ? `<div class="evt-sub">${esc(ev.memo)}</div>` : ''}
               </div>
               <div class="post-actions">
-                <button type="button" class="edit-btn" data-edit-evt="${esc(ev.id)}">수정</button>
-                <button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-evt="${esc(ev.id)}">${armed ? '확인' : '삭제'}</button>
+                <button type="button" class="edit-btn" ${recIdAttr}>수정</button>
+                <button type="button" class="del-btn ${isArmed ? 'armed' : ''}" ${delIdAttr}>${isArmed ? '확인' : '삭제'}</button>
               </div>
             </div>
           `;
@@ -3439,7 +3885,125 @@
         }, '게시글이 삭제되었습니다.', renderPosts);
       });
 
+      if ($('toggleRecEvtCardBtn')) {
+        $('toggleRecEvtCardBtn').addEventListener('click', () => {
+          const isCollapsed = $('recEvtBody').classList.contains('collapsed');
+          setRecEvtCollapsed(!isCollapsed);
+        });
+        $('toggleRecEvtCardBtn').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const isCollapsed = $('recEvtBody').classList.contains('collapsed');
+            setRecEvtCollapsed(!isCollapsed);
+          }
+        });
+      }
+      if ($('toggleRecEvtFormBtn')) {
+        $('toggleRecEvtFormBtn').addEventListener('click', () => {
+          populateRecEvtOptions();
+          const wrap = $('recEvtFormWrap');
+          const isOpening = wrap.style.display === 'none';
+          if (isOpening) {
+            setRecEvtCollapsed(false);
+            if (!state.editingRecEvtId) {
+              const selParts = String(state.selectedDate || fmtDate(new Date())).split('-').map(Number);
+              if (selParts.length === 3 && !selParts.some(isNaN)) {
+                $('recEvtMonth').value = String(selParts[1]);
+                $('recEvtDay').value = String(selParts[2]);
+              }
+            }
+          }
+          wrap.style.display = isOpening ? 'block' : 'none';
+        });
+      }
+      if ($('cancelRecEvtBtn')) {
+        $('cancelRecEvtBtn').addEventListener('click', () => {
+          resetRecEvtForm();
+          $('recEvtFormWrap').style.display = 'none';
+        });
+      }
+      if ($('saveRecEvtBtn')) {
+        $('saveRecEvtBtn').addEventListener('click', () => {
+          const title = String($('recEvtTitle')?.value || '').trim();
+          if (!title) { showToast('고정 일정 제목을 입력하세요.'); return; }
+          const month = Number($('recEvtMonth')?.value) || 1;
+          const day = Number($('recEvtDay')?.value) || 1;
+          const time = $('recEvtTime')?.value || '09:00';
+          const author_name = $('recEvtAuthor')?.value || '종설';
+          const memo = String($('recEvtMemo')?.value || '').trim();
+
+          if (state.editingRecEvtId) {
+            const idx = state.recurringEvents.findIndex((r) => r.id === state.editingRecEvtId);
+            if (idx !== -1) {
+              state.recurringEvents[idx] = {
+                ...state.recurringEvents[idx],
+                month, day, time, author_name, title, memo,
+                updated_at: new Date().toISOString()
+              };
+            }
+            resetRecEvtForm();
+            $('recEvtFormWrap').style.display = 'none';
+            persistAll();
+            renderCalendar();
+            renderAlertBanner();
+            showToast('고정 일정이 수정되었습니다.');
+            return;
+          }
+          state.recurringEvents.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            month, day, time, author_name, title, memo,
+            created_at: new Date().toISOString()
+          });
+          persistAll();
+          resetRecEvtForm();
+          $('recEvtFormWrap').style.display = 'none';
+          renderCalendar();
+          renderAlertBanner();
+          showToast(`매년 ${month}월 ${day}일 고정 일정 등록됨`);
+        });
+      }
+
+      function handleRecEvtAction(e) {
+        const editRecBtn = e.target.closest('[data-edit-recevt]');
+        if (editRecBtn) {
+          const id = editRecBtn.dataset.editRecevt;
+          const rec = (state.recurringEvents || []).find((r) => r.id === id);
+          if (!rec) return;
+          populateRecEvtOptions();
+          state.editingRecEvtId = id;
+          $('recEvtMonth').value = String(rec.month || 1);
+          $('recEvtDay').value = String(rec.day || 1);
+          $('recEvtTime').value = rec.time || '09:00';
+          $('recEvtAuthor').value = rec.author_name || '종설';
+          $('recEvtTitle').value = rec.title || '';
+          $('recEvtMemo').value = rec.memo || '';
+          $('recEvtEditBadge').style.display = 'inline';
+          $('saveRecEvtBtn').textContent = '수정 저장';
+          setRecEvtCollapsed(false);
+          $('recEvtFormWrap').style.display = 'block';
+          $('recEvtFormWrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return true;
+        }
+        const delRecBtn = e.target.closest('[data-del-recevt]');
+        if (delRecBtn) {
+          const id = delRecBtn.dataset.delRecevt;
+          armOrDelete(`recevt:${id}`, () => {
+            state.recurringEvents = (state.recurringEvents || []).filter((r) => r.id !== id);
+            if (state.editingRecEvtId === id) resetRecEvtForm();
+          }, '고정 일정이 삭제되었습니다.', () => { renderCalendar(); renderAlertBanner(); });
+          return true;
+        }
+        return false;
+      }
+
+      if ($('recEvtList')) {
+        $('recEvtList').addEventListener('click', (e) => {
+          handleRecEvtAction(e);
+        });
+      }
+
       $('eventList').addEventListener('click', (e) => {
+        if (handleRecEvtAction(e)) return;
         const editBtn = e.target.closest('[data-edit-evt]');
         if (editBtn) {
           const id = editBtn.dataset.editEvt;
@@ -3479,22 +4043,22 @@
       }
       if ($('homeEmojiRefresh')) {
         const emojiBtn = $('homeEmojiRefresh');
- const triggerEmojiFeedback = () => {
- emojiBtn.classList.add('pressed');
- setTimeout(() => emojiBtn.classList.remove('pressed'), 140);
- triggerManualRefresh();
- };
- emojiBtn.addEventListener('click', triggerEmojiFeedback);
- emojiBtn.addEventListener('keydown', (e) => {
- if (e.key === 'Enter' || e.key === ' ') {
- e.preventDefault();
- triggerEmojiFeedback();
+        const goOverview = () => {
+          emojiBtn.classList.add('pressed');
+          setTimeout(() => emojiBtn.classList.remove('pressed'), 140);
+          switchTab('overview');
+        };
+        emojiBtn.addEventListener('click', goOverview);
+        emojiBtn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            goOverview();
           }
- });
+        });
       }
- $('exportBtn').addEventListener('click', () => {
- const payload = {
-          version: 14,
+      $('exportBtn').addEventListener('click', () => {
+        const payload = {
+          version: 19,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -3507,6 +4071,7 @@
           expensePresets: state.expensePresets,
           posts: state.posts,
           events: state.events,
+          recurringEvents: state.recurringEvents,
           foods: state.foods,
           padOrder: state.padOrder
         };
@@ -3514,7 +4079,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v14-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v19-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -3546,6 +4111,7 @@
               if (Array.isArray(parsed.expensePresets) && parsed.expensePresets.length) state.expensePresets = normalizeExpensePresets([...normalizeExpensePresets(state.expensePresets), ...parsed.expensePresets]);
               if (Array.isArray(parsed.posts)) state.posts = mergeById(state.posts, parsed.posts);
               if (Array.isArray(parsed.events)) state.events = mergeById(state.events, parsed.events);
+              if (Array.isArray(parsed.recurringEvents)) state.recurringEvents = mergeById(state.recurringEvents, parsed.recurringEvents);
               if (Array.isArray(parsed.foods)) state.foods = mergeById(state.foods, parsed.foods);
               if (Array.isArray(parsed.padOrder)) { state.padOrder = parsed.padOrder; applyPadOrder(); }
             } else {
@@ -4038,17 +4604,33 @@
         }, { passive: true });
       }
 
-      /* ========== 좌우 스와이프 탭 전환 ========== */
-      const TAB_ORDER = ['ledger', 'cash', 'dash', 'board', 'calendar', 'food'];
-      let swipeStartX = 0, swipeStartY = 0, swipeTracking = false, swipeBlocked = false;
+      /* ========== 종합 대시보드 바로가기 클릭 ========== */
+      if ($('panel-overview')) {
+ $('패널 개요').AddEventListener('클릭', (e) => {
+ const target = e.target.closest('[data-ov-go]';
+ 만약 (!타겟)이 돌아온다면;
+ const 탭 = target.dataset.ovGo;
+ 만약 (탭 === 'calendar') {
+ const now = 새 날짜();
+ state.calYear = now.getFullYear();
+ state.calMonth = now.getMonth();
+ 상태.선택한 날짜 = fmtDate(지금);
+          }
+ 스위치탭(탭);
+ });
+      }
 
-      function isSwipeBlockedTarget(target) {
-        if (!target || !(target instanceof Element)) return true;
-        if (state.activeTab === 'settings') return true;
-        if ($('sheetBackdrop').getAttribute('data-open') === 'true') return true;
-        if ($('eventBackdrop').getAttribute('data-open') === 'true') return true;
-        if ($('monthPickerBackdrop').getAttribute('data-open') === 'true') return true;
-        if (target.closest('.table-wrap, .chips, .budget-cats-wrap, input, textarea, select, .cal-grid')) return true;
+      /* ========== 좌우 스와이프 탭 전환 ========== */
+ 구성 TAB_ORDER = ['overview', 'ledger', '현금', 'dash', '보드', 'calendar', '음식'];
+ 스와이프StartX = 0, 스와이프StartY = 0, 스와이프추적 = 거짓, 스와이프차단 = 거짓;
+
+      기능. isSwipeBlockedTarget(대상) {
+ (!target ||!(요소의 대상 인스턴스)가 참으로 돌아오는 경우;
+ (state.activeTab === 'settings')가 참으로 돌아오는 경우;
+ 만약 ($('시트백드롭').getAttribute('data-open') === 'true')를 참으로 반환합니다;
+ 만약 ($('이벤트 백드롭').getAttribute('data-open') === 'true')를 참으로 반환합니다;
+ 만약 ($('monthPickerBackdrop')).getAttribute('data-open') === 'true')를 참으로 반환합니다;
+ (target.closest(.table-wrap, .chips, .budget-cats-wrap, 입력, 텍스트 영역, 선택, .cal-grid')가 참으로 돌아오는 경우;
         if (target.closest('#padGrid') && (isTouchDragging || dragSrcBtn)) return true;
         return false;
       }
@@ -4092,7 +4674,7 @@
           const nextTab = TAB_ORDER[nextIdx];
           switchTab(nextTab);
           const tabNames = {
-            ledger: '가계부', cash: '현금', dash: '장부',
+            overview: '대시보드', ledger: '가계부', cash: '현금', dash: '장부',
             board: '게시판', calendar: '일정', food: '유통기한'
           };
           showToast(tabNames[nextTab] || nextTab);
@@ -4109,6 +4691,7 @@
       state.dismissedRecurringKeys = loaded.dismissedRecurringKeys || [];
       state.posts = loaded.posts;
       state.events = loaded.events;
+      state.recurringEvents = loaded.recurringEvents || [];
       state.budgets = loaded.budgets || {};
       state.budgetCategories = loaded.budgetCategories || {};
       state.cashBalanceBase = Math.floor(Number(loaded.cashBalanceBase || 0));
@@ -4128,10 +4711,10 @@
       renderRecSavingChips();
       renderExpensePresetChips();
       renderRecExpenseChips();
-      let initialTab = 'ledger';
+      let initialTab = 'overview';
       try {
         const savedTab = String(window.localStorage.getItem('home_app_active_tab') || '').trim();
-        const validTabs = ['ledger', 'cash', 'dash', 'board', 'calendar', 'food', 'settings'];
+        const validTabs = ['overview', 'ledger', 'cash', 'dash', 'board', 'calendar', 'food', 'settings'];
         if (validTabs.includes(savedTab)) initialTab = savedTab;
       } catch (_) {}
       switchTab(initialTab);
@@ -4180,34 +4763,34 @@
     }
 
     async function pullAndApply() {
- const remote = await pullState();
- if (remote && typeof window.ourHomeApplyRemote === "function") {
- window.ourHomeApplyRemote(remote);
- setSyncText ("linked");
- } else {
- setSyncText ("Room Standby");
+ const remote = wait pullState();
+ 만약 (remote & & type of window.homeApplyRemote === "기능") {
+ window.homeApplyRemote(원격);
+ setSyncText("연동됨");
+ } 그 외 {
+ setSyncText("방 대기");
  }
  }
 
- window.ourHomeSync = { pullState, pushState, pullAndApply };
- pullAndApply();
+ window.우리HomeSync = { pullState, pushState, pullAndApply};
+ 당기고 적용하기();
 
- supabase
- .channel("our-home-app-room")
- .on(
+ 기초
+ .채널 (" 아워 홈 앱룸")
+ .온(
  "postgres_changes",
- { event: "*", schema: "public", table: "home_app_state", filter: `room_id=eq.${ROOM_ID}` },
+ { 이벤트: "*", 스키마: "public", 테이블: "home_app_state", 필터: 'room_id=eq.${룸}_ID}' },
  (ev) => {
- const nextPayload = ev.new?.payload;
- if (nextPayload && typeof window.ourHomeApplyRemote === "function") {
- window.ourHomeApplyRemote(nextPayload);
- setSyncText ("Real-time Reflection");
+ const nextPayload = ev.new?페이로드;
+ 만약 (다음 Payload & & 유형의 창.homeApplyRemote === "기능") {
+ window.homeApplyRemote(다음 페이로드);
+ setSyncText("실시간 반영");
  }
  }
  )
- .subscribe((status) => {
- if (status === "SUBSCRIBED") setSyncText("연동됨");
+ .subscribe((상태) => {
+ (상태 === "SUBSCRIBEED") setSyncText("연동됨")인 경우;
  });
-  </script>
+ </script>
 </body>
 </html>
