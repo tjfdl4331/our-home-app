@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v19</title>
+  <title>우리집 앱 v24</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -96,6 +96,67 @@
     .tab-btn.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+
+
+    /* v21 대시보드 리디자인 */
+    .ov-greet {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ov-greet-main { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .ov-greet-sub { font-size: 11.5px; font-weight: 700; color: var(--sub); margin-top: 2px; }
+    .ov-signal-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+    }
+    .ov-signal-card {
+      border-radius: 13px; padding: 10px 8px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg);
+      display: flex; flex-direction: column; gap: 3px; text-align: left;
+    }
+    .ov-signal-card.info { background: var(--primary-bg); border-color: #bfdbfe; color: var(--primary); }
+    .ov-signal-card.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #b45309; }
+    .ov-signal-card.danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+    .ov-signal-card.ok { background: var(--ok-bg); border-color: #a7f3d0; color: var(--ok); }
+    .ov-sig-head { font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .ov-sig-val { font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em; color: var(--text); }
+    .ov-signal-card.danger .ov-sig-val { color: var(--danger); }
+    .ov-signal-card.warn .ov-sig-val { color: #b45309; }
+    .ov-signal-card.info .ov-sig-val { color: var(--primary); }
+    .ov-signal-card.ok .ov-sig-val { color: var(--ok); }
+    .ov-sig-sub { font-size: 10px; font-weight: 700; color: var(--sub); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .ov-money-hero {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+    }
+    .ov-money-hero-label { font-size: 11.5px; font-weight: 700; color: var(--sub); }
+    .ov-money-hero-amt { font-size: 23px; font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .ov-money-hero-pct { font-size: 13px; font-weight: 800; color: var(--warn); }
+    .ov-budget-grad {
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 80%, #ef4444 100%) !important;
+    }
+    .ov-food-inline {
+      font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--text);
+      word-break: keep-all;
+    }
+    .ov-food-inline .f-exp { color: var(--danger); font-weight: 800; }
+    .ov-food-inline .f-soon { color: #b45309; font-weight: 800; }
+    .ov-pin-banner {
+      display: flex; align-items: center; gap: 6px;
+      padding: 9px 11px; border-radius: 12px;
+      background: #fffbeb; border: 1px solid var(--warn-border);
+      font-size: 12.5px; font-weight: 800; color: #92400e;
+      cursor: pointer;
+    }
+    .ov-quick-actions {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 2px;
+    }
+    .ov-qa-btn {
+      height: 40px; border-radius: 12px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 12.5px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .ov-qa-btn:active { background: var(--primary-bg); border-color: var(--primary); color: var(--primary); }
 
     /* 종합 대시보드(홈) */
     .ov-alert-item {
@@ -385,6 +446,22 @@
       border-radius: 24px 24px 0 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
       box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.2);
     }
+
+    .sheet-cat-chips {
+      display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto;
+      padding: 2px 0 10px; margin-bottom: 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .sheet-cat-chips::-webkit-scrollbar { display: none; }
+    .sheet-cat-chip {
+      flex-shrink: 0; border: 1.5px solid var(--border); background: #fff; color: var(--sub);
+      border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .sheet-cat-chip.active {
+      border-color: var(--expense); background: var(--expense-bg); color: var(--expense);
+    }
+
     .sheet-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .sheet-cat { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
     .pill-type { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
@@ -598,11 +675,8 @@
         <h1 class="title"><span id="homeEmojiRefresh" role="button" tabindex="0" title="대시보드" aria-label="대시보드" style="cursor:pointer; display:inline-block; user-select:none;">🏠👨👩👧</span> 우리집 앱</h1>
         <div class="toolbar">
           <span class="sync-pill" id="syncStatus">동기화 대기</span>
-          <button type="button" class="btn-icon" id="exportBtn" title="백업" aria-label="백업">📤</button>
-          <button type="button" class="btn-icon" id="importBtn" title="복원" aria-label="복원">📥</button>
           <button type="button" class="btn-icon" id="settingsBtn" title="설정" aria-label="설정">⚙️</button>
           <button type="button" class="btn-icon" id="pullNowBtn" title="새로고침" aria-label="새로고침"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
-          <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
         </div>
       </div>
       <div class="tab-bar" id="tabBar">
@@ -626,33 +700,58 @@
       </div>
     </section>
 
-    <!-- 탭 0: 종합 대시보드 -->
+    <!-- 탭 0: 종합 대시보드 (v21 리디자인) -->
     <div class="tab-panel active" id="panel-overview">
       <section class="card">
-        <div class="grid-title" style="margin-bottom:8px;">
-          <span>🔔 통합 알림 · 확인 필요</span>
-          <span id="ovTodayLabel" style="font-size:11.5px; color:var(--sub);"></span>
+        <div class="ov-greet">
+          <div>
+            <div class="ov-greet-main" id="ovTodayLabel">오늘</div>
+            <div class="ov-greet-sub" id="ovBriefSub">우리집 주요 현황을 한눈에 확인하세요.</div>
+          </div>
         </div>
-        <div id="ovAlertList"></div>
+        <div class="ov-signal-grid" id="ovSignalGrid">
+          <button type="button" class="ov-signal-card ok" data-ov-go="calendar" id="ovSigEvent">
+            <div class="ov-sig-head">📅 일정</div>
+            <div class="ov-sig-val" id="ovSigEventVal">0건</div>
+            <div class="ov-sig-sub" id="ovSigEventSub">오늘 일정 없음</div>
+          </button>
+          <button type="button" class="ov-signal-card ok" data-ov-go="ledger" id="ovSigBudget">
+            <div class="ov-sig-head">💰 예산</div>
+            <div class="ov-sig-val" id="ovSigBudgetVal">미설정</div>
+            <div class="ov-sig-sub" id="ovSigBudgetSub">목표 설정 가능</div>
+          </button>
+          <button type="button" class="ov-signal-card ok" data-ov-go="food" id="ovSigFood">
+            <div class="ov-sig-head">🥫 유통기한</div>
+            <div class="ov-sig-val" id="ovSigFoodVal">0개</div>
+            <div class="ov-sig-sub" id="ovSigFoodSub">주의 항목 없음</div>
+          </button>
+        </div>
       </section>
 
       <section class="card">
         <div class="grid-title" style="margin-bottom:8px;">
-          <span id="ovMonthTitle">💰 이번 달 가계 요약</span>
+          <span id="ovMonthTitle">💰 이번 달 가계 · 자산 요약</span>
           <button type="button" class="ov-link-btn" data-ov-go="ledger">가계부 보기 ›</button>
+        </div>
+        <div class="ov-money-hero">
+          <div>
+            <div class="ov-money-hero-label">이번 달 남은 돈</div>
+            <div class="ov-money-hero-amt" id="ovBal">0원</div>
+          </div>
+          <div class="ov-money-hero-pct" id="ovBudgetPct"></div>
+        </div>
+        <div class="budget-track" style="height:10px;">
+          <div class="budget-fill ov-budget-grad" id="ovBudgetFill" style="width:0%;"></div>
+        </div>
+        <div class="budget-sub" style="margin-top:5px; margin-bottom:10px;">
+          <span id="ovBudgetTitle">월 예산: 미설정</span>
+          <span id="ovBudgetRemain"></span>
         </div>
         <div class="summary" style="margin-top:0;">
           <div class="stat"><div class="stat-label">수입</div><div class="stat-val c-inc" id="ovInc">0원</div></div>
           <div class="stat"><div class="stat-label">지출</div><div class="stat-val c-exp" id="ovExp">0원</div></div>
           <div class="stat"><div class="stat-label">저축</div><div class="stat-val c-sav" id="ovSav">0원</div></div>
-          <div class="stat"><div class="stat-label">잔액</div><div class="stat-val" id="ovBal">0원</div></div>
-        </div>
-        <div class="budget-box" style="margin-top:10px;">
-          <div class="budget-head" style="margin-bottom:5px;">
-            <span id="ovBudgetTitle" style="font-size:11.5px;">월 예산: 미설정</span>
-            <span id="ovBudgetPct" style="font-size:11.5px; color:var(--sub);"></span>
-          </div>
-          <div class="budget-track"><div class="budget-fill" id="ovBudgetFill"></div></div>
+          <div class="stat"><div class="stat-label">잔액</div><div class="stat-val" id="ovBalSmall">0원</div></div>
         </div>
         <div class="ov-mini-grid">
           <div class="ov-stat-box" data-ov-go="cash">
@@ -668,7 +767,7 @@
 
       <section class="card">
         <div class="grid-title" style="margin-bottom:6px;">
-          <span>📅 다가오는 일정 (오늘 ~ 7일)</span>
+          <span>📅 다가오는 일정 (D-Day)</span>
           <button type="button" class="ov-link-btn" data-ov-go="calendar">일정 보기 ›</button>
         </div>
         <div id="ovEventList"></div>
@@ -684,11 +783,17 @@
 
       <section class="card">
         <div class="grid-title" style="margin-bottom:6px;">
-          <span>📌 게시판 고정 · 최근 글</span>
+          <span>📌 게시판 고정 메모</span>
           <button type="button" class="ov-link-btn" data-ov-go="board">게시판 보기 ›</button>
         </div>
         <div id="ovBoardList"></div>
       </section>
+
+      <div class="ov-quick-actions">
+        <button type="button" class="ov-qa-btn" id="ovQuickExpenseBtn">⚡ +지출</button>
+        <button type="button" class="ov-qa-btn" id="ovQuickEventBtn">📅 +일정</button>
+        <button type="button" class="ov-qa-btn" id="ovQuickFoodBtn">🥫 +식품</button>
+      </div>
     </div>
 
     <!-- 탭 1: 가계부 -->
@@ -1230,6 +1335,21 @@
         <div class="chips" id="expPresetFilterChips" style="margin-bottom:8px;"></div>
         <div id="expPresetList"></div>
       </section>
+
+      <section class="card">
+        <div class="grid-title" style="margin-bottom:8px;">
+          <span>💾 데이터 백업 · 복원</span>
+          <span style="font-size:11px; color:var(--sub);">JSON 통합 파일</span>
+        </div>
+        <p style="margin:0 0 12px; font-size:12px; color:var(--sub); line-height:1.45;">
+          가계부·현금·게시판·일정·유통기한·설정 데이터를 JSON 파일로 백업하거나, 기존 백업 파일을 병합 복원합니다.
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="primary-btn" id="exportBtn" style="height:44px; font-size:13.5px; display:inline-flex; align-items:center; justify-content:center; gap:6px;">📤 백업</button>
+          <button type="button" class="btn-mini" id="importBtn" style="height:44px; font-size:13.5px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; gap:6px;">📥 복원</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
+      </section>
     </div>
   </div><!-- /.wrap -->
 
@@ -1277,6 +1397,7 @@
         </div>
         <button type="button" class="btn-mini" id="closeSheetBtn">닫기</button>
       </div>
+      <div class="sheet-cat-chips" id="sheetCatChips" style="display:none;"></div>
 
       <div class="chips" id="dayChips">
         <button type="button" class="chip active" data-offset="0">오늘</button>
@@ -1812,7 +1933,19 @@
           : (['income', 'saving'].includes(type) ? type : 'expense');
         const meta = TYPE_META[state.activeType];
 
+        $('sheetTitle').style.display = 'inline';
         $('sheetTitle').textContent = state.editingTxId ? `${state.activeCategory} (수정)` : state.activeCategory;
+        const catChipsEl = $('sheetCatChips');
+        if (catChipsEl && state.activeType === 'expense') {
+          const expCats = CATS_BY_TYPE.expense;
+          catChipsEl.innerHTML = expCats.map((c) => {
+            const active = c === state.activeCategory ? 'active' : '';
+            return `<button type="button" class="sheet-cat-chip ${active}" data-sheet-cat="${esc(c)}">${esc(c)}</button>`;
+          }).join('');
+          catChipsEl.style.display = 'flex';
+        } else if (catChipsEl) {
+          catChipsEl.style.display = 'none';
+        }
         $('sheetPill').textContent = meta.label;
         $('sheetPill').className = `pill-type ${state.activeType}`;
         $('saveTxBtn').textContent = state.editingTxId ? '수정 저장' : meta.saveText;
@@ -1953,7 +2086,7 @@
 
       /* ========== 월 고정 자동 등록 로직 ========== */
       const CATS_BY_TYPE = {
-        expense: ['주거/공과금', '의료/보험', '통신/구독', '교통/차량', '육아', '식비', '생활용품', '문화/외식', '경조사', '용돈', '쇼핑/의류', '기타'],
+        expense: ['식비', '용돈', '육아', '생활용품', '문화/외식', '주거/공과금', '의료/보험', '통신/구독', '교통/차량', '경조사', '쇼핑/의류', '기타'],
         saving: ['저축', '투자/연금'],
         income: ['급여', '기타수입']
       };
@@ -2340,7 +2473,7 @@
         }
       }
 
-      /* ========== 탭 0: 종합 대시보드 렌더링 ========== */
+      /* ========== 탭 0: 종합 대시보드 렌더링 (v21) ========== */
       function renderOverview() {
         const now = new Date();
         const todayStr = fmtDate(now);
@@ -2348,11 +2481,10 @@
         const curYear = now.getFullYear();
         const weekdaysKo = ['일', '월', '화', '수', '목', '금', '토'];
         if ($('ovTodayLabel')) {
-          $('ovTodayLabel').textContent = `${now.getFullYear()}.${pad2(now.getMonth() + 1)}.${pad2(now.getDate())} (${weekdaysKo[now.getDay()]})`;
+          $('ovTodayLabel').textContent = `${now.getMonth() + 1}월 ${now.getDate()}일 (${weekdaysKo[now.getDay()]}) · 종설 · 소정 · 소윤`;
         }
 
-        // 1. 통합 알림
-        const alerts = [];
+        // 1. 데이터 집계
         const evList = [
           ...(state.events || []),
           ...getExpandedRecurringEventsForYear(curYear),
@@ -2360,43 +2492,67 @@
         ];
         const todayEvts = evList.filter((ev) => daysUntil(ev.date) === 0);
         const d1Evts = evList.filter((ev) => daysUntil(ev.date) === 1);
-        const d3Evts = evList.filter((ev) => daysUntil(ev.date) === 3);
-
-        if (todayEvts.length) alerts.push({ cls: 'info', tab: 'calendar', text: `오늘 일정 ${todayEvts.length}건 (${todayEvts[0].title}${todayEvts.length > 1 ? ' 외' : ''})` });
-        if (d1Evts.length) alerts.push({ cls: 'info', tab: 'calendar', text: `내일(D-1) 일정 ${d1Evts.length}건 (${d1Evts[0].title}${d1Evts.length > 1 ? ' 외' : ''})` });
-        if (d3Evts.length) alerts.push({ cls: 'info', tab: 'calendar', text: `3일 뒤(D-3) 일정 ${d3Evts.length}건` });
-
-        const savAccounts = normalizeSavingAccounts(state.savingAccounts);
-        savAccounts.forEach((acc) => {
-          if (!acc.end_date) return;
-          const d = daysUntil(acc.end_date);
-          if (d < 0) alerts.push({ cls: 'danger', tab: 'cash', text: `저축 만기 지남: ${acc.name} (${acc.end_date})` });
-          else if (d === 0) alerts.push({ cls: 'danger', tab: 'cash', text: `저축 만기 오늘: ${acc.name}` });
-          else if (d <= 7) alerts.push({ cls: 'warn', tab: 'cash', text: `저축 만기 D-${d}: ${acc.name}` });
-        });
+        const d3Evts = evList.filter((ev) => daysUntil(ev.date) >= 0 && daysUntil(ev.date) <= 3);
 
         const monthBudget = Number((state.budgets && state.budgets[curMonthKey]) || 0);
         const budgetExp = getBudgetExpenseForMonth(curMonthKey);
-        if (monthBudget > 0) {
-          const ratio = budgetExp / monthBudget;
-          if (ratio >= 1) alerts.push({ cls: 'danger', tab: 'ledger', text: `${curMonthKey} 예산 ${fmtWon(budgetExp - monthBudget)} 초과` });
-          else if (ratio >= 0.8) alerts.push({ cls: 'warn', tab: 'ledger', text: `${curMonthKey} 예산 ${Math.round(ratio * 100)}% 사용` });
-        }
+        const budgetPct = monthBudget > 0 ? Math.round((budgetExp / monthBudget) * 1000) / 10 : 0;
 
         const enrichedFoods = (state.foods || []).map((f) => ({ ...f, diff: daysUntil(f.expiry) }));
         const expFoods = enrichedFoods.filter((f) => f.diff < 0).sort((a, b) => a.diff - b.diff);
         const soonFoods = enrichedFoods.filter((f) => f.diff >= 0 && f.diff <= 3).sort((a, b) => a.diff - b.diff);
-        if (expFoods.length) alerts.push({ cls: 'danger', tab: 'food', text: `유통기한 지난 식품 ${expFoods.length}개` });
-        if (soonFoods.length) alerts.push({ cls: 'warn', tab: 'food', text: `유통기한 임박(3일 이내) ${soonFoods.length}개` });
+        const warnFoods = [...expFoods, ...soonFoods];
 
-        if ($('ovAlertList')) {
-          $('ovAlertList').innerHTML = alerts.length
-            ? alerts.map((a) => `<div class="ov-alert-item ${a.cls}" data-ov-go="${a.tab}"><span>${esc(a.text)}</span><span>›</span></div>`).join('')
-            : '<div class="empty" style="padding:10px 4px;">현재 확인이 필요한 알림이 없습니다. 👍</div>';
+        // 인사말 한 줄 브리핑
+        if ($('ovBriefSub')) {
+          if (monthBudget > 0 && budgetPct >= 100) {
+            $('ovBriefSub').textContent = `이번 달 예산을 ${fmtWon(budgetExp - monthBudget)} 초과했어요.`;
+          } else if (monthBudget > 0 && budgetPct >= 80) {
+            $('ovBriefSub').textContent = `이번 달 예산 ${Math.round(budgetPct)}% 사용 중이에요.`;
+          } else if (warnFoods.length > 0) {
+            $('ovBriefSub').textContent = `확인할 유통기한 주의 식품이 ${warnFoods.length}개 있어요.`;
+          } else {
+            $('ovBriefSub').textContent = '오늘도 좋은 하루! 긴급한 알림은 없습니다.';
+          }
         }
 
-        // 2. 이번 달 가계 요약 & 현금
-        if ($('ovMonthTitle')) $('ovMonthTitle').textContent = `💰 ${now.getMonth() + 1}월 가계 요약`;
+        // 2. 3칸 신호등 브리핑
+        const sigEv = $('ovSigEvent');
+        if (sigEv) {
+          sigEv.className = `ov-signal-card ${todayEvts.length ? 'danger' : (d1Evts.length ? 'warn' : 'ok')}`;
+          $('ovSigEventVal').textContent = todayEvts.length ? `오늘 ${todayEvts.length}건` : (d3Evts.length ? `임박 ${d3Evts.length}건` : '0건');
+          $('ovSigEventSub').textContent = todayEvts.length
+            ? todayEvts[0].title
+            : (d1Evts.length ? `내일: ${d1Evts[0].title}` : '3일 내 일정 없음');
+        }
+
+        const sigBud = $('ovSigBudget');
+        if (sigBud) {
+          if (monthBudget > 0) {
+            const cls = budgetPct >= 100 ? 'danger' : (budgetPct >= 80 ? 'warn' : 'ok');
+            sigBud.className = `ov-signal-card ${cls}`;
+            $('ovSigBudgetVal').textContent = `${Math.round(budgetPct)}%`;
+            $('ovSigBudgetSub').textContent = budgetExp > monthBudget
+              ? `${fmtWon(budgetExp - monthBudget)} 초과`
+              : `남음 ${fmtWon(monthBudget - budgetExp)}`;
+          } else {
+            sigBud.className = 'ov-signal-card info';
+            $('ovSigBudgetVal').textContent = '미설정';
+            $('ovSigBudgetSub').textContent = '가계부에서 설정';
+          }
+        }
+
+        const sigFood = $('ovSigFood');
+        if (sigFood) {
+          sigFood.className = `ov-signal-card ${expFoods.length ? 'danger' : (soonFoods.length ? 'warn' : 'ok')}`;
+          $('ovSigFoodVal').textContent = `${warnFoods.length}개`;
+          $('ovSigFoodSub').textContent = warnFoods.length
+            ? `${warnFoods[0].name}${warnFoods.length > 1 ? ' 외' : ''}`
+            : '주의 항목 없음';
+        }
+
+        // 3. 이번 달 가계 · 자산 요약
+        if ($('ovMonthTitle')) $('ovMonthTitle').textContent = `💰 ${now.getMonth() + 1}월 가계 · 자산 요약`;
         let inc = 0, exp = 0, sav = 0;
         for (const r of (state.rows || [])) {
           if (!String(r.tx_date || '').startsWith(curMonthKey)) continue;
@@ -2405,20 +2561,27 @@
           else if (r.tx_type === 'saving') sav += amt;
           else exp += amt;
         }
+        const bal = inc - exp - sav;
         if ($('ovInc')) $('ovInc').textContent = fmtWon(inc);
         if ($('ovExp')) $('ovExp').textContent = fmtWon(exp);
         if ($('ovSav')) $('ovSav').textContent = fmtWon(sav);
-        if ($('ovBal')) $('ovBal').textContent = fmtWon(inc - exp - sav);
+        if ($('ovBal')) $('ovBal').textContent = `${bal > 0 ? '+' : ''}${fmtWon(bal)}`;
+        if ($('ovBalSmall')) $('ovBalSmall').textContent = fmtWon(bal);
 
         const ovFill = $('ovBudgetFill');
         if (monthBudget > 0) {
-          const pct = Math.round((budgetExp / monthBudget) * 1000) / 10;
-          $('ovBudgetTitle').textContent = `예산 ${fmtWon(monthBudget)} 중 ${fmtWon(budgetExp)}`;
-          $('ovBudgetPct').textContent = `${pct}%`;
-          ovFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-          ovFill.className = 'budget-fill' + (pct >= 100 ? ' over' : pct >= 80 ? ' warn' : '');
+          $('ovBudgetTitle').textContent = `사용 ${fmtWon(budgetExp)} / 예산 ${fmtWon(monthBudget)}`;
+          if ($('ovBudgetRemain')) {
+            $('ovBudgetRemain').textContent = budgetExp > monthBudget
+              ? `${fmtWon(budgetExp - monthBudget)} 초과`
+              : `잔여 ${fmtWon(monthBudget - budgetExp)}`;
+          }
+          $('ovBudgetPct').textContent = `${budgetPct}%`;
+          ovFill.style.width = `${Math.min(100, Math.max(0, budgetPct))}%`;
+          ovFill.className = 'budget-fill ov-budget-grad';
         } else {
           $('ovBudgetTitle').textContent = '월 예산: 미설정';
+          if ($('ovBudgetRemain')) $('ovBudgetRemain').textContent = '';
           $('ovBudgetPct').textContent = '';
           ovFill.style.width = '0%';
           ovFill.className = 'budget-fill';
@@ -2428,12 +2591,12 @@
         if ($('ovHoldingCash')) $('ovHoldingCash').textContent = fmtWon(cashInfo.holdingCash);
         if ($('ovSepBal')) $('ovSepBal').textContent = fmtWon(cashInfo.separateBalance);
 
-        // 3. 다가오는 일정 (오늘 ~ 7일)
+        // 4. 다가오는 일정 (오늘 ~ 7일, 최대 4개 압축)
         const upcomingEvts = evList
           .map((ev) => ({ ...ev, diff: daysUntil(ev.date) }))
           .filter((ev) => ev.diff >= 0 && ev.diff <= 7)
           .sort((a, b) => a.diff - b.diff || String(a.time || '').localeCompare(String(b.time || '')))
-          .slice(0, 6);
+          .slice(0, 4);
         if ($('ovEventList')) {
           $('ovEventList').innerHTML = upcomingEvts.length
             ? upcomingEvts.map((ev) => {
@@ -2453,39 +2616,33 @@
             : '<div class="empty" style="padding:10px 4px;">향후 7일 이내 등록된 일정이 없습니다.</div>';
         }
 
-        // 4. 유통기한 주의 (지남 · 3일 이내)
-        const warnFoods = [...expFoods, ...soonFoods].slice(0, 6);
+        // 5. 유통기한 주의 (압축 1~2줄 요약)
         if ($('ovFoodList')) {
-          $('ovFoodList').innerHTML = warnFoods.length
-            ? warnFoods.map((f) => {
-                const b = foodBadge(f.diff);
-                return `
-                  <div class="ov-row">
-                    <div style="min-width:0;">
-                      <div style="font-weight:800;">${esc(f.name)}</div>
-                      <div class="tx-sub">${esc(f.place || '냉장')} · ~${esc(f.expiry)}</div>
-                    </div>
-                    <span class="badge ${b.cls}">${b.text}</span>
-                  </div>
-                `;
-              }).join('')
-            : '<div class="empty" style="padding:10px 4px;">기간이 지났거나 임박한 식품이 없습니다.</div>';
+          if (warnFoods.length) {
+            const parts = warnFoods.slice(0, 6).map((f) => {
+              const tag = f.diff < 0 ? `${Math.abs(f.diff)}일 지남` : (f.diff === 0 ? '오늘 만료!' : `D-${f.diff}`);
+              const cls = f.diff <= 0 ? 'f-exp' : 'f-soon';
+              return `<span class="${cls}">${esc(f.name)} (${tag})</span>`;
+            });
+            const extra = warnFoods.length > 6 ? ` 외 ${warnFoods.length - 6}개` : '';
+            $('ovFoodList').innerHTML = `<div class="ov-food-inline">⚠️ ${parts.join(' · ')}${extra}</div>`;
+          } else {
+            $('ovFoodList').innerHTML = '<div class="empty" style="padding:10px 4px;">기간이 지났거나 임박한 식품이 없습니다.</div>';
+          }
         }
 
-        // 5. 게시판 고정 · 최근 글
-        const recentPosts = [...(state.posts || [])]
-          .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.created_at).localeCompare(String(a.created_at)))
-          .slice(0, 4);
+        // 6. 게시판 고정 메모 (고정 글 우선 강조)
+        const pinnedPosts = (state.posts || []).filter((p) => p.pinned)
+          .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+        const recentPosts = pinnedPosts.length
+          ? pinnedPosts.slice(0, 2)
+          : [...(state.posts || [])].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 2);
         if ($('ovBoardList')) {
           $('ovBoardList').innerHTML = recentPosts.length
-            ? recentPosts.map((p) => `
-                <div class="ov-row">
-                  <div style="min-width:0;">
-                    <div style="font-weight:800;">${p.pinned ? '<span class="pin-badge">고정</span>' : ''}${esc(p.title)}</div>
-                    <div class="tx-sub">${esc(p.author_name || '종설')} · ${esc(String(p.created_at || '').slice(5, 16).replace('T', ' '))}</div>
-                  </div>
-                </div>
-              `).join('')
+            ? recentPosts.map((p) => p.pinned
+                ? `<div class="ov-pin-banner" data-ov-go="board"><span>📌</span><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(p.title)} (${esc(p.author_name || '종설')})</span></div>`
+                : `<div class="ov-row"><div style="min-width:0;"><div style="font-weight:800;">${esc(p.title)}</div><div class="tx-sub">${esc(p.author_name || '종설')} · ${esc(String(p.created_at || '').slice(5, 16).replace('T', ' '))}</div></div></div>`
+              ).join('<div style="height:6px;"></div>')
             : '<div class="empty" style="padding:10px 4px;">등록된 게시글이 없습니다.</div>';
         }
       }
@@ -4058,7 +4215,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 19,
+          version: 24,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -4079,7 +4236,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v19-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v24-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -4356,6 +4513,18 @@
           renderExpensePresetChips();
         });
       }
+      if ($('sheetCatChips')) {
+        $('sheetCatChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.sheet-cat-chip[data-sheet-cat]');
+          if (!chip) return;
+          state.activeCategory = chip.dataset.sheetCat;
+          $('sheetTitle').textContent = state.editingTxId ? `${state.activeCategory} (수정)` : state.activeCategory;
+          $('sheetCatChips').querySelectorAll('.sheet-cat-chip').forEach((c) => {
+            c.classList.toggle('active', c.dataset.sheetCat === state.activeCategory);
+          });
+          renderExpensePresetChips();
+        });
+      }
       if ($('sheetMemo')) {
         $('sheetMemo').addEventListener('input', () => {
           if (state.activeType === 'saving') renderSavingAccountChips();
@@ -4617,6 +4786,18 @@
             state.selectedDate = fmtDate(now);
           }
           switchTab(tab);
+        });
+      }
+      if ($('ovQuickExpenseBtn')) {
+        $('ovQuickExpenseBtn').addEventListener('click', () => openSheet('식비', 'expense'));
+      }
+      if ($('ovQuickEventBtn')) {
+        $('ovQuickEventBtn').addEventListener('click', () => openEventModal(fmtDate(new Date())));
+      }
+      if ($('ovQuickFoodBtn')) {
+        $('ovQuickFoodBtn').addEventListener('click', () => {
+          switchTab('food');
+          setTimeout(() => { if ($('foodName')) $('foodName').focus(); }, 100);
         });
       }
 
