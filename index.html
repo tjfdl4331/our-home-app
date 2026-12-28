@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v25</title>
+  <title>우리집 앱 v31</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -561,10 +561,10 @@
     /* 가계부 일별 달력 (v25) */
     .lcal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
     .lcal-day {
-      min-height: 52px; padding: 4px 2px; border-radius: 10px;
+      min-height: 58px; padding: 3px 1px; border-radius: 10px;
       border: 1px solid var(--border); background: #fff; color: var(--text);
-      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px;
-      cursor: pointer; font-size: 11.5px; font-weight: 700; min-width: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px;
+      cursor: pointer; font-size: 11.5px; font-weight: 700; min-width: 0; overflow: hidden;
     }
     .lcal-day.muted { opacity: 0.32; background: #f9fafb; }
     .lcal-day.today { border-color: var(--primary); }
@@ -575,9 +575,10 @@
     }
     .lcal-num { font-size: 11.5px; font-weight: 800; line-height: 1.1; }
     .lcal-amt {
-      font-size: 8.5px; font-weight: 800; line-height: 1.05;
+      font-size: 8.5px; font-weight: 800; line-height: 1.1;
       font-variant-numeric: tabular-nums; letter-spacing: -0.04em;
-      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      width: 100%; text-align: center; padding: 0 1px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .lcal-amt.exp { color: var(--expense); }
     .lcal-amt.inc { color: var(--income); }
@@ -1319,29 +1320,32 @@
 
       <section class="card">
         <div class="grid-title">
-          <span>새 식품 등록</span>
-          <span>구매 시 유통기한 입력</span>
+          <span id="foodFormTitle">새 식품 등록</span>
+          <span id="foodEditBadge" style="font-size:11.5px; font-weight:800; color:var(--primary); display:none;">수정 중</span>
+          <span id="foodFormSub">구매 시 유통기한 입력</span>
         </div>
         <div class="post-composer">
           <input type="text" id="foodName" class="post-input" placeholder="품목명 (예: 우유, 계란, 소윤이 이유식 재료)" />
-          <div class="meta-row" style="margin-bottom:0;">
-            <input type="date" id="foodExpiry" style="height:40px;" />
-            <select id="foodPlace" style="height:40px;">
-              <option value="냉장">냉장</option>
-              <option value="냉동">냉동</option>
-              <option value="실온">실온</option>
-            </select>
+          <input type="date" id="foodExpiry" style="width:100%; height:40px;" />
+          <div class="chips" id="foodPlaceChips" style="margin-bottom:0;">
+            <button type="button" class="chip active" data-food-place="냉장" style="flex:1; height:38px; font-size:13px;">냉장</button>
+            <button type="button" class="chip" data-food-place="냉동" style="flex:1; height:38px; font-size:13px;">냉동</button>
+            <button type="button" class="chip" data-food-place="실온" style="flex:1; height:38px; font-size:13px;">실온</button>
           </div>
+          <input type="hidden" id="foodPlace" value="냉장" />
           <div class="chips" id="foodQuickDays" style="margin-bottom:0;">
+            <button type="button" class="chip" data-days="-1">-1일</button>
             <button type="button" class="chip" data-days="1">+1일</button>
             <button type="button" class="chip" data-days="3">+3일</button>
             <button type="button" class="chip" data-days="7">+7일</button>
             <button type="button" class="chip" data-days="14">+2주</button>
             <button type="button" class="chip" data-days="30">+1개월</button>
-            <button type="button" class="chip" data-days="90">+3개월</button>
           </div>
           <input type="text" id="foodMemo" class="post-input" placeholder="메모 (선택: 수량, 개봉 여부 등)" />
-          <button type="button" class="primary-btn" style="width:100%; height:44px; font-size:15px;" id="addFoodBtn">등록하기</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="cancel-btn" id="cancelFoodEditBtn" style="height:44px; flex-shrink:0;">취소</button>
+            <button type="button" class="primary-btn" style="flex:1; height:44px; font-size:15px;" id="addFoodBtn">등록하기</button>
+          </div>
         </div>
       </section>
 
@@ -1576,6 +1580,7 @@
         editingTxId: null,
         editingEventId: null,
         editingSavingAccountName: null,
+        editingFoodId: null,
         dismissedRecurringKeys: [],
         armedDelete: null,
         armTimer: null,
@@ -2570,7 +2575,7 @@
           } else if (warnFoods.length > 0) {
             $('ovBriefSub').textContent = `확인할 유통기한 주의 식품이 ${warnFoods.length}개 있어요.`;
           } else {
-            $('ovBriefSub').textContent = '오늘도 좋은 하루! 긴급한 알림은 없습니다.';
+            $('ovBriefSub').textContent = '오늘도 좋은 하루! 우리 가족 사랑해 💚';
           }
         }
 
@@ -2785,11 +2790,16 @@
             hasSel && c.date === sel ? 'selected' : ''
           ].filter(Boolean).join(' ');
 
+          const fmtCalAmt = (n) => {
+            if (n >= 100000000) return `${+(n / 100000000).toFixed(1)}억`;
+            if (n >= 1000000) return `${Math.round(n / 10000)}만`;
+            return n.toLocaleString('ko-KR');
+          };
           let amtHtml = '';
           if (stat) {
-            if (stat.exp > 0) amtHtml += `<span class="lcal-amt exp">${stat.exp.toLocaleString('ko-KR')}</span>`;
-            else if (stat.sav > 0) amtHtml += `<span class="lcal-amt sav">${stat.sav.toLocaleString('ko-KR')}</span>`;
-            else if (stat.inc > 0) amtHtml += `<span class="lcal-amt inc">+${stat.inc.toLocaleString('ko-KR')}</span>`;
+            if (stat.inc > 0) amtHtml += `<span class="lcal-amt inc">+${fmtCalAmt(stat.inc)}</span>`;
+            if (stat.exp > 0) amtHtml += `<span class="lcal-amt exp">-${fmtCalAmt(stat.exp)}</span>`;
+            if (stat.sav > 0) amtHtml += `<span class="lcal-amt sav">→${fmtCalAmt(stat.sav)}</span>`;
           }
           return `<button type="button" class="${cls}" data-lcal-date="${c.date}"><span class="lcal-num">${c.day}</span>${amtHtml}</button>`;
         }).join('');
@@ -3406,6 +3416,7 @@
             </div>
             <div class="food-right">
               <span class="badge ${b.cls}">${b.text}</span>
+              <button type="button" class="edit-btn" data-edit-food="${esc(item.id)}">수정</button>
               <button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-food="${esc(item.id)}">${armed ? '확인' : '삭제'}</button>
             </div>
           </div>
@@ -3870,24 +3881,73 @@
         setFoodExpiryPlusDays(days, true);
         const diff = daysUntil($('foodExpiry').value);
         const label = diff === 0 ? '오늘' : diff > 0 ? `D-${diff}` : `${Math.abs(diff)}일 지남`;
-        showToast(`유통기한 +${days}일 누적 (${$('foodExpiry').value} · ${label})`);
+        showToast(`유통기한 ${days > 0 ? '+' : ''}${days}일 누적 (${$('foodExpiry').value} · ${label})`);
       });
+      function setFoodPlace(place) {
+        const nextPlace = ['냉장', '냉동', '실온'].includes(place) ? place : '냉장';
+        $('foodPlace').value = nextPlace;
+        document.querySelectorAll('#foodPlaceChips .chip').forEach((c) => {
+          c.classList.toggle('active', c.dataset.foodPlace === nextPlace);
+        });
+      }
+      function resetFoodForm() {
+        state.editingFoodId = null;
+        $('foodName').value = '';
+        $('foodMemo').value = '';
+        setFoodExpiryPlusDays(0);
+        setFoodPlace('냉장');
+        if ($('foodFormTitle')) $('foodFormTitle').textContent = '새 식품 등록';
+        if ($('foodFormSub')) $('foodFormSub').style.display = 'inline';
+        if ($('foodEditBadge')) $('foodEditBadge').style.display = 'none';
+        if ($('cancelFoodEditBtn')) $('cancelFoodEditBtn').classList.remove('show');
+        $('addFoodBtn').textContent = '등록하기';
+      }
+      if ($('cancelFoodEditBtn')) {
+        $('cancelFoodEditBtn').addEventListener('click', resetFoodForm);
+      }
+      if ($('foodPlaceChips')) {
+        $('foodPlaceChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.chip[data-food-place]');
+          if (!chip) return;
+          setFoodPlace(chip.dataset.foodPlace);
+        });
+      }
       $('addFoodBtn').addEventListener('click', () => {
         const name = $('foodName').value.trim();
         const expiry = $('foodExpiry').value;
         if (!name) { showToast('품목명을 입력하세요.'); return; }
         if (!expiry) { showToast('유통기한을 선택하세요.'); return; }
+        const place = $('foodPlace').value || '냉장';
+        const memo = $('foodMemo').value.trim();
+        if (state.editingFoodId) {
+          const idx = state.foods.findIndex((it) => it.id === state.editingFoodId);
+          if (idx !== -1) {
+            state.foods[idx] = {
+              ...state.foods[idx],
+              name,
+              expiry,
+              place,
+              memo,
+              updated_at: new Date().toISOString()
+            };
+          }
+          persistAll();
+          resetFoodForm();
+          renderFoods();
+          renderAlertBanner();
+          showToast(`${name} 수정 완료`);
+          return;
+        }
         state.foods.push({
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           name,
           expiry,
-          place: $('foodPlace').value || '냉장',
-          memo: $('foodMemo').value.trim(),
+          place,
+          memo,
           created_at: new Date().toISOString()
         });
         persistAll();
-        $('foodName').value = '';
-        $('foodMemo').value = '';
+        resetFoodForm();
         renderFoods();
         renderAlertBanner();
         showToast(`${name} 등록 완료`);
@@ -4351,14 +4411,36 @@
         }, '일정이 삭제되었습니다.', () => { renderCalendar(); renderAlertBanner(); });
       });
 
-      function onFoodDelClick(e) {
+      function onFoodActionClick(e) {
+        const editBtn = e.target.closest('[data-edit-food]');
+        if (editBtn) {
+          const id = editBtn.dataset.editFood;
+          const item = state.foods.find((it) => it.id === id);
+          if (!item) return;
+          state.editingFoodId = id;
+          $('foodName').value = item.name || '';
+          $('foodExpiry').value = item.expiry || fmtDate(new Date());
+          setFoodPlace(item.place || '냉장');
+          $('foodMemo').value = item.memo || '';
+          if ($('foodFormTitle')) $('foodFormTitle').textContent = '식품 수정';
+          if ($('foodFormSub')) $('foodFormSub').style.display = 'none';
+          if ($('foodEditBadge')) $('foodEditBadge').style.display = 'inline';
+          if ($('cancelFoodEditBtn')) $('cancelFoodEditBtn').classList.add('show');
+          $('addFoodBtn').textContent = '수정 저장';
+          $('foodName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => $('foodName').focus(), 120);
+          return;
+        }
         const btn = e.target.closest('[data-del-food]');
         if (!btn) return;
         const id = btn.dataset.delFood;
-        armOrDelete(`food:${id}`, () => { state.foods = state.foods.filter((it) => it.id !== id); }, '식품이 삭제되었습니다.', () => { renderFoods(); renderAlertBanner(); });
+        armOrDelete(`food:${id}`, () => {
+          state.foods = state.foods.filter((it) => it.id !== id);
+          if (state.editingFoodId === id) resetFoodForm();
+        }, '식품이 삭제되었습니다.', () => { renderFoods(); renderAlertBanner(); });
       }
-      $('expiredList').addEventListener('click', onFoodDelClick);
-      $('activeFoodList').addEventListener('click', onFoodDelClick);
+      $('expiredList').addEventListener('click', onFoodActionClick);
+      $('activeFoodList').addEventListener('click', onFoodActionClick);
 
       function triggerManualRefresh() {
         if (window.ourHomeSync && typeof window.ourHomeSync.pullAndApply === 'function') {
@@ -4388,7 +4470,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 25,
+          version: 31,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -4409,7 +4491,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v25-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v31-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -5094,7 +5176,7 @@
       state.foods = loaded.foods;
       state.padOrder = loaded.padOrder || null;
       applyPadOrder();
-      setFoodExpiryPlusDays(7);
+      setFoodExpiryPlusDays(0);
       renderSavingAccountChips();
       renderRecSavingChips();
       renderExpensePresetChips();
