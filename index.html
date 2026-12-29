@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v42</title>
+  <title>우리집 앱 v48</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -401,6 +401,34 @@
     .activate-btn.needed {
       border-color: var(--ok); background: var(--ok-bg); color: var(--ok); font-weight: 800;
     }
+    .mature-btn {
+      border: 1px solid #c7d2fe; background: #eef2ff; color: #4338ca;
+      border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .mature-btn:active { background: #e0e7ff; }
+    .matured-box {
+      margin-top: 10px; border: 1px solid var(--border); border-radius: 12px;
+      background: #f9fafb; padding: 10px;
+    }
+    .matured-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; font-weight: 800; color: var(--sub); cursor: pointer; user-select: none;
+    }
+    .matured-list { margin-top: 8px; }
+    .matured-list.collapsed { display: none; }
+    .fund-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px; margin-bottom: 6px;
+    }
+    .fund-box-title {
+      font-size: 11px; font-weight: 800; color: var(--saving); margin-bottom: 6px;
+    }
+    .fund-summary {
+      font-size: 11.5px; font-weight: 800; color: var(--ok);
+      background: var(--ok-bg); border-radius: 8px; padding: 6px 8px; margin-bottom: 6px;
+      display: none;
+    }
+    .fund-summary.show { display: block; }
     .empty { text-align: center; color: var(--sub); font-size: 13px; padding: 18px 6px; }
 
     /* 대시보드 */
@@ -1084,8 +1112,12 @@
           <button type="button" class="primary-btn" id="saveCashTabBaseBtn" style="height:32px; padding:0 12px; font-size:12px;">저장</button>
         </div>
         <div class="cash-sub" style="margin-top:10px;">
-          <span id="ctBaseNote">초기 별도 잔액 0원</span>
+          <span id="ctBaseNote">초기 0원 + 0원</span>
           <span id="ctFlowNote">초기 0원 + 0원</span>
+        </div>
+        <div class="cash-sub" id="ctMaturedNoteWrap" style="margin-top:6px; display:none; color:var(--saving);">
+          <span id="ctMaturedNote">만기 대기 자금 (기존 유지) 0원</span>
+          <span style="font-size:10.5px; color:var(--sub);">새 예금·적금에서 불러오기 가능</span>
         </div>
       </section>
 
@@ -1127,6 +1159,21 @@
                 <input type="number" id="newSavingInitAmountInput" inputmode="numeric" pattern="[0-9]*" min="0" placeholder="0" style="height:34px; font-size:12px;" />
               </label>
             </div>
+            <div class="fund-box" id="newSavingFundBox">
+              <div class="fund-box-title">자금 불러오기 (만기 대기 + 별도 잔액)</div>
+              <div class="rec-form-grid" style="margin-bottom:4px;">
+                <label style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--sub);">
+                  <span>만기 대기에서 가져오기</span>
+                  <input type="number" id="newSavingFromMaturedInput" inputmode="numeric" pattern="[0-9]*" min="0" placeholder="0" style="height:34px; font-size:12px;" />
+                </label>
+                <label style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--sub);">
+                  <span>별도 잔액에서 추가 투입</span>
+                  <input type="number" id="newSavingFromSepInput" inputmode="numeric" pattern="[0-9]*" min="0" placeholder="0" style="height:34px; font-size:12px;" />
+                </label>
+              </div>
+              <div id="newSavingFundHint" style="font-size:10.5px; color:var(--sub); font-weight:700;">사용 가능 만기 대기: 0원</div>
+            </div>
+            <div class="fund-summary" id="newSavingFundSummary"></div>
             <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center;">
               <span id="savEditBadge" style="margin-right:auto; font-size:11.5px; font-weight:800; color:var(--primary); display:none;">수정 중</span>
               <button type="button" class="btn-mini" id="cancelSavingEditBtn" style="display:none; height:32px; padding:0 10px; font-size:12px;">취소</button>
@@ -1134,6 +1181,13 @@
             </div>
           </div>
           <div id="ctAccountSummaryList"></div>
+          <div class="matured-box" id="ctMaturedBox" style="display:none;">
+            <div class="matured-head" id="toggleMaturedBtn" role="button" tabindex="0" aria-expanded="false">
+              <span><span id="maturedArrow" class="collapse-arrow">▶</span> <span id="ctMaturedBoxTitle">만기/해지 보관함 (0건)</span></span>
+              <span id="ctMaturedBoxAmt" style="color:var(--saving);">0원</span>
+            </div>
+            <div class="matured-list collapsed" id="ctMaturedList"></div>
+          </div>
         </div>
       </section>
 
@@ -1581,6 +1635,8 @@
         budgetCategories: {},
         cashBalanceBase: 0,
         separateBalanceBase: 0,
+        maturedPool: 0,
+        maturedCollapsed: true,
         savingAccounts: [],
         expensePresets: [],
         expPresetFilterCat: 'all',
@@ -1651,7 +1707,15 @@
             start_date: String(a.start_date || '').slice(0, 10),
             end_date: String(a.end_date || '').slice(0, 10),
             initial_count: Math.max(0, Math.floor(Number(a.initial_count || 0))),
-            initial_amount: Math.max(0, Math.floor(Number(a.initial_amount || 0)))
+            initial_amount: Math.max(0, Math.floor(Number(a.initial_amount || 0))),
+            status: a.status === 'matured' ? 'matured' : 'active',
+            matured_amount: Math.max(0, Math.floor(Number(a.matured_amount || 0))),
+            matured_init_amount: Math.max(0, Math.floor(Number(a.matured_init_amount || 0))),
+            matured_rows_amount: Math.max(0, Math.floor(Number(a.matured_rows_amount || 0))),
+            matured_tx_ids: Array.isArray(a.matured_tx_ids) ? a.matured_tx_ids.map(String) : [],
+            matured_date: String(a.matured_date || '').slice(0, 10),
+            funded_from_matured: Math.max(0, Math.floor(Number(a.funded_from_matured || 0))),
+            sep_tx_id: a.sep_tx_id ? String(a.sep_tx_id) : ''
           };
         }
         return null;
@@ -1709,6 +1773,7 @@
           memo: String(r.memo || ''),
           recurring_id: r.recurring_id ? String(r.recurring_id) : undefined,
           recurring_month: r.recurring_month ? String(r.recurring_month) : undefined,
+          matured_account: r.matured_account ? String(r.matured_account) : undefined,
           created_at: String(r.created_at || new Date().toISOString())
         };
       }
@@ -1753,6 +1818,7 @@
               budgetCategories: (parsed.budgetCategories && typeof parsed.budgetCategories === 'object') ? parsed.budgetCategories : {},
               cashBalanceBase: Math.floor(Number(parsed.cashBalanceBase || 0)),
               separateBalanceBase: Math.floor(Number(parsed.separateBalanceBase || 0)),
+              maturedPool: Math.max(0, Math.floor(Number(parsed.maturedPool || 0))),
               savingAccounts: normalizeSavingAccounts(parsed.savingAccounts),
               expensePresets: normalizeExpensePresets(parsed.expensePresets),
               posts: Array.isArray(parsed.posts) ? parsed.posts : [],
@@ -1788,6 +1854,7 @@
           budgetCategories: state.budgetCategories,
           cashBalanceBase: state.cashBalanceBase,
           separateBalanceBase: state.separateBalanceBase,
+          maturedPool: Math.max(0, Math.floor(Number(state.maturedPool || 0))),
           savingAccounts: state.savingAccounts,
           expensePresets: state.expensePresets,
           posts: state.posts,
@@ -1828,6 +1895,7 @@
         state.budgetCategories = (remote.budgetCategories && typeof remote.budgetCategories === 'object') ? remote.budgetCategories : {};
         state.cashBalanceBase = Math.floor(Number(remote.cashBalanceBase || 0));
         state.separateBalanceBase = Math.floor(Number(remote.separateBalanceBase || 0));
+        state.maturedPool = Math.max(0, Math.floor(Number(remote.maturedPool || 0)));
         state.savingAccounts = normalizeSavingAccounts(remote.savingAccounts);
         state.expensePresets = normalizeExpensePresets(remote.expensePresets);
         state.posts = Array.isArray(remote.posts) ? remote.posts : [];
@@ -2335,39 +2403,63 @@
       function calcCashBalance() {
         const base = Math.floor(Number(state.cashBalanceBase || 0));
         const sepBase = Math.floor(Number(state.separateBalanceBase || 0));
+        const maturedPool = Math.max(0, Math.floor(Number(state.maturedPool || 0)));
         const accounts = normalizeSavingAccounts(state.savingAccounts);
         const totalInitialSaving = accounts.reduce((acc, a) => acc + (Number(a.initial_amount) || 0), 0);
-        let totalSaving = 0, totalIncome = 0, totalExpense = 0;
+        const totalInitialAll = totalInitialSaving + maturedPool;
+        let totalSaving = 0, totalActiveSaving = 0, totalSettledSaving = 0, totalIncome = 0, totalExpense = 0;
         for (const r of (state.rows || [])) {
           const amt = Number(r.amount) || 0;
-          if (r.tx_type === 'saving') totalSaving += amt;
-          else if (r.tx_type === 'income') totalIncome += amt;
+          if (r.tx_type === 'saving') {
+            totalSaving += amt;
+            if (r.matured_account) totalSettledSaving += amt;
+            else totalActiveSaving += amt;
+          } else if (r.tx_type === 'income') totalIncome += amt;
           else totalExpense += amt;
         }
-        const holdingCash = base + totalInitialSaving + totalSaving;
+        // 만기 처리된 저축 내역(matured_account)은 maturedPool에 이미 포함되어 있으므로
+        // 보유 현금(holdingCash)에서는 totalActiveSaving만 더해 이중 합산을 방지합니다.
+        const holdingCash = base + totalInitialAll + totalActiveSaving;
+        // 초기 자금(matured_rows_amount 제외)과 가계부에서 추가된 전체 저축(totalSaving) 분리 표시
+        const displayInitial = Math.max(0, base + totalInitialAll - totalSettledSaving);
+        // 별도 잔액(수입 - 지출 - 저축)은 가계부에서 실제로 빠져나간 전체 저축(totalSaving)을 차감해 정확히 유지합니다.
         const separateBalance = sepBase + totalIncome - totalExpense - totalSaving;
-        return { base, sepBase, totalInitialSaving, totalSaving, holdingCash, totalIncome, totalExpense, separateBalance };
+        return { base, sepBase, maturedPool, totalInitialSaving, totalInitialAll, displayInitial, totalSaving: totalActiveSaving, totalSavingLedger: totalSaving, totalSettledSaving, holdingCash, totalIncome, totalExpense, separateBalance };
       }
 
       function renderCashTab() {
         const info = calcCashBalance();
         $('ctSaving').textContent = fmtWon(info.holdingCash);
         $('ctCarry').textContent = fmtWon(info.separateBalance);
-        $('ctBaseNote').textContent = `기존 ${fmtWon(info.totalInitialSaving)} + ${fmtWon(info.totalSaving)}`;
+        $('ctBaseNote').textContent = `초기 ${fmtWon(info.displayInitial)} + ${fmtWon(info.totalSavingLedger)}`;
+        if ($('ctMaturedNoteWrap') && $('ctMaturedNote')) {
+          if (info.maturedPool > 0) {
+            $('ctMaturedNote').textContent = `만기 대기 자금 (기존 유지) ${fmtWon(info.maturedPool)}`;
+            $('ctMaturedNoteWrap').style.display = 'flex';
+          } else {
+            $('ctMaturedNoteWrap').style.display = 'none';
+          }
+        }
+        if ($('newSavingFundHint')) {
+          $('newSavingFundHint').textContent = `사용 가능 만기 대기: ${fmtWon(info.maturedPool)} · 별도 잔액: ${fmtWon(info.separateBalance)}`;
+        }
         const netFlow = info.totalIncome - info.totalExpense - info.totalSaving;
         const flowSign = netFlow >= 0 ? '+' : '-';
         $('ctFlowNote').textContent = `초기 ${fmtWon(info.sepBase)} ${flowSign} ${fmtWon(Math.abs(netFlow))}`;
 
         const accounts = normalizeSavingAccounts(state.savingAccounts);
         state.savingAccounts = accounts;
-        $('ctAccountCount').textContent = `${accounts.length}개`;
+        const activeAccounts = accounts.filter((a) => a.status !== 'matured');
+        const maturedAccounts = accounts.filter((a) => a.status === 'matured');
+        $('ctAccountCount').textContent = `${activeAccounts.length}개`;
         const savRows = (state.rows || [])
           .filter((r) => r.tx_type === 'saving')
           .sort((a, b) => String(b.tx_date).localeCompare(String(a.tx_date)));
 
         const accMap = new Map();
-        accounts.forEach((a) => accMap.set(a.name, { total: Number(a.initial_amount) || 0, count: Number(a.initial_count) || 0, initAmount: Number(a.initial_amount) || 0, initCount: Number(a.initial_count) || 0, isCustom: true, type: a.type || '적금', start_date: a.start_date || '', end_date: a.end_date || '' }));
+        activeAccounts.forEach((a) => accMap.set(a.name, { total: Number(a.initial_amount) || 0, count: Number(a.initial_count) || 0, initAmount: Number(a.initial_amount) || 0, initCount: Number(a.initial_count) || 0, isCustom: true, type: a.type || '적금', start_date: a.start_date || '', end_date: a.end_date || '' }));
         for (const r of savRows) {
+          if (r.matured_account) continue;
           const cleanMemo = String(r.memo || '').replace(/^\[고정\]\s*/, '').trim();
           const key = cleanMemo || '미분류(메모 없음)';
           if (!accMap.has(key)) accMap.set(key, { total: 0, count: 0, isCustom: false, type: '기타', start_date: '', end_date: '' });
@@ -2425,7 +2517,7 @@
                     </div>
                     <div class="tx-right">
                       <span class="tx-amt c-sav">${fmtWon(d.total)}</span>
-                      ${d.isCustom ? `<button type="button" class="edit-btn" data-edit-savacc="${esc(name)}">수정</button><button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-savacc="${esc(name)}">${armed ? '확인' : '삭제'}</button>` : ''}
+                      ${d.isCustom ? `<button type="button" class="edit-btn" data-edit-savacc="${esc(name)}">수정</button><button type="button" class="mature-btn" data-mature-savacc="${esc(name)}">만기</button><button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-savacc="${esc(name)}">${armed ? '확인' : '삭제'}</button>` : ''}
                     </div>
                   </div>
                   ${progHtml}
@@ -2433,6 +2525,31 @@
               `;
             }).join('')
           : '<div class="empty">등록된 저축 리스트가 없습니다. 위에서 추가해 보세요.</div>';
+
+        if ($('ctMaturedBox') && $('ctMaturedList')) {
+          if (maturedAccounts.length > 0) {
+            const matSum = maturedAccounts.reduce((acc, a) => acc + (Number(a.matured_amount) || 0), 0);
+            $('ctMaturedBox').style.display = 'block';
+            $('ctMaturedBoxTitle').textContent = `만기/해지 보관함 (${maturedAccounts.length}건)`;
+            $('ctMaturedBoxAmt').textContent = `${fmtWon(matSum)} 회수됨`;
+            $('ctMaturedList').classList.toggle('collapsed', state.maturedCollapsed);
+            if ($('maturedArrow')) $('maturedArrow').textContent = state.maturedCollapsed ? '▶' : '▼';
+            $('ctMaturedList').innerHTML = maturedAccounts.map((a) => `
+              <div class="tx-item" style="padding:8px 0;">
+                <div style="min-width:0;">
+                  <div class="tx-main" style="font-size:13px;"><span class="sav-type-badge other">만기</span>${esc(a.name)}</div>
+                  <div class="tx-sub">${a.matured_date ? `${esc(a.matured_date)} 만기 처리` : '만기 처리됨'}</div>
+                </div>
+                <div class="tx-right">
+                  <span class="tx-amt" style="color:var(--sub); font-size:12.5px;">${fmtWon(a.matured_amount || 0)}</span>
+                  <button type="button" class="btn-mini" style="height:26px; font-size:10.5px;" data-restore-savacc="${esc(a.name)}">복원</button>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            $('ctMaturedBox').style.display = 'none';
+          }
+        }
 
         $('ctSavingCount').textContent = `${savRows.length}건`;
         $('ctSavingList').innerHTML = savRows.length
@@ -2442,8 +2559,9 @@
                   <div class="tx-main">${esc(r.category)}${(() => {
                     const raw = String(r.memo || '').trim();
                     const hasFixed = Boolean(r.recurring_id) || /^\[고정\]/.test(raw);
+                    const hasMatured = Boolean(r.matured_account);
                     const rest = raw.replace(/^\[고정\]\s*/, '').trim();
-                    return `${hasFixed ? '<span class="tx-fixed-tag">고정</span>' : ''}${rest ? ` <span class="tx-memo">· ${esc(rest)}</span>` : ''}`;
+                    return `${hasFixed ? '<span class="tx-fixed-tag">고정</span>' : ''}${hasMatured ? '<span class="tx-fixed-tag" style="background:#fef3c7;color:#b45309;border-color:#fde68a;">만기정산</span>' : ''}${rest ? ` <span class="tx-memo">· ${esc(rest)}</span>` : ''}`;
                   })()}</div>
                   <div class="tx-sub">${esc(r.tx_date)} · ${esc(r.payment_method || '자동이체')} · ${esc(r.author_name || '종설')}</div>
                 </div>
@@ -2935,7 +3053,13 @@
         $('txList').innerHTML = listRows.map((r) => {
           const meta = TYPE_META[r.tx_type] || TYPE_META.expense;
           const armed = state.armedDelete === `tx:${r.id}`;
-          const memoHtml = formatTxMemoHtml(r.memo, Boolean(r.recurring_id));
+          const isMatured = Boolean(r.matured_account);
+          const maturedTag = isMatured ? `<span class="tx-fixed-tag" style="background:#fef3c7;color:#b45309;border-color:#fde68a;">만기</span>` : '';
+          const memoHtml = maturedTag + formatTxMemoHtml(r.memo, Boolean(r.recurring_id));
+          const actionBtns = isMatured
+            ? `<button type="button" class="del-btn" data-matured-locked="${esc(r.id)}" style="opacity:0.55;">잠금</button>`
+            : `<button type="button" class="edit-btn" data-edit-tx="${esc(r.id)}">수정</button>
+               <button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-tx="${esc(r.id)}">${armed ? '확인' : '삭제'}</button>`;
           return `
             <div class="tx-item">
               <div>
@@ -2944,8 +3068,7 @@
               </div>
               <div class="tx-right">
                 <span class="tx-amt ${meta.cls}">${meta.sign}${fmtWon(r.amount)}</span>
-                <button type="button" class="edit-btn" data-edit-tx="${esc(r.id)}">수정</button>
-                <button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-tx="${esc(r.id)}">${armed ? '확인' : '삭제'}</button>
+                ${actionBtns}
               </div>
             </div>
           `;
@@ -4280,17 +4403,31 @@
       });
 
       $('txList').addEventListener('click', (e) => {
+        const lockedBtn = e.target.closest('[data-matured-locked]');
+        if (lockedBtn) {
+          showToast('만기 처리된 내역입니다. 현금 탭 만기/해지 보관함에서 복원 후 수정·삭제하세요.');
+          return;
+        }
         const editBtn = e.target.closest('[data-edit-tx]');
         if (editBtn) {
           const id = editBtn.dataset.editTx;
           const target = state.rows.find((r) => r.id === id);
           if (!target) return;
+          if (target.matured_account) {
+            showToast('만기 처리된 내역입니다. 현금 탭 만기/해지 보관함에서 복원 후 수정하세요.');
+            return;
+          }
           openSheet(target.category, target.tx_type, target);
           return;
         }
         const btn = e.target.closest('[data-del-tx]');
         if (!btn) return;
         const id = btn.dataset.delTx;
+        const checkTarget = state.rows.find((r) => r.id === id);
+        if (checkTarget && checkTarget.matured_account) {
+          showToast('만기 처리된 내역입니다. 현금 탭 만기/해지 보관함에서 복원 후 삭제하세요.');
+          return;
+        }
         armOrDelete(`tx:${id}`, () => {
           const target = state.rows.find((r) => r.id === id);
           if (target && target.recurring_id && target.recurring_month) {
@@ -4573,7 +4710,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 42,
+          version: 48,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -4582,6 +4719,7 @@
           budgetCategories: state.budgetCategories,
           cashBalanceBase: state.cashBalanceBase,
           separateBalanceBase: state.separateBalanceBase,
+          maturedPool: Math.max(0, Math.floor(Number(state.maturedPool || 0))),
           savingAccounts: state.savingAccounts,
           expensePresets: state.expensePresets,
           posts: state.posts,
@@ -4594,7 +4732,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v42-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v48-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -4622,6 +4760,7 @@
               if (parsed.budgetCategories && typeof parsed.budgetCategories === 'object') state.budgetCategories = { ...state.budgetCategories, ...parsed.budgetCategories };
               if (parsed.cashBalanceBase !== undefined) state.cashBalanceBase = Math.floor(Number(parsed.cashBalanceBase || 0));
               if (parsed.separateBalanceBase !== undefined) state.separateBalanceBase = Math.floor(Number(parsed.separateBalanceBase || 0));
+              if (parsed.maturedPool !== undefined) state.maturedPool = Math.max(0, Math.floor(Number(parsed.maturedPool || 0)));
               if (Array.isArray(parsed.savingAccounts) && parsed.savingAccounts.length) state.savingAccounts = normalizeSavingAccounts([...normalizeSavingAccounts(state.savingAccounts), ...parsed.savingAccounts]);
               if (Array.isArray(parsed.expensePresets) && parsed.expensePresets.length) state.expensePresets = normalizeExpensePresets([...normalizeExpensePresets(state.expensePresets), ...parsed.expensePresets]);
               if (Array.isArray(parsed.posts)) state.posts = mergeById(state.posts, parsed.posts);
@@ -5037,6 +5176,13 @@
         if ($('newSavingEndInput')) $('newSavingEndInput').value = '';
         if ($('newSavingInitCountInput')) $('newSavingInitCountInput').value = '';
         if ($('newSavingInitAmountInput')) $('newSavingInitAmountInput').value = '';
+        if ($('newSavingFromMaturedInput')) $('newSavingFromMaturedInput').value = '';
+        if ($('newSavingFromSepInput')) $('newSavingFromSepInput').value = '';
+        if ($('newSavingFundBox')) $('newSavingFundBox').style.display = 'block';
+        if ($('newSavingFundSummary')) {
+          $('newSavingFundSummary').textContent = '';
+          $('newSavingFundSummary').classList.remove('show');
+        }
         if ($('savEditBadge')) $('savEditBadge').style.display = 'none';
         if ($('cancelSavingEditBtn')) $('cancelSavingEditBtn').style.display = 'none';
         if ($('addSavingAccountBtn')) $('addSavingAccountBtn').textContent = '추가';
@@ -5066,7 +5212,11 @@
             }
             const idx = state.savingAccounts.findIndex((a) => a.name === oldName);
             if (idx !== -1) {
-              state.savingAccounts[idx] = { name, type, start_date, end_date, initial_count, initial_amount };
+              const prev = state.savingAccounts[idx];
+              state.savingAccounts[idx] = {
+                ...prev,
+                name, type, start_date, end_date, initial_count, initial_amount
+              };
             }
             if (name !== oldName) {
               state.rows = state.rows.map((r) => {
@@ -5089,7 +5239,38 @@
             return;
           }
           if (state.savingAccounts.some((a) => a.name === name)) { showToast('이미 등록된 항목입니다.'); return; }
-          state.savingAccounts.push({ name, type, start_date, end_date, initial_count, initial_amount });
+          const fromMaturedRaw = Math.max(0, Math.floor(Number(($('newSavingFromMaturedInput') && $('newSavingFromMaturedInput').value) || 0)));
+          const fromSep = Math.max(0, Math.floor(Number(($('newSavingFromSepInput') && $('newSavingFromSepInput').value) || 0)));
+          const availMatured = Math.max(0, Math.floor(Number(state.maturedPool || 0)));
+          if (fromMaturedRaw > availMatured) {
+            showToast(`만기 대기 자금(${fmtWon(availMatured)})보다 많이 가져올 수 없습니다.`);
+            return;
+          }
+          const finalInitialAmount = initial_amount + fromMaturedRaw;
+          if (fromMaturedRaw > 0) {
+            state.maturedPool = availMatured - fromMaturedRaw;
+          }
+          const sepTxId = fromSep > 0 ? `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` : '';
+          state.savingAccounts.push({
+            name, type, start_date, end_date, initial_count,
+            initial_amount: finalInitialAmount,
+            status: 'active', matured_amount: 0, matured_date: '',
+            funded_from_matured: fromMaturedRaw,
+            sep_tx_id: sepTxId
+          });
+          if (fromSep > 0) {
+            state.rows.push({
+              id: sepTxId,
+              tx_date: start_date || fmtDate(new Date()),
+              tx_type: 'saving',
+              category: '저축',
+              payment_method: '계좌이체',
+              amount: fromSep,
+              author_name: state.activeAuthor || '종설',
+              memo: name,
+              created_at: new Date().toISOString()
+            });
+          }
           persistAll();
           resetSavingAccountForm();
           renderCashTab();
@@ -5113,6 +5294,7 @@
             $('newSavingEndInput').value = acc.end_date || '';
             if ($('newSavingInitCountInput')) $('newSavingInitCountInput').value = acc.initial_count ? String(acc.initial_count) : '';
             if ($('newSavingInitAmountInput')) $('newSavingInitAmountInput').value = acc.initial_amount ? String(acc.initial_amount) : '';
+            if ($('newSavingFundBox')) $('newSavingFundBox').style.display = 'none';
             $('savEditBadge').style.display = 'inline';
             $('cancelSavingEditBtn').style.display = 'inline-flex';
             $('addSavingAccountBtn').textContent = '수정 저장';
@@ -5120,15 +5302,134 @@
             $('newSavingAccountInput').focus();
             return;
           }
+          const matureBtn = e.target.closest('[data-mature-savacc]');
+          if (matureBtn) {
+            const name = matureBtn.dataset.matureSavacc;
+            state.savingAccounts = normalizeSavingAccounts(state.savingAccounts);
+            const acc = state.savingAccounts.find((a) => a.name === name);
+            if (!acc || acc.status === 'matured') return;
+            const initAmt = Math.max(0, Math.floor(Number(acc.initial_amount || 0)));
+            const matchedIds = [];
+            let rowsAmt = 0;
+            state.rows = (state.rows || []).map((r) => {
+              if (r.tx_type !== 'saving' || r.matured_account) return r;
+              const cleanMemo = String(r.memo || '').replace(/^\[고정\]\s*/, '').trim();
+              if (cleanMemo === name) {
+                const amt = Math.max(0, Math.floor(Number(r.amount || 0)));
+                rowsAmt += amt;
+                matchedIds.push(r.id);
+                return { ...r, matured_account: name };
+              }
+              return r;
+            });
+            const moveAmt = initAmt + rowsAmt;
+            state.maturedPool = Math.max(0, Math.floor(Number(state.maturedPool || 0))) + moveAmt;
+            acc.matured_amount = moveAmt;
+            acc.matured_init_amount = initAmt;
+            acc.matured_rows_amount = rowsAmt;
+            acc.matured_tx_ids = matchedIds;
+            acc.initial_amount = 0;
+            acc.status = 'matured';
+            acc.matured_date = fmtDate(new Date());
+            persistAll();
+            renderCashTab();
+            renderSavingAccountChips();
+            renderRecSavingChips();
+            showToast(`'${name}' 만기 처리 완료 (기존 ${fmtWon(initAmt)} + 가계부 ${fmtWon(rowsAmt)} = ${fmtWon(moveAmt)} 대기 자금 이동)`);
+            return;
+          }
           const btn = e.target.closest('[data-del-savacc]');
           if (!btn) return;
           const name = btn.dataset.delSavacc;
+          const accToDel = normalizeSavingAccounts(state.savingAccounts).find((a) => a.name === name);
+          const fundedFromMat = accToDel ? Math.max(0, Math.floor(Number(accToDel.funded_from_matured || 0))) : 0;
+          const initAmt = accToDel ? Math.max(0, Math.floor(Number(accToDel.initial_amount || 0))) : 0;
+          const refundAmt = fundedFromMat > 0 ? fundedFromMat : initAmt;
+          const linkedSepTxId = accToDel && accToDel.sep_tx_id ? String(accToDel.sep_tx_id) : '';
+          const delMsgParts = [`'${name}' 삭제됨`];
+          if (refundAmt > 0) delMsgParts.push(`만기 대기 ${fmtWon(refundAmt)} 환원`);
+          if (linkedSepTxId) delMsgParts.push(`연동 가계부 저축 내역 삭제`);
           armOrDelete(`savacc:${name}`, () => {
+            if (refundAmt > 0) {
+              state.maturedPool = Math.max(0, Math.floor(Number(state.maturedPool || 0))) + refundAmt;
+            }
+            if (linkedSepTxId) {
+              state.rows = state.rows.filter((r) => r.id !== linkedSepTxId);
+            }
             state.savingAccounts = normalizeSavingAccounts(state.savingAccounts).filter((a) => a.name !== name);
             if (state.editingSavingAccountName === name) resetSavingAccountForm();
             renderSavingAccountChips();
             renderRecSavingChips();
-          }, `'${name}' 항목이 리스트에서 삭제되었습니다.`, renderCashTab);
+          }, delMsgParts.join(' · '), renderCashTab);
+        });
+      }
+
+
+      function updateNewSavingFundSummary() {
+        const el = $('newSavingFundSummary');
+        if (!el) return;
+        const m = Math.max(0, Math.floor(Number(($('newSavingFromMaturedInput') && $('newSavingFromMaturedInput').value) || 0)));
+        const s = Math.max(0, Math.floor(Number(($('newSavingFromSepInput') && $('newSavingFromSepInput').value) || 0)));
+        const init = Math.max(0, Math.floor(Number(($('newSavingInitAmountInput') && $('newSavingInitAmountInput').value) || 0)));
+        const total = m + s + init;
+        if (m > 0 || s > 0) {
+          const parts = [];
+          if (m > 0) parts.push(`만기 대기 ${fmtWon(m)}`);
+          if (s > 0) parts.push(`별도 잔액 ${fmtWon(s)}`);
+          if (init > 0) parts.push(`기존 ${fmtWon(init)}`);
+          el.textContent = `총 가입 금액: ${fmtWon(total)} (${parts.join(' + ')})`;
+          el.classList.add('show');
+        } else {
+          el.classList.remove('show');
+        }
+      }
+      ['newSavingFromMaturedInput', 'newSavingFromSepInput', 'newSavingInitAmountInput'].forEach((id) => {
+        if ($(id)) $(id).addEventListener('input', updateNewSavingFundSummary);
+      });
+      if ($('toggleMaturedBtn')) {
+        $('toggleMaturedBtn').addEventListener('click', () => {
+          state.maturedCollapsed = !state.maturedCollapsed;
+          renderCashTab();
+        });
+      }
+      if ($('ctMaturedList')) {
+        $('ctMaturedList').addEventListener('click', (e) => {
+          const rBtn = e.target.closest('[data-restore-savacc]');
+          if (!rBtn) return;
+          const name = rBtn.dataset.restoreSavacc;
+          state.savingAccounts = normalizeSavingAccounts(state.savingAccounts);
+          const acc = state.savingAccounts.find((a) => a.name === name);
+          if (!acc || acc.status !== 'matured') return;
+          const restoreTotal = Math.max(0, Math.floor(Number(acc.matured_amount || 0)));
+          const restoreInit = Math.max(0, Math.floor(Number(acc.matured_init_amount || 0)));
+          const restoreRows = Math.max(0, Math.floor(Number(acc.matured_rows_amount || 0)));
+          const idSet = new Set(Array.isArray(acc.matured_tx_ids) ? acc.matured_tx_ids.map(String) : []);
+          const hasSplitInfo = (restoreInit + restoreRows) > 0 || idSet.size > 0;
+          state.maturedPool = Math.max(0, Math.floor(Number(state.maturedPool || 0)) - restoreTotal);
+          if (hasSplitInfo) {
+            state.rows = (state.rows || []).map((r) => {
+              if (r.matured_account === name && (idSet.size === 0 || idSet.has(String(r.id)))) {
+                const copy = { ...r };
+                delete copy.matured_account;
+                return copy;
+              }
+              return r;
+            });
+            acc.initial_amount = restoreInit;
+          } else {
+            acc.initial_amount = restoreTotal;
+          }
+          acc.matured_amount = 0;
+          acc.matured_init_amount = 0;
+          acc.matured_rows_amount = 0;
+          acc.matured_tx_ids = [];
+          acc.status = 'active';
+          acc.matured_date = '';
+          persistAll();
+          renderCashTab();
+          renderSavingAccountChips();
+          renderRecSavingChips();
+          showToast(`'${name}' 복원 완료`);
         });
       }
 
@@ -5273,6 +5574,7 @@
       state.budgetCategories = loaded.budgetCategories || {};
       state.cashBalanceBase = Math.floor(Number(loaded.cashBalanceBase || 0));
       state.separateBalanceBase = Math.floor(Number(loaded.separateBalanceBase || 0));
+      state.maturedPool = Math.max(0, Math.floor(Number(loaded.maturedPool || 0)));
       state.savingAccounts = normalizeSavingAccounts(loaded.savingAccounts);
       state.expensePresets = normalizeExpensePresets(loaded.expensePresets);
       if (state.cashBalanceBase === 8210000 && state.separateBalanceBase === 0) {
