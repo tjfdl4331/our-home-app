@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v35</title>
+  <title>우리집 앱 v42</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -126,11 +126,20 @@
     .ov-sig-sub { font-size: 10px; font-weight: 700; color: var(--sub); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .ov-money-hero {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px;
     }
     .ov-money-hero-label { font-size: 11.5px; font-weight: 700; color: var(--sub); }
     .ov-money-hero-amt { font-size: 23px; font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
     .ov-money-hero-pct { font-size: 13px; font-weight: 800; color: var(--warn); }
+    .ov-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 12px 0;
+    }
+    .ov-budget-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+    }
+    .ov-budget-head-label { font-size: 12px; font-weight: 800; color: var(--text); }
     .ov-budget-grad {
       background: linear-gradient(90deg, #10b981 0%, #f59e0b 80%, #ef4444 100%) !important;
     }
@@ -319,10 +328,18 @@
     .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .tx-amt { font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .rec-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
     }
     .rec-item:last-child { border-bottom: none; }
+    .rec-top {
+      width: 100%; font-size: 14px; font-weight: 700; line-height: 1.35;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .rec-bottom {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .rec-bottom .tx-sub { min-width: 0; margin-top: 0; line-height: 1.35; }
     .rec-badge {
       display: inline-block; font-size: 10px; font-weight: 800;
       padding: 2px 6px; border-radius: 6px; margin-right: 5px;
@@ -405,9 +422,9 @@
     .bar-track {
       width: 100%; height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden;
     }
-    .bar-fill { height: 100%; border-radius: 999px; background: var(--expense); transition: width 0.25s ease; }
-    .bar-fill.saving { background: var(--saving); }
-    .bar-fill.income { background: var(--income); }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #fca5a5 0%, #ef4444 55%, #dc2626 100%); transition: width 0.25s ease; }
+    .bar-fill.saving { background: linear-gradient(90deg, #a5b4fc 0%, #6366f1 55%, #4f46e5 100%); }
+    .bar-fill.income { background: linear-gradient(90deg, #6ee7b7 0%, #10b981 55%, #059669 100%); }
 
     /* 연간 월별 막대 비교 차트 */
     .month-chart {
@@ -783,17 +800,9 @@
         </div>
         <div class="ov-money-hero">
           <div>
-            <div class="ov-money-hero-label">이번 달 남은 돈</div>
+            <div class="ov-money-hero-label">이번 달 잔액 (수입 - 지출 - 저축)</div>
             <div class="ov-money-hero-amt" id="ovBal">0원</div>
           </div>
-          <div class="ov-money-hero-pct" id="ovBudgetPct"></div>
-        </div>
-        <div class="budget-track" style="height:10px;">
-          <div class="budget-fill ov-budget-grad" id="ovBudgetFill" style="width:0%;"></div>
-        </div>
-        <div class="budget-sub" style="margin-top:5px; margin-bottom:10px;">
-          <span id="ovBudgetTitle">월 예산: 미설정</span>
-          <span id="ovBudgetRemain"></span>
         </div>
         <div class="summary" style="margin-top:0;">
           <div class="stat"><div class="stat-label">수입</div><div class="stat-val c-inc" id="ovInc">0원</div></div>
@@ -801,7 +810,20 @@
           <div class="stat"><div class="stat-label">저축</div><div class="stat-val c-sav" id="ovSav">0원</div></div>
           <div class="stat"><div class="stat-label">잔액</div><div class="stat-val" id="ovBalSmall">0원</div></div>
         </div>
-        <div class="ov-mini-grid">
+        <hr class="ov-divider" />
+        <div class="ov-budget-head">
+          <span class="ov-budget-head-label" id="ovBudgetLabel">이번 달 예산 사용률</span>
+          <span class="ov-money-hero-pct" id="ovBudgetPct"></span>
+        </div>
+        <div class="budget-track" style="height:10px;">
+          <div class="budget-fill ov-budget-grad" id="ovBudgetFill" style="width:0%;"></div>
+        </div>
+        <div class="budget-sub" style="margin-top:5px;">
+          <span id="ovBudgetTitle">월 예산: 미설정</span>
+          <span id="ovBudgetRemain"></span>
+        </div>
+        <hr class="ov-divider" />
+        <div class="ov-mini-grid" style="margin-top:0;">
           <div class="ov-stat-box" data-ov-go="cash">
             <div class="stat-label">보유 현금 (저축)</div>
             <div class="stat-val c-sav" id="ovHoldingCash">0원</div>
@@ -1723,7 +1745,10 @@
             return {
               rows: (Array.isArray(parsed.rows) ? parsed.rows : []).map(normalizeTx).filter(Boolean),
               recurring: Array.isArray(parsed.recurring) ? parsed.recurring : [],
-              dismissedRecurringKeys: Array.isArray(parsed.dismissedRecurringKeys) ? parsed.dismissedRecurringKeys : [],
+              dismissedRecurringKeys: (Array.isArray(parsed.dismissedRecurringKeys) ? parsed.dismissedRecurringKeys : []).filter((k) => {
+                const m = String(k).split(':')[1] || '';
+                return !m || m <= fmtDate(new Date()).slice(0, 7);
+              }),
               budgets: (parsed.budgets && typeof parsed.budgets === 'object') ? parsed.budgets : {},
               budgetCategories: (parsed.budgetCategories && typeof parsed.budgetCategories === 'object') ? parsed.budgetCategories : {},
               cashBalanceBase: Math.floor(Number(parsed.cashBalanceBase || 0)),
@@ -1794,7 +1819,11 @@
         if (!remote || typeof remote !== 'object') return;
         state.rows = (Array.isArray(remote.rows) ? remote.rows : []).map(normalizeTx).filter(Boolean);
         state.recurring = Array.isArray(remote.recurring) ? remote.recurring : [];
-        state.dismissedRecurringKeys = Array.isArray(remote.dismissedRecurringKeys) ? remote.dismissedRecurringKeys : [];
+        const realCurMonth = fmtDate(new Date()).slice(0, 7);
+        state.dismissedRecurringKeys = (Array.isArray(remote.dismissedRecurringKeys) ? remote.dismissedRecurringKeys : []).filter((k) => {
+          const m = String(k).split(':')[1] || '';
+          return !m || m <= realCurMonth;
+        });
         state.budgets = (remote.budgets && typeof remote.budgets === 'object') ? remote.budgets : {};
         state.budgetCategories = (remote.budgetCategories && typeof remote.budgetCategories === 'object') ? remote.budgetCategories : {};
         state.cashBalanceBase = Math.floor(Number(remote.cashBalanceBase || 0));
@@ -1858,7 +1887,7 @@
         const soonCnt = diffs.filter((d) => d >= 0 && d <= 3).length;
 
         const curMonthKey = ($('filterMonth') && $('filterMonth').value) || todayStr.slice(0, 7);
-        const monthBudget = Number((state.budgets && state.budgets[curMonthKey]) || 0);
+        const monthBudget = getEffectiveBudgetInfo(curMonthKey).amount;
         const monthExpense = getBudgetExpenseForMonth(curMonthKey);
         const budgetRatio = monthBudget > 0 ? (monthExpense / monthBudget) : 0;
 
@@ -2190,6 +2219,8 @@
 
       function applyRecurringForMonth(monthStr) {
         if (!monthStr || !/^\d{4}-\d{2}$/.test(monthStr)) return 0;
+        const currentMonth = fmtDate(new Date()).slice(0, 7);
+        if (monthStr > currentMonth) return 0;
         const [yy, mm] = monthStr.split('-').map(Number);
         const daysInMonth = new Date(yy, mm, 0).getDate();
         let added = 0;
@@ -2230,25 +2261,28 @@
           return;
         }
         const curMonth = ($('filterMonth') && $('filterMonth').value) || '';
+        const realCurrentMonth = fmtDate(new Date()).slice(0, 7);
+        const isFutureMonth = Boolean(curMonth && curMonth > realCurrentMonth);
         $('recList').innerHTML = list.map((rec) => {
           const effType = resolveRecurringTxType(rec);
           const meta = TYPE_META[effType] || TYPE_META.expense;
           const bCls = effType === 'saving' ? 'sav' : effType === 'income' ? 'inc' : 'exp';
           const armed = state.armedDelete === `rec:${rec.id}`;
-          const isDismissed = curMonth ? isRecurringDismissed(rec.id, curMonth) : false;
+          const isDismissed = (!isFutureMonth && curMonth) ? isRecurringDismissed(rec.id, curMonth) : false;
+          const futureNote = isFutureMonth ? ` · <strong style="color:var(--primary);">(${esc(curMonth)} 예정 · 자동 반영 대기)</strong>` : '';
           return `
             <div class="rec-item">
-              <div>
-                <div class="tx-main">
-                  <span class="rec-badge ${bCls}">매월 ${esc(rec.day)}일</span>${esc(rec.category)}${rec.memo ? ` <span class="tx-memo">· ${esc(rec.memo)}</span>` : ''}
-                </div>
-                <div class="tx-sub">${esc(meta.label)} · ${esc(rec.start_month || '전체')} ~ ${esc(rec.end_month || '무기한')} · ${esc(rec.payment_method || '자동이체')} · ${esc(rec.author_name || '종설')}${isDismissed ? ` · <strong style="color:var(--warn);">(${esc(curMonth)} 삭제됨)</strong>` : ''}</div>
+              <div class="rec-top">
+                <span class="rec-badge ${bCls}">매월 ${esc(rec.day)}일</span>${esc(rec.category)}${rec.memo ? ` <span class="tx-memo">· ${esc(rec.memo)}</span>` : ''}
               </div>
-              <div class="tx-right">
-                <span class="tx-amt ${meta.cls}">${meta.sign}${fmtWon(rec.amount)}</span>
-                <button type="button" class="activate-btn ${isDismissed ? 'needed' : ''}" data-activate-rec="${esc(rec.id)}">활성</button>
-                <button type="button" class="edit-btn" data-edit-rec="${esc(rec.id)}">수정</button>
-                <button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-rec="${esc(rec.id)}">${armed ? '확인' : '삭제'}</button>
+              <div class="rec-bottom">
+                <div class="tx-sub">${esc(meta.label)} · ${esc(rec.start_month || '전체')} ~ ${esc(rec.end_month || '무기한')} · ${esc(rec.payment_method || '자동이체')} · ${esc(rec.author_name || '종설')}${isDismissed ? ` · <strong style="color:var(--warn);">(${esc(curMonth)} 삭제됨)</strong>` : futureNote}</div>
+                <div class="tx-right">
+                  <span class="tx-amt ${meta.cls}">${meta.sign}${fmtWon(rec.amount)}</span>
+                  <button type="button" class="activate-btn ${isDismissed ? 'needed' : ''}" data-activate-rec="${esc(rec.id)}">활성</button>
+                  <button type="button" class="edit-btn" data-edit-rec="${esc(rec.id)}">수정</button>
+                  <button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-rec="${esc(rec.id)}">${armed ? '확인' : '삭제'}</button>
+                </div>
               </div>
             </div>
           `;
@@ -2262,10 +2296,19 @@
       ];
       let draftBudgetCats = [];
 
+      function getEffectiveBudgetInfo(monthKey) {
+        const budgets = (state.budgets && typeof state.budgets === 'object') ? state.budgets : {};
+        const catsMap = (state.budgetCategories && typeof state.budgetCategories === 'object') ? state.budgetCategories : {};
+        const keys = Object.keys(budgets).filter((k) => /^\d{4}-\d{2}$/.test(k) && k <= monthKey).sort();
+        if (!keys.length) return { amount: 0, cats: [], sourceMonth: '' };
+        const sourceMonth = keys[keys.length - 1];
+        const amount = Number(budgets[sourceMonth]) || 0;
+        const cats = Array.isArray(catsMap[sourceMonth]) ? catsMap[sourceMonth].filter(Boolean) : [];
+        return { amount, cats, sourceMonth };
+      }
+
       function getBudgetCatsForMonth(monthKey) {
-        const raw = state.budgetCategories && state.budgetCategories[monthKey];
-        if (!Array.isArray(raw)) return [];
-        return raw.filter(Boolean);
+        return getEffectiveBudgetInfo(monthKey).cats;
       }
 
       function getBudgetExpenseForMonth(monthKey) {
@@ -2515,8 +2558,10 @@
       function renderBudgetCard(monthKey) {
         const box = $('budgetBox');
         if (!box) return;
-        const budget = Number((state.budgets && state.budgets[monthKey]) || 0);
-        const cats = getBudgetCatsForMonth(monthKey);
+        const eff = getEffectiveBudgetInfo(monthKey);
+        const budget = eff.amount;
+        const cats = eff.cats;
+        const sourceTag = (eff.sourceMonth && eff.sourceMonth !== monthKey) ? ` · ${eff.sourceMonth} 기준` : '';
         const targetExpense = getBudgetExpenseForMonth(monthKey);
         const catTag = cats.length ? cats.join(', ') : '전체 지출';
         const fill = $('budgetFill');
@@ -2539,7 +2584,7 @@
         const width = Math.min(100, Math.max(0, pct));
         fill.style.width = `${width}%`;
         fill.className = 'budget-fill' + (pct >= 100 ? ' over' : pct >= 80 ? ' warn' : '');
-        titleEl.textContent = `${monthKey} 예산(${catTag}) ${fmtWon(budget)} (${pct}%)`;
+        titleEl.textContent = `${monthKey} 예산(${catTag}) ${fmtWon(budget)} (${pct}%)${sourceTag}`;
         usageEl.textContent = `대상 지출 ${fmtWon(targetExpense)}`;
         if (targetExpense > budget) {
           remainEl.textContent = `${fmtWon(targetExpense - budget)} 초과!`;
@@ -2571,7 +2616,7 @@
         const d1Evts = evList.filter((ev) => daysUntil(ev.date) === 1);
         const d3Evts = evList.filter((ev) => daysUntil(ev.date) >= 0 && daysUntil(ev.date) <= 3);
 
-        const monthBudget = Number((state.budgets && state.budgets[curMonthKey]) || 0);
+        const monthBudget = getEffectiveBudgetInfo(curMonthKey).amount;
         const budgetExp = getBudgetExpenseForMonth(curMonthKey);
         const budgetPct = monthBudget > 0 ? Math.round((budgetExp / monthBudget) * 1000) / 10 : 0;
 
@@ -2630,6 +2675,7 @@
 
         // 3. 이번 달 가계 · 자산 요약
         if ($('ovMonthTitle')) $('ovMonthTitle').textContent = `💰 ${now.getMonth() + 1}월 가계 · 자산 요약`;
+        if ($('ovBudgetLabel')) $('ovBudgetLabel').textContent = `${now.getMonth() + 1}월 예산 사용률`;
         let inc = 0, exp = 0, sav = 0;
         for (const r of (state.rows || [])) {
           if (!String(r.tx_date || '').startsWith(curMonthKey)) continue;
@@ -2952,11 +2998,10 @@
         if (!sortedCats.length) {
           $('dashCatBars').innerHTML = `<div class="empty">해당 기간의 ${typeLabel} 내역이 없습니다.</div>`;
         } else {
-          const maxVal = sortedCats[0][1] || 1;
           const fillCls = state.dashType === 'saving' ? 'saving' : state.dashType === 'income' ? 'income' : '';
           $('dashCatBars').innerHTML = sortedCats.map(([cat, amt]) => {
             const pct = typeTotal > 0 ? Math.round((amt / typeTotal) * 1000) / 10 : 0;
-            const width = Math.max(2, Math.round((amt / maxVal) * 100));
+            const width = typeTotal > 0 ? Math.min(100, Math.max(2, pct)) : 0;
             return `
               <div class="bar-row">
                 <div class="bar-head">
@@ -4167,7 +4212,12 @@
           const id = activateBtn.dataset.activateRec;
           const rec = state.recurring.find((r) => r.id === id);
           if (!rec) return;
-          const targetMonth = ($('filterMonth') && $('filterMonth').value) || fmtDate(new Date()).slice(0, 7);
+          const realCurrentMonth = fmtDate(new Date()).slice(0, 7);
+          const targetMonth = ($('filterMonth') && $('filterMonth').value) || realCurrentMonth;
+          if (targetMonth > realCurrentMonth) {
+            showToast(`${targetMonth}은 아직 도래하지 않아 해당 월이 되면 자동 활성화됩니다.`);
+            return;
+          }
           const dismissKey = `${id}:${targetMonth}`;
           const wasDismissed = Array.isArray(state.dismissedRecurringKeys) && state.dismissedRecurringKeys.includes(dismissKey);
           if (wasDismissed) {
@@ -4523,7 +4573,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 35,
+          version: 42,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -4544,7 +4594,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v35-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v42-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -4767,8 +4817,9 @@
           row.style.display = isOpen ? 'block' : 'none';
           if (isOpen) {
             const monthKey = $('filterMonth').value || fmtDate(new Date()).slice(0, 7);
-            $('budgetInput').value = state.budgets && state.budgets[monthKey] ? String(state.budgets[monthKey]) : '';
-            draftBudgetCats = [...getBudgetCatsForMonth(monthKey)];
+            const eff = getEffectiveBudgetInfo(monthKey);
+            $('budgetInput').value = eff.amount > 0 ? String(eff.amount) : '';
+            draftBudgetCats = [...eff.cats];
             renderBudgetCatChips();
             setTimeout(() => $('budgetInput').focus(), 40);
           }
@@ -4806,9 +4857,9 @@
             const label = draftBudgetCats.length ? draftBudgetCats.join(', ') : '전체 지출';
             showToast(`${monthKey} 예산(${label}) ${fmtWon(rawVal)} 저장됨`);
           } else {
-            delete state.budgets[monthKey];
+            state.budgets[monthKey] = 0;
             delete state.budgetCategories[monthKey];
-            showToast(`${monthKey} 예산이 해제되었습니다.`);
+            showToast(`${monthKey}부터 예산이 해제되었습니다.`);
           }
           persistAll();
           $('budgetEditRow').style.display = 'none';
@@ -5211,7 +5262,10 @@
       const loaded = loadAll();
       state.rows = loaded.rows;
       state.recurring = loaded.recurring || [];
-      state.dismissedRecurringKeys = loaded.dismissedRecurringKeys || [];
+      state.dismissedRecurringKeys = (loaded.dismissedRecurringKeys || []).filter((k) => {
+        const m = String(k).split(':')[1] || '';
+        return !m || m <= thisMonth;
+      });
       state.posts = loaded.posts;
       state.events = loaded.events;
       state.recurringEvents = loaded.recurringEvents || [];
