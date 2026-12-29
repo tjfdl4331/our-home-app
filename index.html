@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v34</title>
+  <title>우리집 앱 v35</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -148,7 +148,7 @@
       cursor: pointer;
     }
     .ov-quick-actions {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 2px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px;
     }
     .ov-qa-btn {
       height: 40px; border-radius: 12px; border: 1px solid var(--border);
@@ -770,6 +770,12 @@
         </div>
       </section>
 
+      <div class="ov-quick-actions">
+        <button type="button" class="ov-qa-btn" id="ovQuickExpenseBtn">⚡ +지출</button>
+        <button type="button" class="ov-qa-btn" id="ovQuickEventBtn">📅 +일정</button>
+        <button type="button" class="ov-qa-btn" id="ovQuickFoodBtn">🥫 +식품</button>
+      </div>
+
       <section class="card">
         <div class="grid-title" style="margin-bottom:8px;">
           <span id="ovMonthTitle">💰 이번 달 가계 · 자산 요약</span>
@@ -831,11 +837,6 @@
         <div id="ovBoardList"></div>
       </section>
 
-      <div class="ov-quick-actions">
-        <button type="button" class="ov-qa-btn" id="ovQuickExpenseBtn">⚡ +지출</button>
-        <button type="button" class="ov-qa-btn" id="ovQuickEventBtn">📅 +일정</button>
-        <button type="button" class="ov-qa-btn" id="ovQuickFoodBtn">🥫 +식품</button>
-      </div>
     </div>
 
     <!-- 탭 1: 가계부 -->
@@ -4522,7 +4523,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 34,
+          version: 35,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -4543,7 +4544,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v34-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v35-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
