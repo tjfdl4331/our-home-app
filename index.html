@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v48</title>
+  <title>우리집 앱 v58</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -431,6 +431,65 @@
     .fund-summary.show { display: block; }
     .empty { text-align: center; color: var(--sub); font-size: 13px; padding: 18px 6px; }
 
+    /* 초기 금액 대비 월별 자산 증감 현황 (v52) */
+    .ag-base-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 10px; margin-bottom: 10px; font-size: 12.5px; font-weight: 700;
+    }
+    .ag-base-edit {
+      display: none; gap: 6px; margin-bottom: 10px; align-items: center;
+    }
+    .ag-base-edit.show { display: flex; }
+    .ag-sum-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;
+    }
+    .ag-sum-box {
+      background: var(--bg); border-radius: 11px; padding: 9px 7px; text-align: center;
+    }
+    .ag-sum-lbl { font-size: 10.5px; font-weight: 700; color: var(--sub); }
+    .ag-sum-val { margin-top: 2px; font-size: 12.5px; font-weight: 900; font-variant-numeric: tabular-nums; word-break: keep-all; }
+    .ag-sum-pct {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 5px;
+      border-radius: 999px; margin-top: 2px;
+    }
+    .ag-sum-pct.up { background: var(--ok-bg); color: var(--ok); }
+    .ag-sum-pct.down { background: var(--expense-bg); color: var(--expense); }
+    .ag-bars { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .ag-bar-row {
+      display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 8px;
+      font-size: 11.5px; font-weight: 700;
+    }
+    .ag-bar-lbl { color: var(--sub); white-space: nowrap; }
+    .ag-bar-track {
+      position: relative; height: 24px; background: #e5e7eb; border-radius: 7px;
+      overflow: hidden; display: flex; align-items: center;
+    }
+    .ag-bar-row.selected-month .ag-bar-lbl { color: var(--primary); font-weight: 900; }
+    .ag-bar-row.selected-month .ag-bar-track { box-shadow: 0 0 0 1.5px var(--primary); }
+    .ag-bar-fill {
+      height: 100%; border-radius: 6px; background: linear-gradient(90deg, #60a5fa 0%, #2563eb 100%);
+      transition: width 0.25s ease; min-width: 2px;
+    }
+    .ag-bar-fill.base { background: #3b82f6; }
+    .ag-bar-fill.down { background: linear-gradient(90deg, #fca5a5 0%, #ef4444 100%); }
+    .ag-bar-badge {
+      position: absolute; left: 6px; font-size: 10px; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .ag-bar-badge.up { background: #dcfce7; color: #047857; }
+    .ag-bar-badge.down { background: #fee2e2; color: #b91c1c; }
+    .ag-bar-badge.flat { background: #f3f4f6; color: var(--sub); }
+    .ag-bar-badge.inside { background: rgba(255,255,255,0.92); color: #1e3a8a; }
+    .ag-bar-cum {
+      font-size: 10.5px; font-weight: 800; color: var(--text); white-space: nowrap;
+      font-variant-numeric: tabular-nums; text-align: right; min-width: 72px;
+    }
+    .ag-pct-tag { font-size: 10px; font-weight: 800; margin-left: 2px; }
+    .ag-pct-tag.up { color: var(--ok); }
+    .ag-pct-tag.down { color: var(--expense); }
+
     /* 대시보드 */
     .dash-mode-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -609,6 +668,43 @@
     .post-title { font-size: 15px; font-weight: 800; }
     .post-meta { font-size: 11px; color: var(--sub); margin-top: 2px; }
     .post-body { font-size: 13px; line-height: 1.48; margin-top: 6px; white-space: pre-wrap; word-break: break-word; }
+    .post-comments-wrap { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 8px; }
+    .post-comments-toggle {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border); background: #f9fafb; color: var(--sub);
+      border-radius: 8px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .post-comments-toggle:active { background: #e5e7eb; }
+    .post-comments-toggle.open {
+      border-color: var(--primary); background: var(--primary-bg); color: var(--primary);
+    }
+    .post-comments-body { margin-top: 8px; }
+    .post-comments-body.collapsed { display: none; }
+    .comment-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .comment-item {
+      background: #f9fafb; border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 10px; font-size: 12.5px; line-height: 1.4;
+    }
+    .comment-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 3px; font-size: 11px; color: var(--sub);
+    }
+    .comment-author { font-weight: 800; color: var(--text); }
+    .comment-author.wife { color: #db2777; }
+    .comment-text { white-space: pre-wrap; word-break: break-word; color: var(--text); }
+    .comment-form { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .comment-form-row { display: flex; gap: 6px; align-items: center; }
+    .comment-author-sel { height: 34px; font-size: 12px; font-weight: 700; padding: 0 6px; flex-shrink: 0; }
+    .comment-input { flex: 1; height: 34px; font-size: 12.5px; padding: 0 9px; min-width: 0; }
+    .comment-submit-btn {
+      height: 34px; padding: 0 12px; border: none; border-radius: 9px;
+      background: var(--primary); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .comment-del-btn {
+      border: none; background: transparent; color: var(--sub);
+      font-size: 10.5px; font-weight: 700; cursor: pointer; padding: 1px 4px; border-radius: 4px;
+    }
+    .comment-del-btn.armed { background: var(--expense-bg); color: var(--expense); }
 
 
     /* 가계부 일별 달력 (v25) */
@@ -1115,9 +1211,25 @@
           <span id="ctBaseNote">초기 0원 + 0원</span>
           <span id="ctFlowNote">초기 0원 + 0원</span>
         </div>
-        <div class="cash-sub" id="ctMaturedNoteWrap" style="margin-top:6px; display:none; color:var(--saving);">
-          <span id="ctMaturedNote">만기 대기 자금 (기존 유지) 0원</span>
-          <span style="font-size:10.5px; color:var(--sub);">새 예금·적금에서 불러오기 가능</span>
+        <div class="cash-sub" id="ctMaturedNoteWrap" style="margin-top:6px; display:none; color:var(--saving); flex-direction:column; gap:6px; align-items:stretch;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span id="ctMaturedNote">만기 대기 자금 (기존 유지) 0원</span>
+            <button type="button" class="btn-mini" id="togglePoolMoveBtn" style="height:24px; padding:0 8px; font-size:10.5px; color:var(--income); border-color:#a7f3d0; background:var(--income-bg);">별도 잔액으로 이동</button>
+          </div>
+          <div id="poolMoveRow" style="display:none; gap:6px; align-items:center;">
+            <input type="number" id="poolMoveInput" inputmode="numeric" pattern="[0-9]*" min="1" placeholder="이동할 금액 (원)" style="flex:1; height:30px; font-size:12px;" />
+            <button type="button" class="btn-mini" id="poolMoveAllBtn" style="height:30px; font-size:11px;">전액</button>
+            <button type="button" class="primary-btn" id="poolMoveConfirmBtn" style="height:30px; padding:0 10px; font-size:11.5px; background:var(--income);">이동</button>
+          </div>
+          <div id="ctPoolMovedWrap" style="display:none; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; padding-top:4px; border-top:1px dashed var(--border);">
+            <span id="ctPoolMovedNote" style="color:var(--income);">별도 잔액으로 이동한 대기 자금 0원</span>
+            <button type="button" class="btn-mini" id="togglePoolReturnBtn" style="height:24px; padding:0 8px; font-size:10.5px; color:var(--saving); border-color:#c7d2fe; background:var(--saving-bg);">대기 자금으로 원복</button>
+          </div>
+          <div id="poolReturnRow" style="display:none; gap:6px; align-items:center;">
+            <input type="number" id="poolReturnInput" inputmode="numeric" pattern="[0-9]*" min="1" placeholder="원복할 금액 (원)" style="flex:1; height:30px; font-size:12px;" />
+            <button type="button" class="btn-mini" id="poolReturnAllBtn" style="height:30px; font-size:11px;">전액</button>
+            <button type="button" class="primary-btn" id="poolReturnConfirmBtn" style="height:30px; padding:0 10px; font-size:11.5px; background:var(--saving);">원복</button>
+          </div>
         </div>
       </section>
 
@@ -1159,21 +1271,6 @@
                 <input type="number" id="newSavingInitAmountInput" inputmode="numeric" pattern="[0-9]*" min="0" placeholder="0" style="height:34px; font-size:12px;" />
               </label>
             </div>
-            <div class="fund-box" id="newSavingFundBox">
-              <div class="fund-box-title">자금 불러오기 (만기 대기 + 별도 잔액)</div>
-              <div class="rec-form-grid" style="margin-bottom:4px;">
-                <label style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--sub);">
-                  <span>만기 대기에서 가져오기</span>
-                  <input type="number" id="newSavingFromMaturedInput" inputmode="numeric" pattern="[0-9]*" min="0" placeholder="0" style="height:34px; font-size:12px;" />
-                </label>
-                <label style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:700; color:var(--sub);">
-                  <span>별도 잔액에서 추가 투입</span>
-                  <input type="number" id="newSavingFromSepInput" inputmode="numeric" pattern="[0-9]*" min="0" placeholder="0" style="height:34px; font-size:12px;" />
-                </label>
-              </div>
-              <div id="newSavingFundHint" style="font-size:10.5px; color:var(--sub); font-weight:700;">사용 가능 만기 대기: 0원</div>
-            </div>
-            <div class="fund-summary" id="newSavingFundSummary"></div>
             <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center;">
               <span id="savEditBadge" style="margin-right:auto; font-size:11.5px; font-weight:800; color:var(--primary); display:none;">수정 중</span>
               <button type="button" class="btn-mini" id="cancelSavingEditBtn" style="display:none; height:32px; padding:0 10px; font-size:12px;">취소</button>
@@ -1284,6 +1381,53 @@
               </tr>
             </thead>
             <tbody id="dashMonthTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+
+      <section class="card" id="assetGrowthCard">
+        <div class="grid-title" style="margin-bottom:8px;">
+          <span>💰 초기 금액 대비 월별 자산 증감 현황</span>
+          <span style="font-size:11px; color:var(--sub);">총 현금자산 기준</span>
+        </div>
+        <div class="ag-base-row">
+          <span id="agBaseDisplay">초기 설정 금액: 0원</span>
+          <button type="button" class="btn-mini" id="toggleAgBaseBtn" style="height:26px; padding:0 8px; font-size:11px;">설정 변경</button>
+        </div>
+        <div class="ag-base-edit" id="agBaseEditRow">
+          <input type="number" id="agBaseInput" inputmode="numeric" pattern="[0-9]*" min="0" step="10000" placeholder="초기 기준 금액 (0=자동 합산)" style="flex:1; height:32px; font-size:12.5px;" />
+          <button type="button" class="btn-mini" id="agBaseAutoBtn" style="height:32px; font-size:11px;">자동</button>
+          <button type="button" class="primary-btn" id="saveAgBaseBtn" style="height:32px; padding:0 12px; font-size:12px;">저장</button>
+        </div>
+        <div class="ag-sum-grid">
+          <div class="ag-sum-box">
+            <div class="ag-sum-lbl">초기 기준</div>
+            <div class="ag-sum-val" id="agSumBase">0원</div>
+          </div>
+          <div class="ag-sum-box">
+            <div class="ag-sum-lbl">현재 총계</div>
+            <div class="ag-sum-val" id="agSumCurrent">0원</div>
+          </div>
+          <div class="ag-sum-box">
+            <div class="ag-sum-lbl">순 누적 증감</div>
+            <div class="ag-sum-val c-inc" id="agSumDiff">0원</div>
+            <div class="ag-sum-pct up" id="agSumPct">0.0%</div>
+          </div>
+        </div>
+        <div style="font-size:12px; font-weight:800; color:var(--sub); margin:6px 0 4px;">월별 자산 현황</div>
+        <div class="table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>월</th>
+                <th>보유현금</th>
+                <th>별도잔액</th>
+                <th>증감액</th>
+                <th>누적자산</th>
+              </tr>
+            </thead>
+            <tbody id="agDetailTable"></tbody>
           </table>
         </div>
       </section>
@@ -1497,8 +1641,52 @@
         </div>
         <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
       </section>
+      <section class="card" id="dbUsageCard">
+        <div class="grid-title" style="margin-bottom:8px;">
+          <span>🗄️ Supabase DB 용량 사용량</span>
+          <span id="dbUsagePct" style="font-size:11.5px; font-weight:800; color:var(--primary);">0.00%</span>
+        </div>
+        <div class="budget-track" style="height:12px; margin-bottom:6px;">
+          <div class="budget-fill" id="dbUsageFill" style="width:0%; background:var(--primary);"></div>
+        </div>
+        <div class="budget-sub" style="margin-top:4px;">
+          <span id="dbUsageSize">사용 중 0 KB / 최대 500 MB</span>
+          <span id="dbUsageRemain">여유 500.00 MB</span>
+        </div>
+        <div id="dbUsageDetail" style="margin-top:8px; font-size:11px; color:var(--sub); line-height:1.45;"></div>
+        <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+          <div style="font-size:11.5px; font-weight:800; color:var(--text); margin-bottom:4px;">📦 오래된 데이터 JSON 아카이브 (날짜 선택)</div>
+          <p style="margin:0 0 8px; font-size:11px; color:var(--sub); line-height:1.45;">
+            선택한 날짜 <strong>이전</strong>의 가계부·일정 내역을 JSON 파일로 내려받고, DB에서는 초기 잔액에 합산해 용량을 줄입니다.
+          </p>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+            <label for="archiveCutoffDate" style="font-size:11.5px; font-weight:700; color:var(--sub); white-space:nowrap;">기준 날짜</label>
+            <input type="date" id="archiveCutoffDate" style="flex:1; height:34px; font-size:12.5px;" aria-label="아카이브 기준 날짜" />
+          </div>
+          <button type="button" class="btn-mini" id="archiveOldDataBtn" style="width:100%; height:36px; border-radius:10px; font-size:12px; color:var(--primary); border-color:#bfdbfe; background:var(--primary-bg);">선택 날짜 이전 데이터 추출 및 압축</button>
+        </div>
+      </section>
     </div>
   </div><!-- /.wrap -->
+
+  <!-- 만기 처리 선택 모달 (v50) -->
+  <div class="backdrop" id="matureBackdrop" data-open="false" role="dialog" aria-modal="true" aria-labelledby="matureModalTitle">
+    <div class="sheet">
+      <div class="sheet-top">
+        <div class="sheet-cat"><span id="matureModalTitle">만기 처리 방식 선택</span></div>
+        <button type="button" class="btn-mini" id="closeMatureBtn">닫기</button>
+      </div>
+      <div id="matureModalInfo" style="font-size:13px; color:var(--sub); line-height:1.5; margin-bottom:12px;"></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="primary-btn" id="matureToSepBtn" style="height:46px; font-size:14px; background:var(--income);">별도 잔액으로 입금 (소비·인출용)</button>
+        <button type="button" class="primary-btn" id="matureToPoolBtn" style="height:46px; font-size:14px; background:var(--saving);">만기 대기 보관 (재예치용)</button>
+      </div>
+      <div style="margin-top:8px; font-size:11.5px; color:var(--sub); line-height:1.45;">
+        · <strong>별도 잔액으로 입금</strong>: 회수 금액이 별도 잔액에 더해져 이후 생활비·소비 지출과 잔액이 맞물립니다.<br />
+        · <strong>만기 대기 보관</strong>: 새 예금·적금을 만들 때 불러올 수 있는 대기 자금으로 보관됩니다.
+      </div>
+    </div>
+  </div>
 
   <!-- 일정 추가 모달 -->
   <div class="backdrop" id="eventBackdrop" data-open="false" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
@@ -1635,7 +1823,9 @@
         budgetCategories: {},
         cashBalanceBase: 0,
         separateBalanceBase: 0,
+        assetGrowthBase: 0,
         maturedPool: 0,
+        poolMovedAmount: 0,
         maturedCollapsed: true,
         savingAccounts: [],
         expensePresets: [],
@@ -1665,6 +1855,7 @@
         calMonth: new Date().getMonth(),
         selectedDate: fmtDate(new Date()),
         editingPostId: null,
+        expandedCommentPostIds: {},
         editingRecId: null,
         editingTxId: null,
         editingEventId: null,
@@ -1714,6 +1905,7 @@
             matured_rows_amount: Math.max(0, Math.floor(Number(a.matured_rows_amount || 0))),
             matured_tx_ids: Array.isArray(a.matured_tx_ids) ? a.matured_tx_ids.map(String) : [],
             matured_date: String(a.matured_date || '').slice(0, 10),
+            matured_dest: a.matured_dest === 'separate' ? 'separate' : 'pool',
             funded_from_matured: Math.max(0, Math.floor(Number(a.funded_from_matured || 0))),
             sep_tx_id: a.sep_tx_id ? String(a.sep_tx_id) : ''
           };
@@ -1818,7 +2010,9 @@
               budgetCategories: (parsed.budgetCategories && typeof parsed.budgetCategories === 'object') ? parsed.budgetCategories : {},
               cashBalanceBase: Math.floor(Number(parsed.cashBalanceBase || 0)),
               separateBalanceBase: Math.floor(Number(parsed.separateBalanceBase || 0)),
+              assetGrowthBase: Math.max(0, Math.floor(Number(parsed.assetGrowthBase || 0))),
               maturedPool: Math.max(0, Math.floor(Number(parsed.maturedPool || 0))),
+              poolMovedAmount: Math.max(0, Math.floor(Number(parsed.poolMovedAmount || 0))),
               savingAccounts: normalizeSavingAccounts(parsed.savingAccounts),
               expensePresets: normalizeExpensePresets(parsed.expensePresets),
               posts: Array.isArray(parsed.posts) ? parsed.posts : [],
@@ -1854,7 +2048,9 @@
           budgetCategories: state.budgetCategories,
           cashBalanceBase: state.cashBalanceBase,
           separateBalanceBase: state.separateBalanceBase,
+          assetGrowthBase: Math.max(0, Math.floor(Number(state.assetGrowthBase || 0))),
           maturedPool: Math.max(0, Math.floor(Number(state.maturedPool || 0))),
+          poolMovedAmount: Math.max(0, Math.floor(Number(state.poolMovedAmount || 0))),
           savingAccounts: state.savingAccounts,
           expensePresets: state.expensePresets,
           posts: state.posts,
@@ -1895,7 +2091,9 @@
         state.budgetCategories = (remote.budgetCategories && typeof remote.budgetCategories === 'object') ? remote.budgetCategories : {};
         state.cashBalanceBase = Math.floor(Number(remote.cashBalanceBase || 0));
         state.separateBalanceBase = Math.floor(Number(remote.separateBalanceBase || 0));
+        state.assetGrowthBase = Math.max(0, Math.floor(Number(remote.assetGrowthBase || 0)));
         state.maturedPool = Math.max(0, Math.floor(Number(remote.maturedPool || 0)));
+        state.poolMovedAmount = Math.max(0, Math.floor(Number(remote.poolMovedAmount || 0)));
         state.savingAccounts = normalizeSavingAccounts(remote.savingAccounts);
         state.expensePresets = normalizeExpensePresets(remote.expensePresets);
         state.posts = Array.isArray(remote.posts) ? remote.posts : [];
@@ -1918,6 +2116,7 @@
         renderSavingAccountChips();
         renderRecSavingChips();
         renderExpensePresetChips();
+        renderDbUsage();
         renderRecExpenseChips();
         renderActiveTab();
       }
@@ -2062,7 +2261,8 @@
       function syncBodyModalLock() {
         const anyOpen = $('sheetBackdrop').getAttribute('data-open') === 'true' ||
                         $('eventBackdrop').getAttribute('data-open') === 'true' ||
-                        $('monthPickerBackdrop').getAttribute('data-open') === 'true';
+                        $('monthPickerBackdrop').getAttribute('data-open') === 'true' ||
+                        ($('matureBackdrop') && $('matureBackdrop').getAttribute('data-open') === 'true');
         document.body.classList.toggle('modal-open', anyOpen);
       }
 
@@ -2433,8 +2633,19 @@
         $('ctCarry').textContent = fmtWon(info.separateBalance);
         $('ctBaseNote').textContent = `초기 ${fmtWon(info.displayInitial)} + ${fmtWon(info.totalSavingLedger)}`;
         if ($('ctMaturedNoteWrap') && $('ctMaturedNote')) {
-          if (info.maturedPool > 0) {
+          const movedAmt = Math.max(0, Math.floor(Number(state.poolMovedAmount || 0)));
+          if (info.maturedPool > 0 || movedAmt > 0) {
             $('ctMaturedNote').textContent = `만기 대기 자금 (기존 유지) ${fmtWon(info.maturedPool)}`;
+            if ($('togglePoolMoveBtn')) $('togglePoolMoveBtn').style.display = info.maturedPool > 0 ? 'inline-flex' : 'none';
+            if ($('ctPoolMovedWrap') && $('ctPoolMovedNote')) {
+              if (movedAmt > 0) {
+                $('ctPoolMovedNote').textContent = `별도 잔액으로 이동한 대기 자금 ${fmtWon(movedAmt)}`;
+                $('ctPoolMovedWrap').style.display = 'flex';
+              } else {
+                $('ctPoolMovedWrap').style.display = 'none';
+                if ($('poolReturnRow')) $('poolReturnRow').style.display = 'none';
+              }
+            }
             $('ctMaturedNoteWrap').style.display = 'flex';
           } else {
             $('ctMaturedNoteWrap').style.display = 'none';
@@ -2537,12 +2748,13 @@
             $('ctMaturedList').innerHTML = maturedAccounts.map((a) => `
               <div class="tx-item" style="padding:8px 0;">
                 <div style="min-width:0;">
-                  <div class="tx-main" style="font-size:13px;"><span class="sav-type-badge other">만기</span>${esc(a.name)}</div>
+                  <div class="tx-main" style="font-size:13px;"><span class="sav-type-badge other">만기</span>${esc(a.name)} <span class="tx-fixed-tag" style="${a.matured_dest === 'separate' ? 'background:#ecfdf5;color:#047857;border-color:#a7f3d0;' : ''}">${a.matured_dest === 'separate' ? '별도잔액 입금' : '대기보관'}</span></div>
                   <div class="tx-sub">${a.matured_date ? `${esc(a.matured_date)} 만기 처리` : '만기 처리됨'}</div>
                 </div>
                 <div class="tx-right">
                   <span class="tx-amt" style="color:var(--sub); font-size:12.5px;">${fmtWon(a.matured_amount || 0)}</span>
                   <button type="button" class="btn-mini" style="height:26px; font-size:10.5px;" data-restore-savacc="${esc(a.name)}">복원</button>
+                  <button type="button" class="del-btn ${state.armedDelete === `matsav:${a.name}` ? 'armed' : ''}" style="height:26px; padding:0 8px; font-size:10.5px;" data-del-matured-savacc="${esc(a.name)}">${state.armedDelete === `matsav:${a.name}` ? '확인' : '삭제'}</button>
                 </div>
               </div>
             `).join('');
@@ -2607,6 +2819,106 @@
         }
       }
 
+      function fmtCompactWon(n) {
+        const abs = Math.abs(n);
+        const sign = n < 0 ? '-' : '';
+        if (abs >= 100000000) {
+          const eok = Math.floor(abs / 100000000);
+          const man = Math.round((abs % 100000000) / 10000);
+          return man > 0 ? `${sign}${eok}억 ${man.toLocaleString('ko-KR')}만` : `${sign}${eok}억 원`;
+        }
+        if (abs >= 10000) return `${sign}${Math.round(abs / 10000).toLocaleString('ko-KR')}만 원`;
+        return `${sign}${abs.toLocaleString('ko-KR')}원`;
+      }
+
+      function renderAssetGrowthCard(info, monthMap, months, opts = {}) {
+        if (!$('assetGrowthCard')) return;
+        const mode = opts.mode || state.dashMode || 'month';
+        const selMonth = opts.selMonth || ($('dashMonth') && $('dashMonth').value) || fmtDate(new Date()).slice(0, 7);
+        const selYear = opts.selYear || ($('dashYear') && $('dashYear').value) || selMonth.slice(0, 4);
+
+        const initHolding = Math.max(0, Math.floor(info.displayInitial || 0));
+        const initSep = Math.floor(info.sepBase || 0);
+        const autoBase = Math.max(0, initHolding + initSep);
+        const manualBase = Math.max(0, Math.floor(Number(state.assetGrowthBase || 0)));
+        const baseAmt = manualBase > 0 ? manualBase : autoBase;
+        const isAuto = manualBase === 0;
+
+        if ($('agBaseDisplay')) {
+          const modeLabel = isAuto ? '보유현금+초기잔액 자동' : '직접 설정';
+          $('agBaseDisplay').textContent = `초기 설정 금액: ${fmtWon(baseAmt)} (${modeLabel})`;
+        }
+
+        const allSeries = [];
+        let runHolding = initHolding;
+        let runSep = initSep;
+        let runDiff = 0;
+
+        for (const mk of months) {
+          const d = monthMap.get(mk) || { inc: 0, exp: 0, sav: 0 };
+          const netDiff = d.inc - d.exp;
+          runHolding += d.sav;
+          runSep += (d.inc - d.exp - d.sav);
+          runDiff += netDiff;
+          const cumAsset = baseAmt + runDiff;
+          allSeries.push({
+            mk,
+            holding: runHolding,
+            sep: runSep,
+            diff: netDiff,
+            cumDiff: runDiff,
+            cumAsset
+          });
+        }
+
+        const viewSeries = allSeries.filter((s) => s.mk.startsWith(`${selYear}-`));
+        const activeItem = mode === 'month' ? (allSeries.find((s) => s.mk === selMonth) || null) : null;
+        const displayDiff = activeItem ? activeItem.cumDiff : (viewSeries.length ? viewSeries[viewSeries.length - 1].cumDiff : runDiff);
+        const displayTotal = activeItem ? activeItem.cumAsset : (baseAmt + displayDiff);
+        const displayPct = baseAmt > 0 ? Math.round((displayDiff / baseAmt) * 1000) / 10 : 0;
+
+        if ($('agSumBase')) $('agSumBase').textContent = fmtWon(baseAmt);
+        if ($('agSumCurrent')) $('agSumCurrent').textContent = fmtWon(displayTotal);
+        if ($('agSumDiff')) {
+          const sign = displayDiff > 0 ? '+' : '';
+          $('agSumDiff').textContent = `${sign}${fmtWon(displayDiff)}`;
+          $('agSumDiff').className = `ag-sum-val ${displayDiff >= 0 ? 'c-inc' : 'c-exp'}`;
+        }
+        if ($('agSumPct')) {
+          const sign = displayPct > 0 ? '+' : '';
+          $('agSumPct').textContent = `${sign}${displayPct.toFixed(1)}%`;
+          $('agSumPct').className = `ag-sum-pct ${displayPct >= 0 ? 'up' : 'down'}`;
+        }
+
+        const tblEl = $('agDetailTable');
+        if (tblEl) {
+          const baseTr = `
+            <tr>
+              <td><strong>초기</strong></td>
+              <td class="c-sav">${fmtWon(initHolding)}</td>
+              <td>${fmtWon(initSep)}</td>
+              <td>-</td>
+              <td><strong>${fmtWon(baseAmt)}</strong></td>
+            </tr>
+          `;
+          const rowsTr = viewSeries.map((s) => {
+            const diffSign = s.diff > 0 ? '+' : '';
+            const diffCls = s.diff > 0 ? 'c-inc' : (s.diff < 0 ? 'c-exp' : '');
+            const rowStyle = (mode === 'month' && s.mk === selMonth) ? ' style="background:rgba(37,99,235,0.06);"' : '';
+            return `
+              <tr${rowStyle}>
+                <td><strong>${esc(s.mk)}</strong></td>
+                <td class="c-sav">${fmtWon(s.holding)}</td>
+                <td>${fmtWon(s.sep)}</td>
+                <td class="${diffCls}">${diffSign}${fmtWon(s.diff)}</td>
+                <td><strong>${fmtWon(s.cumAsset)}</strong></td>
+              </tr>
+            `;
+          }).join('');
+          tblEl.innerHTML = baseTr + (rowsTr || `<tr><td colspan="5" style="text-align:center; color:var(--sub); padding:12px;">${esc(selYear)}년 표시할 월별 내역이 없습니다.</td></tr>`);
+        }
+      }
+
       /* ========== 탭 6: 설정 (소비 리스트 관리) ========== */
       function populateExpPresetCategories() {
         const sel = $('expPresetCatSelect');
@@ -2622,6 +2934,35 @@
         if ($('expPresetEditBadge')) $('expPresetEditBadge').style.display = 'none';
         if ($('cancelExpPresetEditBtn')) $('cancelExpPresetEditBtn').style.display = 'none';
         if ($('addExpPresetBtn')) $('addExpPresetBtn').textContent = '리스트 추가';
+      }
+
+      function renderDbUsage() {
+        const card = $('dbUsageCard');
+        if (!card) return;
+        const MAX_BYTES = 500 * 1024 * 1024; // 500 MB
+        const snap = buildSnapshot();
+        const jsonStr = JSON.stringify(snap);
+        const bytes = new Blob([jsonStr]).size;
+        const kb = bytes / 1024;
+        const mb = bytes / (1024 * 1024);
+        const pct = (bytes / MAX_BYTES) * 100;
+        const remainMb = Math.max(0, 500 - mb);
+
+        const sizeText = mb >= 1 ? `${mb.toFixed(2)} MB` : `${kb.toFixed(1)} KB`;
+        if ($('dbUsagePct')) $('dbUsagePct').textContent = `${pct < 0.01 && bytes > 0 ? '< 0.01' : pct.toFixed(2)}%`;
+        if ($('dbUsageSize')) $('dbUsageSize').textContent = `사용 중 ${sizeText} / 최대 500 MB`;
+        if ($('dbUsageRemain')) $('dbUsageRemain').textContent = `여유 ${remainMb.toFixed(2)} MB`;
+        if ($('dbUsageFill')) {
+          $('dbUsageFill').style.width = `${Math.min(100, Math.max(bytes > 0 ? 1 : 0, pct))}%`;
+          $('dbUsageFill').style.background = pct >= 90 ? 'var(--danger)' : (pct >= 75 ? 'var(--warn)' : 'var(--primary)');
+        }
+        if ($('dbUsageDetail')) {
+          const cntRows = (state.rows || []).length;
+          const cntPosts = (state.posts || []).length;
+          const cntEvents = (state.events || []).length;
+          const cntFoods = (state.foods || []).length;
+          $('dbUsageDetail').textContent = `현재 저장 항목: 가계부 ${cntRows}건 · 게시판 ${cntPosts}개 · 일정 ${cntEvents}건 · 유통기한 ${cntFoods}개 (JSON 동기화 기준)`;
+        }
       }
 
       function renderSettingsTab() {
@@ -2651,6 +2992,7 @@
             ? '전체 소비 리스트'
             : `${state.expPresetFilterCat} 리스트`;
         }
+        renderDbUsage();
         if ($('expPresetCount')) $('expPresetCount').textContent = `${filtered.length}개`;
 
         const listEl = $('expPresetList');
@@ -3185,6 +3527,27 @@
             </tr>
           `;
         }).join('');
+
+        // 장부 하단: 초기 금액 대비 월별 자산 증감 현황 (월별/년별 연동)
+        const agInfo = calcCashBalance();
+        const agMonthMap = new Map();
+        for (const r of (state.rows || [])) {
+          const mk = String(r.tx_date || '').slice(0, 7);
+          if (!/^\d{4}-\d{2}$/.test(mk)) continue;
+          if (author !== 'all' && r.author_name !== author) continue;
+          if (!agMonthMap.has(mk)) agMonthMap.set(mk, { inc: 0, exp: 0, sav: 0 });
+          const cur = agMonthMap.get(mk);
+          const amt = Number(r.amount) || 0;
+          if (r.tx_type === 'income') cur.inc += amt;
+          else if (r.tx_type === 'saving') cur.sav += amt;
+          else cur.exp += amt;
+        }
+        const agMonths = Array.from(agMonthMap.keys()).sort();
+        renderAssetGrowthCard(agInfo, agMonthMap, agMonths, {
+          mode: state.dashMode,
+          selMonth,
+          selYear
+        });
       }
 
       /* ========== 탭 3: 게시판 ========== */
@@ -3244,6 +3607,48 @@
               </div>
               <div class="post-meta">${esc(p.author_name || '종설')} · ${esc(metaTime)}</div>
               <div class="post-body">${esc(p.body)}</div>
+              ${(() => {
+                const comments = Array.isArray(p.comments) ? p.comments : [];
+                const isOpen = Boolean(state.expandedCommentPostIds && state.expandedCommentPostIds[p.id]);
+                const arrow = isOpen ? '▼' : '▶';
+                const cListHtml = comments.length
+                  ? comments.map((c) => {
+                      const cArmed = state.armedDelete === `cmt:${p.id}:${c.id}`;
+                      const cAuthor = c.author_name || '종설';
+                      const cTime = String(c.created_at || '').slice(5, 16).replace('T', ' ');
+                      return `
+                        <div class="comment-item">
+                          <div class="comment-head">
+                            <span><strong class="comment-author ${cAuthor === '소정' ? 'wife' : ''}">${esc(cAuthor)}</strong> · ${esc(cTime)}</span>
+                            <button type="button" class="comment-del-btn ${cArmed ? 'armed' : ''}" data-del-comment="${esc(c.id)}" data-post-id="${esc(p.id)}">${cArmed ? '확인' : '삭제'}</button>
+                          </div>
+                          <div class="comment-text">${esc(c.body)}</div>
+                        </div>
+                      `;
+                    }).join('')
+                  : '<div style="font-size:11.5px; color:var(--sub); padding:4px 2px;">아직 댓글이 없습니다.</div>';
+                return `
+                  <div class="post-comments-wrap">
+                    <button type="button" class="post-comments-toggle ${isOpen ? 'open' : ''}" data-toggle-comments="${esc(p.id)}" aria-expanded="${isOpen ? 'true' : 'false'}">
+                      <span>${arrow}</span>
+                      <span>댓글 ${comments.length}개</span>
+                    </button>
+                    <div class="post-comments-body ${isOpen ? '' : 'collapsed'}" data-comments-body="${esc(p.id)}">
+                      <div class="comment-list">${cListHtml}</div>
+                      <div class="comment-form">
+                        <div class="comment-form-row">
+                          <select class="comment-author-sel" data-comment-author="${esc(p.id)}" aria-label="댓글 작성자">
+                            <option value="종설" ${state.boardAuthor === '종설' ? 'selected' : ''}>종설</option>
+                            <option value="소정" ${state.boardAuthor === '소정' ? 'selected' : ''}>소정</option>
+                          </select>
+                          <input type="text" class="comment-input" data-comment-input="${esc(p.id)}" placeholder="댓글을 입력하세요" />
+                          <button type="button" class="comment-submit-btn" data-add-comment="${esc(p.id)}">등록</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })()}
             </div>
           `;
         }).join('');
@@ -3977,6 +4382,14 @@
         showToast(pinned ? '상단 고정 글이 등록되었습니다.' : '게시글이 등록되었습니다.');
       });
       $('postSearch').addEventListener('input', renderPosts);
+      $('postList').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target && e.target.matches('[data-comment-input]')) {
+          e.preventDefault();
+          const postId = e.target.dataset.commentInput;
+          const btn = $('postList').querySelector(`[data-add-comment="${CSS.escape(postId)}"]`);
+          if (btn) btn.click();
+        }
+      });
 
       $('prevMonthBtn').addEventListener('click', () => {
         state.calMonth -= 1;
@@ -4441,6 +4854,49 @@
       });
 
       $('postList').addEventListener('click', (e) => {
+        const toggleCmtBtn = e.target.closest('[data-toggle-comments]');
+        if (toggleCmtBtn) {
+          const postId = toggleCmtBtn.dataset.toggleComments;
+          if (!state.expandedCommentPostIds) state.expandedCommentPostIds = {};
+          state.expandedCommentPostIds[postId] = !state.expandedCommentPostIds[postId];
+          renderPosts();
+          return;
+        }
+        const addCmtBtn = e.target.closest('[data-add-comment]');
+        if (addCmtBtn) {
+          const postId = addCmtBtn.dataset.addComment;
+          const post = state.posts.find((p) => p.id === postId);
+          if (!post) return;
+          const inputEl = $('postList').querySelector(`[data-comment-input="${CSS.escape(postId)}"]`);
+          const authorEl = $('postList').querySelector(`[data-comment-author="${CSS.escape(postId)}"]`);
+          const body = (inputEl ? inputEl.value : '').trim();
+          if (!body) { showToast('댓글 내용을 입력하세요.'); return; }
+          if (!Array.isArray(post.comments)) post.comments = [];
+          const author_name = authorEl ? authorEl.value : (state.boardAuthor || '종설');
+          post.comments.push({
+            id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            author_name,
+            body,
+            created_at: new Date().toISOString()
+          });
+          if (!state.expandedCommentPostIds) state.expandedCommentPostIds = {};
+          state.expandedCommentPostIds[postId] = true;
+          persistAll();
+          renderPosts();
+          showToast('댓글이 등록되었습니다.');
+          return;
+        }
+        const delCmtBtn = e.target.closest('[data-del-comment]');
+        if (delCmtBtn) {
+          const cmtId = delCmtBtn.dataset.delComment;
+          const postId = delCmtBtn.dataset.postId;
+          const post = state.posts.find((p) => p.id === postId);
+          if (!post || !Array.isArray(post.comments)) return;
+          armOrDelete(`cmt:${postId}:${cmtId}`, () => {
+            post.comments = post.comments.filter((c) => c.id !== cmtId);
+          }, '댓글이 삭제되었습니다.', renderPosts);
+          return;
+        }
         const pinBtn = e.target.closest('[data-pin-post]');
         if (pinBtn) {
           const id = pinBtn.dataset.pinPost;
@@ -4710,7 +5166,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 48,
+          version: 58,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -4719,7 +5175,9 @@
           budgetCategories: state.budgetCategories,
           cashBalanceBase: state.cashBalanceBase,
           separateBalanceBase: state.separateBalanceBase,
+          assetGrowthBase: Math.max(0, Math.floor(Number(state.assetGrowthBase || 0))),
           maturedPool: Math.max(0, Math.floor(Number(state.maturedPool || 0))),
+          poolMovedAmount: Math.max(0, Math.floor(Number(state.poolMovedAmount || 0))),
           savingAccounts: state.savingAccounts,
           expensePresets: state.expensePresets,
           posts: state.posts,
@@ -4732,7 +5190,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v48-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v58-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -4741,6 +5199,63 @@
       });
 
       $('importBtn').addEventListener('click', () => $('importFile').click());
+
+      if ($('archiveOldDataBtn')) {
+        $('archiveOldDataBtn').addEventListener('click', () => {
+          const cutoffDate = String(($('archiveCutoffDate') && $('archiveCutoffDate').value) || '').slice(0, 10);
+          if (!cutoffDate) {
+            showToast('기준 날짜를 먼저 선택하세요.');
+            return;
+          }
+          const oldRows = (state.rows || []).filter((r) => String(r.tx_date || '').slice(0, 10) < cutoffDate);
+          const oldEvents = (state.events || []).filter((ev) => String(ev.date || '').slice(0, 10) < cutoffDate);
+          if (!oldRows.length && !oldEvents.length) {
+            showToast(`${cutoffDate} 이전 정리할 데이터가 없습니다.`);
+            return;
+          }
+          const ok = window.confirm(
+            `${cutoffDate} 이전 데이터(가계부 ${oldRows.length}건, 일정 ${oldEvents.length}건)를 JSON 파일로 백업하고 DB에서 삭제할까요?\n\n※ 잔액이 틀어지지 않도록 기존 금액은 초기 별도 잔액/보유 현금에 합산됩니다.`
+          );
+          if (!ok) return;
+
+          const archivePayload = {
+            version: 58,
+            type: 'archive',
+            cutoff_date: cutoffDate,
+            archived_at: new Date().toISOString(),
+            rows: oldRows,
+            events: oldEvents
+          };
+          const blob = new Blob([JSON.stringify(archivePayload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `home-app-archive-before-${cutoffDate}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+
+          let oldInc = 0, oldExp = 0, oldSav = 0;
+          for (const r of oldRows) {
+            const amt = Number(r.amount) || 0;
+            if (r.tx_type === 'income') oldInc += amt;
+            else if (r.tx_type === 'saving') oldSav += amt;
+            else oldExp += amt;
+          }
+          state.cashBalanceBase = Math.floor(Number(state.cashBalanceBase || 0)) + oldSav;
+          state.separateBalanceBase = Math.floor(Number(state.separateBalanceBase || 0)) + (oldInc - oldExp - oldSav);
+
+          state.rows = (state.rows || []).filter((r) => String(r.tx_date || '').slice(0, 10) >= cutoffDate);
+          state.events = (state.events || []).filter((ev) => String(ev.date || '').slice(0, 10) >= cutoffDate);
+
+          persistAll();
+          renderSettingsTab();
+          renderActiveTab();
+          showToast(`${cutoffDate} 이전 데이터 아카이브 및 용량 축소 완료`);
+        });
+      }
+
       $('importFile').addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -4760,7 +5275,9 @@
               if (parsed.budgetCategories && typeof parsed.budgetCategories === 'object') state.budgetCategories = { ...state.budgetCategories, ...parsed.budgetCategories };
               if (parsed.cashBalanceBase !== undefined) state.cashBalanceBase = Math.floor(Number(parsed.cashBalanceBase || 0));
               if (parsed.separateBalanceBase !== undefined) state.separateBalanceBase = Math.floor(Number(parsed.separateBalanceBase || 0));
+              if (parsed.assetGrowthBase !== undefined) state.assetGrowthBase = Math.max(0, Math.floor(Number(parsed.assetGrowthBase || 0)));
               if (parsed.maturedPool !== undefined) state.maturedPool = Math.max(0, Math.floor(Number(parsed.maturedPool || 0)));
+              if (parsed.poolMovedAmount !== undefined) state.poolMovedAmount = Math.max(0, Math.floor(Number(parsed.poolMovedAmount || 0)));
               if (Array.isArray(parsed.savingAccounts) && parsed.savingAccounts.length) state.savingAccounts = normalizeSavingAccounts([...normalizeSavingAccounts(state.savingAccounts), ...parsed.savingAccounts]);
               if (Array.isArray(parsed.expensePresets) && parsed.expensePresets.length) state.expensePresets = normalizeExpensePresets([...normalizeExpensePresets(state.expensePresets), ...parsed.expensePresets]);
               if (Array.isArray(parsed.posts)) state.posts = mergeById(state.posts, parsed.posts);
@@ -5029,6 +5546,37 @@
         });
       }
 
+      if ($('toggleAgBaseBtn')) {
+        $('toggleAgBaseBtn').addEventListener('click', () => {
+          const row = $('agBaseEditRow');
+          if (!row) return;
+          const isOpen = row.classList.toggle('show');
+          if (isOpen && $('agBaseInput')) {
+            $('agBaseInput').value = state.assetGrowthBase > 0 ? String(state.assetGrowthBase) : '';
+            setTimeout(() => $('agBaseInput').focus(), 40);
+          }
+        });
+      }
+      if ($('agBaseAutoBtn')) {
+        $('agBaseAutoBtn').addEventListener('click', () => {
+          state.assetGrowthBase = 0;
+          persistAll();
+          if ($('agBaseEditRow')) $('agBaseEditRow').classList.remove('show');
+          renderDashboard();
+          showToast('초기 기준 금액이 자동 합산으로 전환되었습니다.');
+        });
+      }
+      if ($('saveAgBaseBtn')) {
+        $('saveAgBaseBtn').addEventListener('click', () => {
+          const val = Math.max(0, Math.floor(Number(($('agBaseInput') && $('agBaseInput').value) || 0)));
+          state.assetGrowthBase = val;
+          persistAll();
+          if ($('agBaseEditRow')) $('agBaseEditRow').classList.remove('show');
+          renderDashboard();
+          showToast(val > 0 ? `초기 기준 금액 ${fmtWon(val)} 저장됨` : '초기 기준 금액 자동 합산으로 전환됨');
+        });
+      }
+
       if ($('sheetSavingChips')) {
         $('sheetSavingChips').addEventListener('click', (e) => {
           const chip = e.target.closest('.chip[data-sav-acc]');
@@ -5239,38 +5787,13 @@
             return;
           }
           if (state.savingAccounts.some((a) => a.name === name)) { showToast('이미 등록된 항목입니다.'); return; }
-          const fromMaturedRaw = Math.max(0, Math.floor(Number(($('newSavingFromMaturedInput') && $('newSavingFromMaturedInput').value) || 0)));
-          const fromSep = Math.max(0, Math.floor(Number(($('newSavingFromSepInput') && $('newSavingFromSepInput').value) || 0)));
-          const availMatured = Math.max(0, Math.floor(Number(state.maturedPool || 0)));
-          if (fromMaturedRaw > availMatured) {
-            showToast(`만기 대기 자금(${fmtWon(availMatured)})보다 많이 가져올 수 없습니다.`);
-            return;
-          }
-          const finalInitialAmount = initial_amount + fromMaturedRaw;
-          if (fromMaturedRaw > 0) {
-            state.maturedPool = availMatured - fromMaturedRaw;
-          }
-          const sepTxId = fromSep > 0 ? `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` : '';
           state.savingAccounts.push({
             name, type, start_date, end_date, initial_count,
-            initial_amount: finalInitialAmount,
+            initial_amount,
             status: 'active', matured_amount: 0, matured_date: '',
-            funded_from_matured: fromMaturedRaw,
-            sep_tx_id: sepTxId
+            funded_from_matured: 0,
+            sep_tx_id: ''
           });
-          if (fromSep > 0) {
-            state.rows.push({
-              id: sepTxId,
-              tx_date: start_date || fmtDate(new Date()),
-              tx_type: 'saving',
-              category: '저축',
-              payment_method: '계좌이체',
-              amount: fromSep,
-              author_name: state.activeAuthor || '종설',
-              memo: name,
-              created_at: new Date().toISOString()
-            });
-          }
           persistAll();
           resetSavingAccountForm();
           renderCashTab();
@@ -5305,37 +5828,7 @@
           const matureBtn = e.target.closest('[data-mature-savacc]');
           if (matureBtn) {
             const name = matureBtn.dataset.matureSavacc;
-            state.savingAccounts = normalizeSavingAccounts(state.savingAccounts);
-            const acc = state.savingAccounts.find((a) => a.name === name);
-            if (!acc || acc.status === 'matured') return;
-            const initAmt = Math.max(0, Math.floor(Number(acc.initial_amount || 0)));
-            const matchedIds = [];
-            let rowsAmt = 0;
-            state.rows = (state.rows || []).map((r) => {
-              if (r.tx_type !== 'saving' || r.matured_account) return r;
-              const cleanMemo = String(r.memo || '').replace(/^\[고정\]\s*/, '').trim();
-              if (cleanMemo === name) {
-                const amt = Math.max(0, Math.floor(Number(r.amount || 0)));
-                rowsAmt += amt;
-                matchedIds.push(r.id);
-                return { ...r, matured_account: name };
-              }
-              return r;
-            });
-            const moveAmt = initAmt + rowsAmt;
-            state.maturedPool = Math.max(0, Math.floor(Number(state.maturedPool || 0))) + moveAmt;
-            acc.matured_amount = moveAmt;
-            acc.matured_init_amount = initAmt;
-            acc.matured_rows_amount = rowsAmt;
-            acc.matured_tx_ids = matchedIds;
-            acc.initial_amount = 0;
-            acc.status = 'matured';
-            acc.matured_date = fmtDate(new Date());
-            persistAll();
-            renderCashTab();
-            renderSavingAccountChips();
-            renderRecSavingChips();
-            showToast(`'${name}' 만기 처리 완료 (기존 ${fmtWon(initAmt)} + 가계부 ${fmtWon(rowsAmt)} = ${fmtWon(moveAmt)} 대기 자금 이동)`);
+            executeMature('separate', name);
             return;
           }
           const btn = e.target.closest('[data-del-savacc]');
@@ -5394,6 +5887,14 @@
       }
       if ($('ctMaturedList')) {
         $('ctMaturedList').addEventListener('click', (e) => {
+          const dBtn = e.target.closest('[data-del-matured-savacc]');
+          if (dBtn) {
+            const name = dBtn.dataset.delMaturedSavacc;
+            armOrDelete(`matsav:${name}`, () => {
+              state.savingAccounts = normalizeSavingAccounts(state.savingAccounts).filter((a) => a.name !== name);
+            }, `'${name}' 만기 보관함에서 영구 삭제되었습니다.`, renderCashTab);
+            return;
+          }
           const rBtn = e.target.closest('[data-restore-savacc]');
           if (!rBtn) return;
           const name = rBtn.dataset.restoreSavacc;
@@ -5405,7 +5906,25 @@
           const restoreRows = Math.max(0, Math.floor(Number(acc.matured_rows_amount || 0)));
           const idSet = new Set(Array.isArray(acc.matured_tx_ids) ? acc.matured_tx_ids.map(String) : []);
           const hasSplitInfo = (restoreInit + restoreRows) > 0 || idSet.size > 0;
-          state.maturedPool = Math.max(0, Math.floor(Number(state.maturedPool || 0)) - restoreTotal);
+          if (acc.matured_dest === 'separate') {
+            state.separateBalanceBase = Math.floor(Number(state.separateBalanceBase || 0)) - restoreTotal;
+          } else {
+            const availPool = Math.max(0, Math.floor(Number(state.maturedPool || 0)));
+            if (availPool >= restoreTotal) {
+              state.maturedPool = availPool - restoreTotal;
+            } else {
+              const deficit = restoreTotal - availPool;
+              const availMoved = Math.max(0, Math.floor(Number(state.poolMovedAmount || 0)));
+              if (availMoved >= deficit) {
+                state.maturedPool = 0;
+                state.poolMovedAmount = availMoved - deficit;
+                state.separateBalanceBase = Math.floor(Number(state.separateBalanceBase || 0)) - deficit;
+              } else {
+                showToast(`대기 자금(${fmtWon(availPool)}) 및 이동된 자금(${fmtWon(availMoved)})이 부족하여 복원할 수 없습니다. 먼저 자금을 원복하세요.`);
+                return;
+              }
+            }
+          }
           if (hasSplitInfo) {
             state.rows = (state.rows || []).map((r) => {
               if (r.matured_account === name && (idSet.size === 0 || idSet.has(String(r.id)))) {
@@ -5425,11 +5944,159 @@
           acc.matured_tx_ids = [];
           acc.status = 'active';
           acc.matured_date = '';
+          acc.matured_dest = 'pool';
           persistAll();
           renderCashTab();
           renderSavingAccountChips();
           renderRecSavingChips();
           showToast(`'${name}' 복원 완료`);
+        });
+      }
+
+      /* ========== 만기 처리 선택 모달 & 대기 자금 별도잔액 이동 (v50) ========== */
+      let pendingMatureName = null;
+      function openMatureModal(name) {
+        state.savingAccounts = normalizeSavingAccounts(state.savingAccounts);
+        const acc = state.savingAccounts.find((a) => a.name === name);
+        if (!acc || acc.status === 'matured') return;
+        pendingMatureName = name;
+        const initAmt = Math.max(0, Math.floor(Number(acc.initial_amount || 0)));
+        let rowsAmt = 0;
+        for (const r of (state.rows || [])) {
+          if (r.tx_type !== 'saving' || r.matured_account) continue;
+          const cleanMemo = String(r.memo || '').replace(/^\[고정\]\s*/, '').trim();
+          if (cleanMemo === name) rowsAmt += Math.max(0, Math.floor(Number(r.amount || 0)));
+        }
+        const total = initAmt + rowsAmt;
+        if ($('matureModalTitle')) $('matureModalTitle').textContent = `'${name}' 만기 처리`;
+        if ($('matureModalInfo')) {
+          $('matureModalInfo').innerHTML = `총 회수 예정 금액: <strong style="color:var(--text);">${fmtWon(total)}</strong><br />(기존 ${fmtWon(initAmt)} + 가계부 적립 ${fmtWon(rowsAmt)})<br />이 금액을 어디로 보낼까요?`;
+        }
+        if ($('matureBackdrop')) $('matureBackdrop').setAttribute('data-open', 'true');
+        syncBodyModalLock();
+      }
+      function closeMatureModal() {
+        pendingMatureName = null;
+        if ($('matureBackdrop')) $('matureBackdrop').setAttribute('data-open', 'false');
+        syncBodyModalLock();
+      }
+      function executeMature(dest = 'separate', targetName = null) {
+        const name = targetName || pendingMatureName;
+        if (!name) return;
+        state.savingAccounts = normalizeSavingAccounts(state.savingAccounts);
+        const acc = state.savingAccounts.find((a) => a.name === name);
+        if (!acc || acc.status === 'matured') { closeMatureModal(); return; }
+        const initAmt = Math.max(0, Math.floor(Number(acc.initial_amount || 0)));
+        const matchedIds = [];
+        let rowsAmt = 0;
+        state.rows = (state.rows || []).map((r) => {
+          if (r.tx_type !== 'saving' || r.matured_account) return r;
+          const cleanMemo = String(r.memo || '').replace(/^\[고정\]\s*/, '').trim();
+          if (cleanMemo === name) {
+            const amt = Math.max(0, Math.floor(Number(r.amount || 0)));
+            rowsAmt += amt;
+            matchedIds.push(r.id);
+            return { ...r, matured_account: name };
+          }
+          return r;
+        });
+        const moveAmt = initAmt + rowsAmt;
+        if (dest === 'separate') {
+          state.separateBalanceBase = Math.floor(Number(state.separateBalanceBase || 0)) + moveAmt;
+        } else {
+          state.maturedPool = Math.max(0, Math.floor(Number(state.maturedPool || 0))) + moveAmt;
+        }
+        acc.matured_amount = moveAmt;
+        acc.matured_init_amount = initAmt;
+        acc.matured_rows_amount = rowsAmt;
+        acc.matured_tx_ids = matchedIds;
+        acc.initial_amount = 0;
+        acc.status = 'matured';
+        acc.matured_date = fmtDate(new Date());
+        acc.matured_dest = dest === 'separate' ? 'separate' : 'pool';
+        closeMatureModal();
+        persistAll();
+        renderCashTab();
+        renderSavingAccountChips();
+        renderRecSavingChips();
+        const destLabel = dest === 'separate' ? '별도 잔액으로 이동' : '만기 대기 보관';
+        showToast(`'${name}' 만기 처리 완료 (${fmtWon(moveAmt)} → ${destLabel} · 보관함에서 복원 가능)`);
+      }
+      if ($('closeMatureBtn')) $('closeMatureBtn').addEventListener('click', closeMatureModal);
+      if ($('matureBackdrop')) {
+        $('matureBackdrop').addEventListener('click', (e) => {
+          if (e.target === $('matureBackdrop')) closeMatureModal();
+        });
+      }
+      if ($('matureToSepBtn')) $('matureToSepBtn').addEventListener('click', () => executeMature('separate'));
+      if ($('matureToPoolBtn')) $('matureToPoolBtn').addEventListener('click', () => executeMature('pool'));
+
+      if ($('togglePoolMoveBtn')) {
+        $('togglePoolMoveBtn').addEventListener('click', () => {
+          const row = $('poolMoveRow');
+          if (!row) return;
+          const isOpen = row.style.display !== 'flex';
+          row.style.display = isOpen ? 'flex' : 'none';
+          if (isOpen && $('poolMoveInput')) {
+            $('poolMoveInput').value = '';
+            setTimeout(() => $('poolMoveInput').focus(), 40);
+          }
+        });
+      }
+      if ($('poolMoveAllBtn')) {
+        $('poolMoveAllBtn').addEventListener('click', () => {
+          const avail = Math.max(0, Math.floor(Number(state.maturedPool || 0)));
+          if ($('poolMoveInput')) $('poolMoveInput').value = String(avail);
+        });
+      }
+      if ($('poolMoveConfirmBtn')) {
+        $('poolMoveConfirmBtn').addEventListener('click', () => {
+          const avail = Math.max(0, Math.floor(Number(state.maturedPool || 0)));
+          const amt = Math.max(0, Math.floor(Number(($('poolMoveInput') && $('poolMoveInput').value) || 0)));
+          if (!amt || amt <= 0) { showToast('이동할 금액을 1원 이상 입력하세요.'); return; }
+          if (amt > avail) { showToast(`만기 대기 자금(${fmtWon(avail)})보다 많이 이동할 수 없습니다.`); return; }
+          state.maturedPool = avail - amt;
+          state.poolMovedAmount = Math.max(0, Math.floor(Number(state.poolMovedAmount || 0))) + amt;
+          state.separateBalanceBase = Math.floor(Number(state.separateBalanceBase || 0)) + amt;
+          if ($('poolMoveRow')) $('poolMoveRow').style.display = 'none';
+          if ($('poolMoveInput')) $('poolMoveInput').value = '';
+          persistAll();
+          renderCashTab();
+          showToast(`만기 대기 ${fmtWon(amt)} → 별도 잔액 이동 완료`);
+        });
+      }
+      if ($('togglePoolReturnBtn')) {
+        $('togglePoolReturnBtn').addEventListener('click', () => {
+          const row = $('poolReturnRow');
+          if (!row) return;
+          const isOpen = row.style.display !== 'flex';
+          row.style.display = isOpen ? 'flex' : 'none';
+          if (isOpen && $('poolReturnInput')) {
+            $('poolReturnInput').value = '';
+            setTimeout(() => $('poolReturnInput').focus(), 40);
+          }
+        });
+      }
+      if ($('poolReturnAllBtn')) {
+        $('poolReturnAllBtn').addEventListener('click', () => {
+          const avail = Math.max(0, Math.floor(Number(state.poolMovedAmount || 0)));
+          if ($('poolReturnInput')) $('poolReturnInput').value = String(avail);
+        });
+      }
+      if ($('poolReturnConfirmBtn')) {
+        $('poolReturnConfirmBtn').addEventListener('click', () => {
+          const avail = Math.max(0, Math.floor(Number(state.poolMovedAmount || 0)));
+          const amt = Math.max(0, Math.floor(Number(($('poolReturnInput') && $('poolReturnInput').value) || 0)));
+          if (!amt || amt <= 0) { showToast('원복할 금액을 1원 이상 입력하세요.'); return; }
+          if (amt > avail) { showToast(`이동된 대기 자금(${fmtWon(avail)})보다 많이 원복할 수 없습니다.`); return; }
+          state.poolMovedAmount = avail - amt;
+          state.separateBalanceBase = Math.floor(Number(state.separateBalanceBase || 0)) - amt;
+          state.maturedPool = Math.max(0, Math.floor(Number(state.maturedPool || 0))) + amt;
+          if ($('poolReturnRow')) $('poolReturnRow').style.display = 'none';
+          if ($('poolReturnInput')) $('poolReturnInput').value = '';
+          persistAll();
+          renderCashTab();
+          showToast(`별도 잔액 ${fmtWon(amt)} → 만기 대기 자금 원복 완료`);
         });
       }
 
@@ -5574,7 +6241,9 @@
       state.budgetCategories = loaded.budgetCategories || {};
       state.cashBalanceBase = Math.floor(Number(loaded.cashBalanceBase || 0));
       state.separateBalanceBase = Math.floor(Number(loaded.separateBalanceBase || 0));
+      state.assetGrowthBase = Math.max(0, Math.floor(Number(loaded.assetGrowthBase || 0)));
       state.maturedPool = Math.max(0, Math.floor(Number(loaded.maturedPool || 0)));
+      state.poolMovedAmount = Math.max(0, Math.floor(Number(loaded.poolMovedAmount || 0)));
       state.savingAccounts = normalizeSavingAccounts(loaded.savingAccounts);
       state.expensePresets = normalizeExpensePresets(loaded.expensePresets);
       if (state.cashBalanceBase === 8210000 && state.separateBalanceBase === 0) {
