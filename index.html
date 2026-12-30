@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>우리집 앱 v59</title>
+  <title>우리집 앱 v60</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -690,7 +690,7 @@
       margin-bottom: 3px; font-size: 11px; color: var(--sub);
     }
     .comment-author { font-weight: 800; color: var(--text); }
-    .comment-author.wife { color: #db2777; }
+    .comment-author.wife { color: #2563eb; }
     .comment-text { white-space: pre-wrap; word-break: break-word; color: var(--text); }
     .comment-form { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
     .comment-form-row { display: flex; gap: 6px; align-items: center; }
@@ -850,6 +850,44 @@
     .wrap { touch-action: pan-y; }
     .table-wrap, .chips, .budget-cats-wrap { touch-action: pan-x pan-y; }
 
+    
+    /* 로그인 모달 (v60) */
+    .auth-overlay {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .auth-overlay.show { display: flex; }
+    .auth-card {
+      width: 100%; max-width: 360px; background: var(--card);
+      border-radius: 22px; padding: 22px 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+    }
+    .auth-title { font-size: 19px; font-weight: 900; margin: 0 0 6px; text-align: center; }
+    .auth-sub { font-size: 12.5px; color: var(--sub); text-align: center; margin: 0 0 16px; line-height: 1.45; }
+    .auth-quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .auth-quick-btn {
+      height: 38px; border-radius: 11px; border: 1.5px solid var(--border);
+      background: #f9fafb; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .auth-quick-btn.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
+    .auth-input {
+      width: 100%; height: 42px; margin-bottom: 8px; border-radius: 11px;
+      border: 1px solid var(--border); padding: 0 12px; font-size: 15px;
+    }
+    .auth-submit {
+      width: 100%; height: 44px; border: none; border-radius: 12px;
+      background: var(--primary); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+      margin-top: 4px;
+    }
+    .auth-err { min-height: 18px; font-size: 12px; color: var(--danger); font-weight: 700; margin-top: 8px; text-align: center; }
+    .user-pill {
+      font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
+      background: var(--primary-bg); color: var(--primary); white-space: nowrap; flex-shrink: 0;
+    }
+
     /* iOS Safari 입력창 포커스 시 자동 확대 방지 (v59) */
     @supports (-webkit-touch-callout: none) {
       input[type="text"],
@@ -871,6 +909,20 @@
   </style>
 </head>
 <body>
+  <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <h2 class="auth-title" id="authTitle">🏠 우리집 앱 로그인</h2>
+      <p class="auth-sub">등록된 부부 계정으로 로그인하면<br />이후 자동으로 로그인 상태가 유지됩니다.</p>
+      <div class="auth-quick-row">
+        <button type="button" class="auth-quick-btn active" data-auth-preset="jong@home.local">종설</button>
+        <button type="button" class="auth-quick-btn" data-auth-preset="so@home.local">소정</button>
+      </div>
+      <input type="email" id="authEmail" class="auth-input" value="jong@home.local" placeholder="이메일 아이디" autocomplete="username" />
+      <input type="password" id="authPassword" class="auth-input" placeholder="비밀번호" autocomplete="current-password" />
+      <button type="button" class="auth-submit" id="authSubmitBtn">로그인</button>
+      <div class="auth-err" id="authErr"></div>
+    </div>
+  </div>
   <div class="wrap">
     <section class="card">
       <div class="header">
@@ -1660,6 +1712,16 @@
         </div>
         <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
       </section>
+      <section class="card" id="authSettingsCard">
+        <div class="grid-title" style="margin-bottom:8px;">
+          <span>👤 로그인 계정</span>
+          <span id="settingsUserBadge" class="user-pill">미로그인</span>
+        </div>
+        <p style="margin:0 0 10px; font-size:12px; color:var(--sub); line-height:1.45;">
+          현재 로그인한 계정 기준으로 가계부·게시판·일정의 작성자가 자동 선택됩니다.
+        </p>
+        <button type="button" class="btn-mini" id="logoutBtn" style="width:100%; height:38px; border-radius:10px; font-size:12.5px; color:var(--danger); border-color:var(--danger-border); background:var(--danger-bg);">로그아웃 / 계정 전환</button>
+      </section>
       <section class="card" id="dbUsageCard">
         <div class="grid-title" style="margin-bottom:8px;">
           <span>🗄️ Supabase DB 용량 사용량</span>
@@ -1834,6 +1896,20 @@
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
+
+      const fmtKST = (isoStr, withYear = true) => {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return String(isoStr).slice(withYear ? 0 : 5, 16).replace('T', ' ');
+        const kst = new Date(d.getTime() + (9 * 60 + d.getTimezoneOffset()) * 60000);
+        const yyyy = kst.getFullYear();
+        const mm = pad2(kst.getMonth() + 1);
+        const dd = pad2(kst.getDate());
+        const hh = pad2(kst.getHours());
+        const mi = pad2(kst.getMinutes());
+        return withYear ? `${yyyy}-${mm}-${dd} ${hh}:${mi}` : `${mm}-${dd} ${hh}:${mi}`;
+      };
+      window.ourHomeFmtKST = fmtKST;
 
       const state = {
         rows: [],
@@ -2140,6 +2216,19 @@
         renderActiveTab();
       }
       window.ourHomeApplyRemote = applyRemotePayload;
+      function applyLoggedInUser(email) {
+        const em = String(email || '').toLowerCase();
+        const mapped = em.startsWith('so@') ? '소정' : (em.startsWith('jong@') ? '종설' : '');
+        if (!mapped) return;
+        setAuthor(mapped);
+        setBoardAuthor(mapped);
+        setEventAuthor(mapped);
+        if ($('recAuthor')) $('recAuthor').value = mapped;
+        if ($('recEvtAuthor')) $('recEvtAuthor').value = mapped;
+        if ($('settingsUserBadge')) $('settingsUserBadge').textContent = `${mapped} (${em})`;
+      }
+      window.ourHomeSetUserByEmail = applyLoggedInUser;
+
 
       let alertDismissedKey = '';
 
@@ -3243,7 +3332,7 @@
           $('ovBoardList').innerHTML = recentPosts.length
             ? recentPosts.map((p) => p.pinned
                 ? `<div class="ov-pin-banner" data-ov-go="board"><span>📌</span><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(p.title)} (${esc(p.author_name || '종설')})</span></div>`
-                : `<div class="ov-row"><div style="min-width:0;"><div style="font-weight:800;">${esc(p.title)}</div><div class="tx-sub">${esc(p.author_name || '종설')} · ${esc(String(p.created_at || '').slice(5, 16).replace('T', ' '))}</div></div></div>`
+                : `<div class="ov-row"><div style="min-width:0;"><div style="font-weight:800;">${esc(p.title)}</div><div class="tx-sub">${esc(p.author_name || '종설')} · ${esc(fmtKST(p.created_at, false))}</div></div></div>`
               ).join('<div style="height:6px;"></div>')
             : '<div class="empty" style="padding:10px 4px;">등록된 게시글이 없습니다.</div>';
         }
@@ -3586,8 +3675,8 @@
           const isPinned = Boolean(p.pinned);
           const isEditing = state.editingPostId === p.id;
           const metaTime = p.updated_at
-            ? `${String(p.created_at || '').slice(0, 16).replace('T', ' ')} (수정됨)`
-            : String(p.created_at || '').slice(0, 16).replace('T', ' ');
+            ? `${fmtKST(p.created_at, true)} (수정됨)`
+            : fmtKST(p.created_at, true);
           if (isEditing) {
             const curAuthor = p.author_name || '종설';
             return `
@@ -3634,7 +3723,7 @@
                   ? comments.map((c) => {
                       const cArmed = state.armedDelete === `cmt:${p.id}:${c.id}`;
                       const cAuthor = c.author_name || '종설';
-                      const cTime = String(c.created_at || '').slice(5, 16).replace('T', ' ');
+                      const cTime = fmtKST(c.created_at, false);
                       return `
                         <div class="comment-item">
                           <div class="comment-head">
@@ -6295,11 +6384,92 @@
     const SUPABASE_ANON_KEY = "sb_publishable_Dpis5xMj7jsXakWBhH-0VQ_qqB0KHA3";
     const ROOM_ID = "our-home-app";
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storage: window.localStorage
+      }
+    });
+
     const statusEl = document.getElementById("syncStatus");
+    const authOverlay = document.getElementById("authOverlay");
+    const authEmailEl = document.getElementById("authEmail");
+    const authPasswordEl = document.getElementById("authPassword");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authErrEl = document.getElementById("authErr");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const settingsUserBadge = document.getElementById("settingsUserBadge");
+
+    let realtimeChannel = null;
 
     function setSyncText(text) {
       if (statusEl) statusEl.textContent = text;
+    }
+
+    function showAuthOverlay(show) {
+      if (!authOverlay) return;
+      authOverlay.classList.toggle("show", show);
+      if (show && authPasswordEl) {
+        authPasswordEl.value = "";
+        setTimeout(() => authPasswordEl.focus(), 60);
+      }
+    }
+
+    document.querySelectorAll("[data-auth-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const email = btn.getAttribute("data-auth-preset") || "";
+        if (authEmailEl) authEmailEl.value = email;
+        document.querySelectorAll("[data-auth-preset]").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        if (authPasswordEl) authPasswordEl.focus();
+      });
+    });
+
+    async function handleLogin() {
+      const email = String(authEmailEl?.value || "").trim();
+      const password = String(authPasswordEl?.value || "");
+      if (!email || !password) {
+        if (authErrEl) authErrEl.textContent = "아이디와 비밀번호를 입력하세요.";
+        return;
+      }
+      if (authErrEl) authErrEl.textContent = "";
+      if (authSubmitBtn) {
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = "로그인 중...";
+      }
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (authSubmitBtn) {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = "로그인";
+      }
+      if (error) {
+        if (authErrEl) authErrEl.textContent = "아이디 또는 비밀번호를 확인하세요.";
+        return;
+      }
+      onAuthenticated(data?.session?.user);
+    }
+
+    if (authSubmitBtn) authSubmitBtn.addEventListener("click", handleLogin);
+    if (authPasswordEl) {
+      authPasswordEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); handleLogin(); }
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", async () => {
+        await supabase.auth.signOut();
+        if (realtimeChannel) {
+          supabase.removeChannel(realtimeChannel);
+          realtimeChannel = null;
+        }
+        if (settingsUserBadge) settingsUserBadge.textContent = "미로그인";
+        setSyncText("로그인 필요");
+        showAuthOverlay(true);
+      });
     }
 
     async function pullState() {
@@ -6317,6 +6487,12 @@
     }
 
     async function pushState(payload) {
+      const { data: sessData } = await supabase.auth.getSession();
+      if (!sessData?.session) {
+        setSyncText("로그인 필요");
+        showAuthOverlay(true);
+        return;
+      }
       setSyncText("저장 중...");
       const { error } = await supabase
         .from("home_app_state")
@@ -6339,25 +6515,51 @@
       }
     }
 
-    window.ourHomeSync = { pullState, pushState, pullAndApply };
-    pullAndApply();
-
-    supabase
-      .channel("our-home-app-room")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "home_app_state", filter: `room_id=eq.${ROOM_ID}` },
-        (ev) => {
-          const nextPayload = ev.new?.payload;
-          if (nextPayload && typeof window.ourHomeApplyRemote === "function") {
-            window.ourHomeApplyRemote(nextPayload);
-            setSyncText("실시간 반영");
+    function subscribeRealtime() {
+      if (realtimeChannel) {
+        supabase.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      realtimeChannel = supabase
+        .channel("our-home-app-room")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "home_app_state", filter: `room_id=eq.${ROOM_ID}` },
+          (ev) => {
+            const nextPayload = ev.new?.payload;
+            if (nextPayload && typeof window.ourHomeApplyRemote === "function") {
+              window.ourHomeApplyRemote(nextPayload);
+              setSyncText("실시간 반영");
+            }
           }
-        }
-      )
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") setSyncText("연동됨");
-      });
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") setSyncText("연동됨");
+        });
+    }
+
+    function onAuthenticated(user) {
+      showAuthOverlay(false);
+      if (user?.email && typeof window.ourHomeSetUserByEmail === "function") {
+        window.ourHomeSetUserByEmail(user.email);
+      }
+      pullAndApply();
+      subscribeRealtime();
+    }
+
+    window.ourHomeSync = { pullState, pushState, pullAndApply };
+
+    async function initAuth() {
+      const { data } = await supabase.auth.getSession();
+      if (data?.session?.user) {
+        onAuthenticated(data.session.user);
+      } else {
+        setSyncText("로그인 필요");
+        showAuthOverlay(true);
+      }
+    }
+
+    initAuth();
   </script>
 </body>
 </html>
