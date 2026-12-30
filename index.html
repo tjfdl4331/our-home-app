@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>우리집 앱 v58</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>우리집 앱 v59</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -849,6 +849,25 @@
     .mp-actions .btn-mini { height: 44px; font-size: 14px; border-radius: 12px; }
     .wrap { touch-action: pan-y; }
     .table-wrap, .chips, .budget-cats-wrap { touch-action: pan-x pan-y; }
+
+    /* iOS Safari 입력창 포커스 시 자동 확대 방지 (v59) */
+    @supports (-webkit-touch-callout: none) {
+      input[type="text"],
+      input[type="number"],
+      input[type="date"],
+      input[type="time"],
+      input[type="search"],
+      input[type="email"],
+      input[type="tel"],
+      input[type="password"],
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      .amt-box {
+        font-size: 30px !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -5166,7 +5185,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 58,
+          version: 59,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -5190,7 +5209,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v58-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v59-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -5219,7 +5238,7 @@
           if (!ok) return;
 
           const archivePayload = {
-            version: 58,
+            version: 59,
             type: 'archive',
             cutoff_date: cutoffDate,
             archived_at: new Date().toISOString(),
