@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>우리집 앱 v60</title>
+  <title>우리집 앱 v62</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -888,6 +888,49 @@
       background: var(--primary-bg); color: var(--primary); white-space: nowrap; flex-shrink: 0;
     }
 
+    /* 게시판 카테고리 및 중요 표시 스타일 (v61) */
+    .post-cat-badge {
+      display: inline-block; font-size: 10px; font-weight: 800;
+      padding: 2px 6px; border-radius: 6px; margin-right: 4px;
+      background: #f3f4f6; color: #4b5563; vertical-align: middle;
+    }
+    .post-cat-badge.cat-일반 { background: #f3f4f6; color: #4b5563; }
+    .post-cat-badge.cat-육아 { background: #fce7f3; color: #be185d; }
+    .post-cat-badge.cat-저축 { background: var(--saving-bg); color: var(--saving); }
+    .important-badge {
+      display: inline-block; font-size: 10px; font-weight: 800;
+      padding: 2px 6px; border-radius: 6px; margin-right: 4px;
+      background: #fee2e2; color: var(--danger); border: 1px solid var(--danger-border);
+      vertical-align: middle;
+    }
+    .post-card.important {
+      background: #fef2f2; border: 1px solid var(--danger-border);
+      border-radius: 12px; padding: 12px; margin-bottom: 8px;
+    }
+    .important-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--sub);
+      border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .important-btn.active { border-color: var(--danger); background: #fee2e2; color: var(--danger); }
+    .important-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--danger); }
+
+    /* iOS Safari date input 깨짐(overflow/min-width) 방지 (v61) */
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      width: 100%;
+      box-sizing: border-box;
+      display: block;
+    }
+    .rec-form-grid input[type="date"],
+    .rec-form-grid input[type="time"] {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+
     /* iOS Safari 입력창 포커스 시 자동 확대 방지 (v59) */
     @supports (-webkit-touch-callout: none) {
       input[type="text"],
@@ -1200,6 +1243,21 @@
               <button type="button" class="primary-btn" id="saveRecBtn" style="height:34px; padding:0 14px; font-size:12px;">고정 항목 저장</button>
             </div>
           </div>
+          <div id="recSummaryBar" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+            <div class="stat" style="background:var(--saving-bg); padding:8px 6px;">
+              <div class="stat-label">고정 저축 합계</div>
+              <div class="stat-val c-sav" id="recSumSaving" style="font-size:13px;">0원</div>
+            </div>
+            <div class="stat" style="background:var(--expense-bg); padding:8px 6px;">
+              <div class="stat-label">고정 지출 합계</div>
+              <div class="stat-val c-exp" id="recSumExpense" style="font-size:13px;">0원</div>
+            </div>
+          </div>
+          <div class="chips" id="recAuthorFilterChips" style="margin-bottom:8px;">
+            <button type="button" class="chip active" data-rec-author-filter="all">전체 (0건)</button>
+            <button type="button" class="chip" data-rec-author-filter="종설">종설 (0건)</button>
+            <button type="button" class="chip" data-rec-author-filter="소정">소정 (0건)</button>
+          </div>
           <div id="recList"></div>
         </div>
       </section>
@@ -1229,8 +1287,13 @@
 
       <section class="card">
         <div class="grid-title">
-          <span>내역 (로컬 저장)</span>
-          <div style="display:flex; gap:6px; align-items:center;">
+          <span>내역</span>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <select id="filterTxAuthor" aria-label="내역 작성자 필터" style="height:28px; padding:0 6px; font-size:11.5px;">
+              <option value="all">전체</option>
+              <option value="종설">종설</option>
+              <option value="소정">소정</option>
+            </select>
             <select id="filterCategory" aria-label="카테고리 필터" style="height:28px; padding:0 8px; font-size:11.5px;">
               <option value="all">전체 카테고리</option>
               <option value="식비">식비</option>
@@ -1512,14 +1575,20 @@
           <span>메모·할 일 공유</span>
         </div>
         <div class="post-composer">
-          <div class="chips" id="boardAuthorChips">
+          <div class="chips" id="boardAuthorChips" style="margin-bottom:0;">
             <button type="button" class="chip active" data-board-author="종설">종설</button>
             <button type="button" class="chip" data-board-author="소정">소정</button>
+          </div>
+          <div class="chips" id="boardCatChips" style="margin-bottom:0;">
+            <button type="button" class="chip active" data-board-cat="일반">일반</button>
+            <button type="button" class="chip" data-board-cat="육아">육아</button>
+            <button type="button" class="chip" data-board-cat="저축">저축</button>
           </div>
           <input type="text" id="postTitle" class="post-input" placeholder="제목 (예: 소윤이 기저귀 재고, 주말 장보기)" />
           <textarea id="postBody" class="post-textarea" placeholder="자유롭게 남겨주세요."></textarea>
           <div class="post-row">
             <input type="text" id="postSearch" placeholder="검색어" style="flex:1; min-width:120px;" />
+            <label class="pin-check important-check"><input type="checkbox" id="postImportant" />중요 알림</label>
             <label class="pin-check"><input type="checkbox" id="postPin" />상단 고정</label>
             <button type="button" class="cancel-btn" id="cancelPostEditBtn">취소</button>
             <button type="button" class="primary-btn" id="addPostBtn">글 올리기</button>
@@ -1531,6 +1600,12 @@
         <div class="grid-title">
           <span>게시글 목록</span>
           <span id="postCount">0개</span>
+        </div>
+        <div class="chips" id="boardFilterCatChips" style="margin-bottom:8px;">
+          <button type="button" class="chip active" data-board-filter="all">전체</button>
+          <button type="button" class="chip" data-board-filter="일반">일반</button>
+          <button type="button" class="chip" data-board-filter="육아">육아</button>
+          <button type="button" class="chip" data-board-filter="저축">저축</button>
         </div>
         <div id="postList"></div>
       </section>
@@ -1825,13 +1900,14 @@
       <input type="number" id="sheetAmount" class="amt-box" inputmode="numeric" pattern="[0-9]*" min="1" step="1" placeholder="0" />
 
       <div class="quick-grid" id="quickGrid">
+        <button type="button" class="q-btn" data-add="100">+1백</button>
         <button type="button" class="q-btn" data-add="1000">+1천</button>
         <button type="button" class="q-btn" data-add="5000">+5천</button>
         <button type="button" class="q-btn" data-add="10000">+1만</button>
         <button type="button" class="q-btn" data-add="50000">+5만</button>
         <button type="button" class="q-btn" data-add="100000">+10만</button>
         <button type="button" class="q-btn" data-add="500000">+50만</button>
-        <button type="button" class="q-btn" data-reset="1" style="grid-column: span 2;">초기화</button>
+        <button type="button" class="q-btn" data-reset="1">초기화</button>
       </div>
 
       <div class="chips" id="authorChips">
@@ -1943,6 +2019,9 @@
         activeType: 'expense',
         activeAuthor: '종설',
         boardAuthor: '종설',
+        boardCategory: '일반',
+        boardFilterCategory: 'all',
+        recAuthorFilter: 'all',
         eventAuthor: '종설',
         dashMode: 'month',
         dashType: 'expense',
@@ -2266,9 +2345,21 @@
         const monthExpense = getBudgetExpenseForMonth(curMonthKey);
         const budgetRatio = monthBudget > 0 ? (monthExpense / monthBudget) : 0;
 
+        const importantPosts = (state.posts || [])
+          .filter((p) => p && p.important)
+          .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+
         const parts = [];
         let targetTab = 'calendar';
         let level = 'warn';
+
+        if (importantPosts.length) {
+          const topTitle = String(importantPosts[0].title || '메모').trim();
+          const more = importantPosts.length > 1 ? ` 외 ${importantPosts.length - 1}건` : '';
+          parts.push(`중요: ${topTitle}${more}`);
+          targetTab = 'board';
+          level = 'danger';
+        }
 
         if (todayEvents.length) parts.push(`오늘 일정 ${todayEvents.length}건`);
         if (tomorrowEvents.length) parts.push(`내일(D-1) 일정 ${tomorrowEvents.length}건`);
@@ -2276,31 +2367,27 @@
 
         if (savDueToday.length) {
           parts.push(`저축 종료일 오늘: ${savDueToday.join(', ')}`);
-          targetTab = 'cash';
-          level = 'danger';
+          if (!importantPosts.length) { targetTab = 'cash'; level = 'danger'; }
         } else if (savExpired.length) {
           parts.push(`저축 종료됨: ${savExpired.join(', ')}`);
-          targetTab = 'cash';
-          level = 'danger';
+          if (!importantPosts.length) { targetTab = 'cash'; level = 'danger'; }
         }
 
         if (monthBudget > 0 && budgetRatio >= 1) {
           const overAmt = monthExpense - monthBudget;
           parts.push(`${curMonthKey} 예산 ${fmtWon(overAmt)} 초과`);
-          targetTab = 'ledger';
-          level = 'danger';
+          if (!importantPosts.length) { targetTab = 'ledger'; level = 'danger'; }
         } else if (monthBudget > 0 && budgetRatio >= 0.8) {
           parts.push(`${curMonthKey} 예산 ${Math.round(budgetRatio * 100)}% 사용`);
-          if (!savDueToday.length && !savExpired.length) targetTab = 'ledger';
+          if (!importantPosts.length && !savDueToday.length && !savExpired.length) targetTab = 'ledger';
         }
         if (expiredCnt) {
           parts.push(`유통기한 지남 ${expiredCnt}개`);
-          targetTab = 'food';
-          level = 'danger';
+          if (!importantPosts.length) { targetTab = 'food'; level = 'danger'; }
         }
         if (soonCnt) {
           parts.push(`임박 ${soonCnt}개`);
-          if (!expiredCnt && !savDueToday.length && !savExpired.length && !(monthBudget > 0 && budgetRatio >= 1)) targetTab = 'food';
+          if (!importantPosts.length && !expiredCnt && !savDueToday.length && !savExpired.length && !(monthBudget > 0 && budgetRatio >= 1)) targetTab = 'food';
         }
 
         const text = `알림: ${parts.join(' · ')}`;
@@ -2394,6 +2481,14 @@
         state.boardAuthor = name;
         document.querySelectorAll('#boardAuthorChips .chip').forEach((chip) => {
           chip.classList.toggle('active', chip.dataset.boardAuthor === name);
+        });
+      }
+
+      function setBoardCategory(cat) {
+        const nextCat = ['일반', '육아', '저축'].includes(cat) ? cat : '일반';
+        state.boardCategory = nextCat;
+        document.querySelectorAll('#boardCatChips .chip').forEach((chip) => {
+          chip.classList.toggle('active', chip.dataset.boardCat === nextCat);
         });
       }
 
@@ -2630,10 +2725,35 @@
       }
 
       function renderRecurring() {
-        const list = [...state.recurring].sort((a, b) => (Number(a.day) || 1) - (Number(b.day) || 1));
+        const allList = [...state.recurring].sort((a, b) => (Number(a.day) || 1) - (Number(b.day) || 1));
+        const cntAll = allList.length;
+        const cntJong = allList.filter((r) => (r.author_name || '종설') === '종설').length;
+        const cntSo = allList.filter((r) => (r.author_name || '종설') === '소정').length;
+        if ($('recAuthorFilterChips')) {
+          $('recAuthorFilterChips').querySelectorAll('[data-rec-author-filter]').forEach((btn) => {
+            const val = btn.dataset.recAuthorFilter;
+            btn.classList.toggle('active', val === state.recAuthorFilter);
+            if (val === 'all') btn.textContent = `전체 (${cntAll}건)`;
+            else if (val === '종설') btn.textContent = `종설 (${cntJong}건)`;
+            else if (val === '소정') btn.textContent = `소정 (${cntSo}건)`;
+          });
+        }
+        const list = allList.filter((r) => state.recAuthorFilter === 'all' || (r.author_name || '종설') === state.recAuthorFilter);
+        let recSavSum = 0;
+        let recExpSum = 0;
+        for (const r of list) {
+          const t = resolveRecurringTxType(r);
+          const amt = Number(r.amount) || 0;
+          if (t === 'saving') recSavSum += amt;
+          else if (t === 'expense') recExpSum += amt;
+        }
+        if ($('recSumSaving')) $('recSumSaving').textContent = fmtWon(recSavSum);
+        if ($('recSumExpense')) $('recSumExpense').textContent = fmtWon(recExpSum);
         $('recCount').textContent = `${list.length}건`;
         if (!list.length) {
-          $('recList').innerHTML = '<div class="empty" style="padding:10px 4px;">등록된 고정 항목이 없습니다. <strong>+ 고정 추가</strong>로 관리비·저축·보험 등을 넣어보세요.</div>';
+          $('recList').innerHTML = allList.length
+            ? '<div class="empty" style="padding:10px 4px;">선택한 사람의 고정 항목이 없습니다.</div>'
+            : '<div class="empty" style="padding:10px 4px;">등록된 고정 항목이 없습니다. <strong>+ 고정 추가</strong>로 관리비·저축·보험 등을 넣어보세요.</div>';
           return;
         }
         const curMonth = ($('filterMonth') && $('filterMonth').value) || '';
@@ -3480,9 +3600,11 @@
 
         renderLedgerCalendar(month, filtered);
 
-        const listRows = state.ledgerSelectedDate
+        const txAuthor = $('filterTxAuthor') ? $('filterTxAuthor').value : 'all';
+        const listRows = (state.ledgerSelectedDate
           ? filtered.filter((r) => String(r.tx_date || '').slice(0, 10) === state.ledgerSelectedDate)
-          : filtered;
+          : filtered
+        ).filter((r) => txAuthor === 'all' || r.author_name === txAuthor);
 
         $('txCount').textContent = state.ledgerSelectedDate
           ? `${state.ledgerSelectedDate.slice(5)} · ${listRows.length}건`
@@ -3661,9 +3783,18 @@
       /* ========== 탭 3: 게시판 ========== */
       function renderPosts() {
         const q = String($('postSearch').value || '').trim().toLowerCase();
+        const catFilter = state.boardFilterCategory || 'all';
         const list = state.posts
-          .filter((p) => !q || String(p.title || '').toLowerCase().includes(q) || String(p.body || '').toLowerCase().includes(q))
-          .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.created_at).localeCompare(String(a.created_at)));
+          .filter((p) => {
+            const pCat = ['일반', '육아', '저축'].includes(p.category) ? p.category : '일반';
+            if (catFilter !== 'all' && pCat !== catFilter) return false;
+            return !q || String(p.title || '').toLowerCase().includes(q) || String(p.body || '').toLowerCase().includes(q);
+          })
+          .sort((a, b) =>
+            (b.important ? 1 : 0) - (a.important ? 1 : 0) ||
+            (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) ||
+            String(b.created_at).localeCompare(String(a.created_at))
+          );
 
         $('postCount').textContent = `${list.length}개`;
         if (!list.length) {
@@ -3673,6 +3804,8 @@
         $('postList').innerHTML = list.map((p) => {
           const armed = state.armedDelete === `post:${p.id}`;
           const isPinned = Boolean(p.pinned);
+          const isImportant = Boolean(p.important);
+          const pCat = ['일반', '육아', '저축'].includes(p.category) ? p.category : '일반';
           const isEditing = state.editingPostId === p.id;
           const metaTime = p.updated_at
             ? `${fmtKST(p.created_at, true)} (수정됨)`
@@ -3680,7 +3813,7 @@
           if (isEditing) {
             const curAuthor = p.author_name || '종설';
             return `
-              <div class="post-card ${isPinned ? 'pinned' : ''} editing" data-editing-card="${esc(p.id)}">
+              <div class="post-card ${isImportant ? 'important' : (isPinned ? 'pinned' : '')} editing" data-editing-card="${esc(p.id)}">
                 <div class="post-head">
                   <div class="post-title"><span class="pin-badge">수정 중</span>${esc(p.title)}</div>
                   <div class="post-actions">
@@ -3693,10 +3826,18 @@
                     <button type="button" class="chip ${curAuthor === '종설' ? 'active' : ''}" data-inline-author="종설">종설</button>
                     <button type="button" class="chip ${curAuthor === '소정' ? 'active' : ''}" data-inline-author="소정">소정</button>
                   </div>
+                  <div class="chips" data-inline-cat-group="${esc(p.id)}" style="margin-bottom:0;">
+                    <button type="button" class="chip ${pCat === '일반' ? 'active' : ''}" data-inline-cat="일반">일반</button>
+                    <button type="button" class="chip ${pCat === '육아' ? 'active' : ''}" data-inline-cat="육아">육아</button>
+                    <button type="button" class="chip ${pCat === '저축' ? 'active' : ''}" data-inline-cat="저축">저축</button>
+                  </div>
                   <input type="text" class="post-input" data-inline-title="${esc(p.id)}" value="${esc(p.title)}" placeholder="제목" />
                   <textarea class="post-inline-textarea" data-inline-body="${esc(p.id)}" placeholder="내용을 입력하세요.">${esc(p.body)}</textarea>
                   <div class="post-inline-foot">
-                    <label class="pin-check"><input type="checkbox" data-inline-pin="${esc(p.id)}" ${isPinned ? 'checked' : ''} />상단 고정</label>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                      <label class="pin-check important-check"><input type="checkbox" data-inline-important="${esc(p.id)}" ${isImportant ? 'checked' : ''} />중요 알림</label>
+                      <label class="pin-check"><input type="checkbox" data-inline-pin="${esc(p.id)}" ${isPinned ? 'checked' : ''} />상단 고정</label>
+                    </div>
                     <span class="post-meta" style="margin:0;">${esc(metaTime)}</span>
                   </div>
                 </div>
@@ -3704,10 +3845,11 @@
             `;
           }
           return `
-            <div class="post-card ${isPinned ? 'pinned' : ''}">
+            <div class="post-card ${isImportant ? 'important' : (isPinned ? 'pinned' : '')}">
               <div class="post-head">
-                <div class="post-title">${isPinned ? '<span class="pin-badge">고정</span>' : ''}${esc(p.title)}</div>
+                <div class="post-title"><span class="post-cat-badge cat-${esc(pCat)}">${esc(pCat)}</span>${isImportant ? '<span class="important-badge">중요</span>' : ''}${isPinned ? '<span class="pin-badge">고정</span>' : ''}${esc(p.title)}</div>
                 <div class="post-actions">
+                  <button type="button" class="important-btn ${isImportant ? 'active' : ''}" data-important-post="${esc(p.id)}">${isImportant ? '중요해제' : '중요'}</button>
                   <button type="button" class="pin-btn ${isPinned ? 'active' : ''}" data-pin-post="${esc(p.id)}">${isPinned ? '해제' : '고정'}</button>
                   <button type="button" class="edit-btn" data-edit-post="${esc(p.id)}">수정</button>
                   <button type="button" class="del-btn ${armed ? 'armed' : ''}" data-del-post="${esc(p.id)}">${armed ? '확인' : '삭제'}</button>
@@ -4442,11 +4584,29 @@
         const chip = e.target.closest('.chip[data-board-author]');
         if (chip) setBoardAuthor(chip.dataset.boardAuthor);
       });
+      if ($('boardCatChips')) {
+        $('boardCatChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.chip[data-board-cat]');
+          if (chip) setBoardCategory(chip.dataset.boardCat);
+        });
+      }
+      if ($('boardFilterCatChips')) {
+        $('boardFilterCatChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.chip[data-board-filter]');
+          if (!chip) return;
+          state.boardFilterCategory = chip.dataset.boardFilter;
+          document.querySelectorAll('#boardFilterCatChips .chip').forEach((c) => {
+            c.classList.toggle('active', c.dataset.boardFilter === state.boardFilterCategory);
+          });
+          renderPosts();
+        });
+      }
       function resetPostComposer() {
         state.editingPostId = null;
         $('postTitle').value = '';
         $('postBody').value = '';
         if ($('postPin')) $('postPin').checked = false;
+        if ($('postImportant')) $('postImportant').checked = false;
         $('addPostBtn').textContent = '글 올리기';
         if ($('cancelPostEditBtn')) $('cancelPostEditBtn').classList.remove('show');
       }
@@ -4461,18 +4621,23 @@
         const body = $('postBody').value.trim();
         if (!title && !body) { showToast('제목이나 내용을 입력하세요.'); return; }
         const pinned = Boolean($('postPin') && $('postPin').checked);
+        const important = Boolean($('postImportant') && $('postImportant').checked);
+        const category = state.boardCategory || '일반';
         if (state.editingPostId) {
           const target = state.posts.find((p) => p.id === state.editingPostId);
           if (target) {
             target.title = title || '메모';
             target.body = body;
             target.author_name = state.boardAuthor;
+            target.category = category;
             target.pinned = pinned;
+            target.important = important;
             target.updated_at = new Date().toISOString();
           }
           persistAll();
           resetPostComposer();
           renderPosts();
+          renderAlertBanner();
           showToast('게시글이 수정되었습니다.');
           return;
         }
@@ -4480,14 +4645,17 @@
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           title: title || '메모',
           body,
+          category,
           author_name: state.boardAuthor,
           pinned,
+          important,
           created_at: new Date().toISOString()
         });
         persistAll();
         resetPostComposer();
         renderPosts();
-        showToast(pinned ? '상단 고정 글이 등록되었습니다.' : '게시글이 등록되었습니다.');
+        renderAlertBanner();
+        showToast(important ? '중요 알림 글이 등록되었습니다.' : (pinned ? '상단 고정 글이 등록되었습니다.' : '게시글이 등록되었습니다.'));
       });
       $('postSearch').addEventListener('input', renderPosts);
       $('postList').addEventListener('keydown', (e) => {
@@ -5005,6 +5173,18 @@
           }, '댓글이 삭제되었습니다.', renderPosts);
           return;
         }
+        const impBtn = e.target.closest('[data-important-post]');
+        if (impBtn) {
+          const id = impBtn.dataset.importantPost;
+          const target = state.posts.find((p) => p.id === id);
+          if (!target) return;
+          target.important = !target.important;
+          persistAll();
+          renderPosts();
+          renderAlertBanner();
+          showToast(target.important ? '중요 알림으로 설정되었습니다.' : '중요 알림이 해제되었습니다.');
+          return;
+        }
         const pinBtn = e.target.closest('[data-pin-post]');
         if (pinBtn) {
           const id = pinBtn.dataset.pinPost;
@@ -5025,6 +5205,15 @@
           }
           return;
         }
+        const inlineCatBtn = e.target.closest('[data-inline-cat]');
+        if (inlineCatBtn) {
+          const group = inlineCatBtn.closest('[data-inline-cat-group]');
+          if (group) {
+            group.querySelectorAll('[data-inline-cat]').forEach((b) => b.classList.remove('active'));
+            inlineCatBtn.classList.add('active');
+          }
+          return;
+        }
         const cancelInlineBtn = e.target.closest('[data-cancel-inline-post]');
         if (cancelInlineBtn) {
           resetPostComposer();
@@ -5040,18 +5229,23 @@
           const titleEl = card.querySelector(`[data-inline-title="${CSS.escape(id)}"]`);
           const bodyEl = card.querySelector(`[data-inline-body="${CSS.escape(id)}"]`);
           const pinEl = card.querySelector(`[data-inline-pin="${CSS.escape(id)}"]`);
+          const impEl = card.querySelector(`[data-inline-important="${CSS.escape(id)}"]`);
           const activeAuthorEl = card.querySelector('[data-inline-author].active');
+          const activeCatEl = card.querySelector('[data-inline-cat].active');
           const nextTitle = (titleEl ? titleEl.value : '').trim();
           const nextBody = (bodyEl ? bodyEl.value : '').trim();
           if (!nextTitle && !nextBody) { showToast('제목이나 내용을 입력하세요.'); return; }
           target.title = nextTitle || '메모';
           target.body = nextBody;
           target.author_name = activeAuthorEl ? activeAuthorEl.dataset.inlineAuthor : (target.author_name || '종설');
+          target.category = activeCatEl ? activeCatEl.dataset.inlineCat : (target.category || '일반');
           target.pinned = Boolean(pinEl && pinEl.checked);
+          target.important = Boolean(impEl && impEl.checked);
           target.updated_at = new Date().toISOString();
           persistAll();
           resetPostComposer();
           renderPosts();
+          renderAlertBanner();
           showToast('게시글이 수정되었습니다.');
           return;
         }
@@ -5076,7 +5270,7 @@
         armOrDelete(`post:${id}`, () => {
           state.posts = state.posts.filter((p) => p.id !== id);
           if (state.editingPostId === id) resetPostComposer();
-        }, '게시글이 삭제되었습니다.', renderPosts);
+        }, '게시글이 삭제되었습니다.', () => { renderPosts(); renderAlertBanner(); });
       });
 
       if ($('toggleRecEvtCardBtn')) {
@@ -5274,7 +5468,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 59,
+          version: 62,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -5298,7 +5492,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v59-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v62-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -5327,7 +5521,7 @@
           if (!ok) return;
 
           const archivePayload = {
-            version: 59,
+            version: 62,
             type: 'archive',
             cutoff_date: cutoffDate,
             archived_at: new Date().toISOString(),
@@ -5448,6 +5642,15 @@
       $('filterMonth').addEventListener('change', renderLedger);
       $('filterAuthor').addEventListener('change', renderLedger);
       if ($('filterCategory')) $('filterCategory').addEventListener('change', renderLedger);
+      if ($('filterTxAuthor')) $('filterTxAuthor').addEventListener('change', renderLedger);
+      if ($('recAuthorFilterChips')) {
+        $('recAuthorFilterChips').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-rec-author-filter]');
+          if (!btn) return;
+          state.recAuthorFilter = btn.dataset.recAuthorFilter || 'all';
+          renderRecurring();
+        });
+      }
 
       /* ========== 커스텀 월 설정 모달 ========== */
       const mpState = {
