@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>우리집 앱 v62</title>
+  <title>우리집 앱 v64</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -1236,7 +1236,7 @@
               <div style="font-size:11px; font-weight:700; color:var(--expense); margin-bottom:4px;">설정 탭 소비 리스트 (터치 시 메모 자동 입력)</div>
               <div class="chips" id="recExpenseChips" style="margin-bottom:0;"></div>
             </div>
-            <input type="text" id="recMemo" class="post-input" list="savingMemoDatalist" placeholder="이름/메모 (예: 청약통장, 정기예금, 아파트 관리비)" style="margin-bottom:8px;" />
+            <input type="text" id="recMemo" class="post-input" placeholder="이름/메모 (예: 청약통장, 정기예금, 아파트 관리비)" style="margin-bottom:8px;" />
             <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center;">
               <span id="recEditBadge" style="margin-right:auto; font-size:11.5px; font-weight:800; color:var(--primary); display:none;">수정 중</span>
               <button type="button" class="btn-mini" id="cancelRecBtn">닫기</button>
@@ -1746,16 +1746,16 @@
     <div class="tab-panel" id="panel-settings">
       <section class="card">
         <div class="grid-title" style="margin-bottom:8px;">
-          <span>⚙️ 설정 · 소비 리스트 관리</span>
+          <span>⚙️ 설정 · 소비·수입 리스트 관리</span>
           <button type="button" class="btn-mini" id="closeSettingsBtn">돌아가기</button>
         </div>
         <p style="margin:0 0 12px; font-size:12px; color:var(--sub); line-height:1.45;">
-          원터치 기록의 빨간 소비 항목(식비, 육아, 용돈 등)을 눌렀을 때 자동으로 뜰 자주 쓰는 메모/항목 리스트를 관리합니다.
+          원터치 기록의 소비 항목(식비, 육아, 용돈 등)과 수입 항목(급여, 기타수입)을 눌렀을 때 자동으로 뜰 자주 쓰는 메모/항목 리스트를 관리합니다.
         </p>
 
         <div style="background:var(--bg); border-radius:12px; padding:10px; margin-bottom:12px;">
           <div class="rec-form-grid" style="margin-bottom:6px;">
-            <select id="expPresetCatSelect" aria-label="소비 카테고리" style="height:34px; font-size:12.5px;"></select>
+            <select id="expPresetCatSelect" aria-label="소비·수입 카테고리" style="height:34px; font-size:12.5px;"></select>
             <input type="text" id="expPresetNameInput" placeholder="항목 이름 (예: 점심, 기저귀, 종설 용돈)" style="height:34px; font-size:13px;" />
           </div>
           <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center;">
@@ -1766,7 +1766,7 @@
         </div>
 
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; font-size:12px; font-weight:800; color:var(--sub);">
-          <span id="expPresetListTitle">전체 소비 리스트</span>
+          <span id="expPresetListTitle">전체 소비·수입 리스트</span>
           <span id="expPresetCount">0개</span>
         </div>
         <div class="chips" id="expPresetFilterChips" style="margin-bottom:8px;"></div>
@@ -1932,7 +1932,7 @@
           <option value="지역화폐">지역화폐</option>
           <option value="자동이체">자동이체</option>
         </select>
-        <input type="text" id="sheetMemo" placeholder="메모 (선택)" list="savingMemoDatalist" />
+        <input type="text" id="sheetMemo" placeholder="메모 (선택)" />
       </div>
 
       <button type="button" class="save-btn" id="saveTxBtn">저장하기</button>
@@ -2565,9 +2565,9 @@
         const wrap = $('expensePresetPickerWrap');
         const chipsEl = $('sheetExpenseChips');
         if (!wrap || !chipsEl) return;
-        const isExp = state.activeType === 'expense';
-        wrap.style.display = isExp ? 'block' : 'none';
-        if (!isExp) return;
+        const isExpOrInc = state.activeType === 'expense' || state.activeType === 'income';
+        wrap.style.display = isExpOrInc ? 'block' : 'none';
+        if (!isExpOrInc) return;
         const presets = normalizeExpensePresets(state.expensePresets)
           .filter((p) => p.category === state.activeCategory);
         const curMemo = String($('sheetMemo').value || '').trim();
@@ -2602,9 +2602,10 @@
         const wrap = $('recExpensePickerWrap');
         const chipsEl = $('recExpenseChips');
         if (!wrap || !chipsEl) return;
-        const isExp = ($('recType')?.value || 'expense') === 'expense';
-        wrap.style.display = isExp ? 'block' : 'none';
-        if (!isExp) return;
+        const curType = $('recType')?.value || 'expense';
+        const isExpOrInc = curType === 'expense' || curType === 'income';
+        wrap.style.display = isExpOrInc ? 'block' : 'none';
+        if (!isExpOrInc) return;
         const selCat = $('recCategory')?.value || '';
         const presets = normalizeExpensePresets(state.expensePresets)
           .filter((p) => p.category === selCat);
@@ -2690,7 +2691,8 @@
 
       function applyRecurringForMonth(monthStr) {
         if (!monthStr || !/^\d{4}-\d{2}$/.test(monthStr)) return 0;
-        const currentMonth = fmtDate(new Date()).slice(0, 7);
+        const todayStr = fmtDate(new Date());
+        const currentMonth = todayStr.slice(0, 7);
         if (monthStr > currentMonth) return 0;
         const [yy, mm] = monthStr.split('-').map(Number);
         const daysInMonth = new Date(yy, mm, 0).getDate();
@@ -2702,6 +2704,7 @@
           if (isRecurringDismissed(rec.id, monthStr)) continue;
           const day = Math.min(Math.max(1, Number(rec.day) || 1), daysInMonth);
           const txDate = `${monthStr}-${pad2(day)}`;
+          if (txDate > todayStr) continue;
           const exists = state.rows.some((r) => r.recurring_id === rec.id && r.recurring_month === monthStr);
           if (!exists) {
             state.rows.push({
@@ -2790,6 +2793,8 @@
         '쇼핑/의류', '통신/구독', '용돈', '경조사', '기타',
         '의료/보험', '주거/공과금'
       ];
+      const INCOME_PRESET_CATS = ['급여', '기타수입'];
+      const PRESET_CATS = [...EXPENSE_BUDGET_CATS, ...INCOME_PRESET_CATS];
       let draftBudgetCats = [];
 
       function getEffectiveBudgetInfo(monthKey) {
@@ -3152,7 +3157,7 @@
         const sel = $('expPresetCatSelect');
         if (!sel) return;
         if (!sel.options.length) {
-          sel.innerHTML = EXPENSE_BUDGET_CATS.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+          sel.innerHTML = PRESET_CATS.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
         }
       }
 
@@ -3199,7 +3204,7 @@
 
         const filterWrap = $('expPresetFilterChips');
         if (filterWrap) {
-          const allCats = ['all', ...EXPENSE_BUDGET_CATS];
+          const allCats = ['all', ...PRESET_CATS];
           filterWrap.innerHTML = allCats.map((c) => {
             const active = state.expPresetFilterCat === c;
             const label = c === 'all' ? '전체' : c;
@@ -3210,14 +3215,14 @@
         const filtered = state.expensePresets
           .filter((p) => state.expPresetFilterCat === 'all' || p.category === state.expPresetFilterCat)
           .sort((a, b) => {
-            const ci = EXPENSE_BUDGET_CATS.indexOf(a.category) - EXPENSE_BUDGET_CATS.indexOf(b.category);
+            const ci = PRESET_CATS.indexOf(a.category) - PRESET_CATS.indexOf(b.category);
             if (ci !== 0) return ci;
             return a.name.localeCompare(b.name, 'ko');
           });
 
         if ($('expPresetListTitle')) {
           $('expPresetListTitle').textContent = state.expPresetFilterCat === 'all'
-            ? '전체 소비 리스트'
+            ? '전체 소비·수입 리스트'
             : `${state.expPresetFilterCat} 리스트`;
         }
         renderDbUsage();
@@ -3228,10 +3233,11 @@
         listEl.innerHTML = filtered.length
           ? filtered.map((p) => {
               const armed = state.armedDelete === `exppreset:${p.id}`;
+              const badgeCls = INCOME_PRESET_CATS.includes(p.category) ? 'inc' : 'exp';
               return `
                 <div class="tx-item">
                   <div>
-                    <div class="tx-main"><span class="rec-badge exp">${esc(p.category)}</span>${esc(p.name)}</div>
+                    <div class="tx-main"><span class="rec-badge ${badgeCls}">${esc(p.category)}</span>${esc(p.name)}</div>
                   </div>
                   <div class="tx-right">
                     <button type="button" class="edit-btn" data-edit-exppreset="${esc(p.id)}">수정</button>
@@ -3240,7 +3246,7 @@
                 </div>
               `;
             }).join('')
-          : '<div class="empty">등록된 소비 리스트가 없습니다. 위에서 항목을 추가해 보세요.</div>';
+          : '<div class="empty">등록된 소비·수입 리스트가 없습니다. 위에서 항목을 추가해 보세요.</div>';
       }
 
       function renderBudgetCard(monthKey) {
@@ -5468,7 +5474,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 62,
+          version: 64,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -5492,7 +5498,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v62-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v64-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -5521,7 +5527,7 @@
           if (!ok) return;
 
           const archivePayload = {
-            version: 62,
+            version: 64,
             type: 'archive',
             cutoff_date: cutoffDate,
             archived_at: new Date().toISOString(),
@@ -5919,7 +5925,7 @@
       if ($('sheetMemo')) {
         $('sheetMemo').addEventListener('input', () => {
           if (state.activeType === 'saving') renderSavingAccountChips();
-          else if (state.activeType === 'expense') renderExpensePresetChips();
+          else if (state.activeType === 'expense' || state.activeType === 'income') renderExpensePresetChips();
         });
       }
 
