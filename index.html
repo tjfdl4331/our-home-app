@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>우리집 앱 v64</title>
+  <title>우리집 앱 v69</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -430,6 +430,48 @@
     }
     .fund-summary.show { display: block; }
     .empty { text-align: center; color: var(--sub); font-size: 13px; padding: 18px 6px; }
+
+    /* v67: 비당해연도 구분 표시 및 2단계 저장 버튼 */
+    .ag-non-cur { background: #f8fafc; color: var(--sub); }
+    .ag-tag {
+      display: inline-block; font-size: 9.5px; font-weight: 800;
+      padding: 1px 5px; border-radius: 5px; margin-left: 4px;
+      vertical-align: middle; line-height: 1.2;
+    }
+    .ag-tag.base { background: #e2e8f0; color: #334155; }
+    .ag-tag.carry { background: #fef3c7; color: #92400e; }
+    .ag-save-btn.armed {
+      border-color: var(--expense); background: var(--expense-bg); color: var(--expense); font-weight: 800;
+    }
+    /* v68: 월별 자산 현황 한 폭 맞추기 */
+    .ag-table-wrap { overflow-x: hidden; margin-top: 6px; }
+    table.ag-table {
+      width: 100%; border-collapse: collapse; table-layout: fixed;
+      font-size: 10.5px; letter-spacing: -0.03em;
+    }
+    table.ag-table th, table.ag-table td {
+      padding: 6px 2px; border-bottom: 1px solid var(--border);
+      text-align: right; font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    table.ag-table th:first-child, table.ag-table td:first-child {
+      text-align: left; width: 15%; padding-left: 3px;
+    }
+    table.ag-table th:nth-child(2), table.ag-table td:nth-child(2) { width: 21%; }
+    table.ag-table th:nth-child(3), table.ag-table td:nth-child(3) { width: 21%; }
+    table.ag-table th:nth-child(4), table.ag-table td:nth-child(4) { width: 21%; }
+    table.ag-table th:nth-child(5), table.ag-table td:nth-child(5) { width: 22%; padding-right: 3px; }
+    table.ag-table th { color: var(--sub); font-weight: 700; background: #f9fafb; font-size: 10px; }
+    table.ag-table tr:last-child td { border-bottom: none; }
+    .ag-two-row-month { line-height: 1.25; }
+    /* v69: 월별 자산 현황 만기 이벤트 2줄 표시 */
+    table.ag-table tr.ag-has-event td { border-bottom: none; padding-bottom: 2px; }
+    table.ag-table tr.ag-event-row td {
+      padding: 0 3px 6px 3px; text-align: left; font-size: 9.5px;
+      color: var(--saving); font-weight: 700; white-space: normal;
+      overflow: visible; text-overflow: clip; line-height: 1.3;
+      border-bottom: 1px solid var(--border);
+    }
 
     /* 초기 금액 대비 월별 자산 증감 현황 (v52) */
     .ag-base-row {
@@ -1527,12 +1569,7 @@
         </div>
         <div class="ag-base-row">
           <span id="agBaseDisplay">초기 설정 금액: 0원</span>
-          <button type="button" class="btn-mini" id="toggleAgBaseBtn" style="height:26px; padding:0 8px; font-size:11px;">설정 변경</button>
-        </div>
-        <div class="ag-base-edit" id="agBaseEditRow">
-          <input type="number" id="agBaseInput" inputmode="numeric" pattern="[0-9]*" min="0" step="10000" placeholder="초기 기준 금액 (0=자동 합산)" style="flex:1; height:32px; font-size:12.5px;" />
-          <button type="button" class="btn-mini" id="agBaseAutoBtn" style="height:32px; font-size:11px;">자동</button>
-          <button type="button" class="primary-btn" id="saveAgBaseBtn" style="height:32px; padding:0 12px; font-size:12px;">저장</button>
+          <button type="button" class="btn-mini ag-save-btn" id="saveCurAsAgBaseBtn" style="height:26px; padding:0 8px; font-size:11px;">현재 저장</button>
         </div>
         <div class="ag-sum-grid">
           <div class="ag-sum-box">
@@ -1550,8 +1587,8 @@
           </div>
         </div>
         <div style="font-size:12px; font-weight:800; color:var(--sub); margin:6px 0 4px;">월별 자산 현황</div>
-        <div class="table-wrap">
-          <table class="mini-table">
+        <div class="ag-table-wrap">
+          <table class="ag-table">
             <thead>
               <tr>
                 <th>월</th>
@@ -3070,44 +3107,96 @@
         const selMonth = opts.selMonth || ($('dashMonth') && $('dashMonth').value) || fmtDate(new Date()).slice(0, 7);
         const selYear = opts.selYear || ($('dashYear') && $('dashYear').value) || selMonth.slice(0, 4);
 
-        const initHolding = Math.max(0, Math.floor(info.displayInitial || 0));
-        const initSep = Math.floor(info.sepBase || 0);
+        // v66: 초기 기준값 완전 고정
+        // 적금이 만기 처리되어 별도잔액/대기보관으로 넘어가더라도
+        // 최초 세팅된 초기 보유현금/초기 별도잔액은 절대 변하지 않도록 계산합니다.
+        const accounts = normalizeSavingAccounts(state.savingAccounts);
+        let initHoldingFromAccounts = 0;
+        let maturedToSepTotal = 0;
+        const maturedMovesByMonth = new Map();
+
+        for (const a of accounts) {
+          if (a.status === 'matured') {
+            // 만기 전 원래 초기 납입액 복원 (초기값 고정용)
+            const origInit = (Number(a.matured_init_amount) || 0) > 0
+              ? (Number(a.matured_init_amount) || 0)
+              : Math.max(0, (Number(a.matured_amount) || 0) - (Number(a.matured_rows_amount) || 0));
+            initHoldingFromAccounts += origInit;
+
+            const moveTotal = Math.max(0, Math.floor(Number(a.matured_amount) || 0));
+            const moveMonth = /^\d{4}-\d{2}/.test(String(a.matured_date || ''))
+              ? String(a.matured_date).slice(0, 7)
+              : '';
+
+            if (a.matured_dest === 'separate') {
+              maturedToSepTotal += moveTotal;
+              if (moveMonth) {
+                maturedMovesByMonth.set(moveMonth, (maturedMovesByMonth.get(moveMonth) || 0) + moveTotal);
+              }
+            }
+          } else {
+            initHoldingFromAccounts += Math.max(0, Math.floor(Number(a.initial_amount) || 0));
+          }
+        }
+
+        // 초기 보유현금 = 기본 현금 + 최초 적금 초기 납입금 합계 (만기 여부와 무관하게 고정)
+        const initHolding = Math.max(0, Math.floor(info.base + initHoldingFromAccounts));
+        // 초기 별도잔액 = 현재 separateBalanceBase에서 만기 입금 누적분을 역산해 최초 초기값 고정
+        const initSep = Math.floor((info.sepBase || 0) - maturedToSepTotal);
+
         const autoBase = Math.max(0, initHolding + initSep);
         const manualBase = Math.max(0, Math.floor(Number(state.assetGrowthBase || 0)));
         const baseAmt = manualBase > 0 ? manualBase : autoBase;
         const isAuto = manualBase === 0;
 
         if ($('agBaseDisplay')) {
-          const modeLabel = isAuto ? '보유현금+초기잔액 자동' : '직접 설정';
-          $('agBaseDisplay').textContent = `초기 설정 금액: ${fmtWon(baseAmt)} (${modeLabel})`;
+          $('agBaseDisplay').textContent = isAuto ? `초기 설정 금액: ${fmtWon(baseAmt)}` : `초기 설정 금액: ${fmtWon(baseAmt)} (직접 설정)`;
         }
+
+        // 거래 내역 월 + 만기 이동 발생 월을 모두 합쳐 시간순 정렬
+        const monthSet = new Set(months || []);
+        for (const mk of maturedMovesByMonth.keys()) {
+          monthSet.add(mk);
+        }
+        const allMonths = Array.from(monthSet).filter((mk) => /^\d{4}-\d{2}$/.test(mk)).sort();
 
         const allSeries = [];
         let runHolding = initHolding;
         let runSep = initSep;
         let runDiff = 0;
 
-        for (const mk of months) {
+        for (const mk of allMonths) {
           const d = monthMap.get(mk) || { inc: 0, exp: 0, sav: 0 };
+          const maturedMove = maturedMovesByMonth.get(mk) || 0;
           const netDiff = d.inc - d.exp;
-          runHolding += d.sav;
-          runSep += (d.inc - d.exp - d.sav);
+
+          // 당월 변동만 해당 월에 정산 (과거 월 숫자는 이후 월 만기/변동으로 절대 바뀌지 않음)
+          runHolding += d.sav - maturedMove;
+          runSep += (d.inc - d.exp - d.sav) + maturedMove;
           runDiff += netDiff;
           const cumAsset = baseAmt + runDiff;
+
           allSeries.push({
             mk,
             holding: runHolding,
             sep: runSep,
             diff: netDiff,
+            maturedMove,
             cumDiff: runDiff,
             cumAsset
           });
         }
 
+        // 선택 연도 이전(전년도 말까지) 누적 이월 스냅샷
+        const prevItems = allSeries.filter((s) => s.mk < `${selYear}-01`);
+        const prevEnd = prevItems.length ? prevItems[prevItems.length - 1] : null;
         const viewSeries = allSeries.filter((s) => s.mk.startsWith(`${selYear}-`));
+
         const activeItem = mode === 'month' ? (allSeries.find((s) => s.mk === selMonth) || null) : null;
-        const displayDiff = activeItem ? activeItem.cumDiff : (viewSeries.length ? viewSeries[viewSeries.length - 1].cumDiff : runDiff);
-        const displayTotal = activeItem ? activeItem.cumAsset : (baseAmt + displayDiff);
+        const displayDiff = activeItem
+          ? activeItem.cumDiff
+          : (viewSeries.length ? viewSeries[viewSeries.length - 1].cumDiff : (prevEnd ? prevEnd.cumDiff : 0));
+        const displayTotal = baseAmt + displayDiff;
         const displayPct = baseAmt > 0 ? Math.round((displayDiff / baseAmt) * 1000) / 10 : 0;
 
         if ($('agSumBase')) $('agSumBase').textContent = fmtWon(baseAmt);
@@ -3126,7 +3215,7 @@
         const tblEl = $('agDetailTable');
         if (tblEl) {
           const baseTr = `
-            <tr>
+            <tr class="ag-non-cur">
               <td><strong>초기</strong></td>
               <td class="c-sav">${fmtWon(initHolding)}</td>
               <td>${fmtWon(initSep)}</td>
@@ -3134,21 +3223,60 @@
               <td><strong>${fmtWon(baseAmt)}</strong></td>
             </tr>
           `;
-          const rowsTr = viewSeries.map((s) => {
-            const diffSign = s.diff > 0 ? '+' : '';
-            const diffCls = s.diff > 0 ? 'c-inc' : (s.diff < 0 ? 'c-exp' : '');
-            const rowStyle = (mode === 'month' && s.mk === selMonth) ? ' style="background:rgba(37,99,235,0.06);"' : '';
-            return `
-              <tr${rowStyle}>
-                <td><strong>${esc(s.mk)}</strong></td>
-                <td class="c-sav">${fmtWon(s.holding)}</td>
-                <td>${fmtWon(s.sep)}</td>
-                <td class="${diffCls}">${diffSign}${fmtWon(s.diff)}</td>
-                <td><strong>${fmtWon(s.cumAsset)}</strong></td>
+          let carryTr = '';
+          if (prevEnd) {
+            const pSign = prevEnd.cumDiff > 0 ? '+' : '';
+            const pCls = prevEnd.cumDiff > 0 ? 'c-inc' : (prevEnd.cumDiff < 0 ? 'c-exp' : '');
+            carryTr = `
+              <tr class="ag-non-cur">
+                <td><strong>이월</strong></td>
+                <td class="c-sav">${fmtWon(prevEnd.holding)}</td>
+                <td>${fmtWon(prevEnd.sep)}</td>
+                <td class="${pCls}">${pSign}${fmtWon(prevEnd.cumDiff)}</td>
+                <td><strong>${fmtWon(prevEnd.cumAsset)}</strong></td>
               </tr>
             `;
-          }).join('');
-          tblEl.innerHTML = baseTr + (rowsTr || `<tr><td colspan="5" style="text-align:center; color:var(--sub); padding:12px;">${esc(selYear)}년 표시할 월별 내역이 없습니다.</td></tr>`);
+          }
+          const yearItemMap = new Map(viewSeries.map((s) => [s.mk, s]));
+          const monthsRows = [];
+          for (let m = 1; m <= 12; m++) {
+            const mk = `${selYear}-${pad2(m)}`;
+            const s = yearItemMap.get(mk);
+            const rowStyle = (mode === 'month' && mk === selMonth) ? ' style="background:rgba(37,99,235,0.06);"' : '';
+            if (!s) {
+              monthsRows.push(`
+                <tr${rowStyle}>
+                  <td><strong>${m}월</strong></td>
+                  <td>-</td>
+                  <td>-</td>
+                  <td>-</td>
+                  <td>-</td>
+                </tr>
+              `);
+            } else {
+              const diffSign = s.diff > 0 ? '+' : '';
+              const diffCls = s.diff > 0 ? 'c-inc' : (s.diff < 0 ? 'c-exp' : '');
+              const hasMat = s.maturedMove > 0;
+              const trClass = hasMat ? ' class="ag-has-event"' : '';
+              monthsRows.push(`
+                <tr${trClass}${rowStyle}>
+                  <td><strong>${m}월</strong></td>
+                  <td class="c-sav">${fmtWon(s.holding)}</td>
+                  <td>${fmtWon(s.sep)}</td>
+                  <td class="${diffCls}">${diffSign}${fmtWon(s.diff)}</td>
+                  <td><strong>${fmtWon(s.cumAsset)}</strong></td>
+                </tr>
+              `);
+              if (hasMat) {
+                monthsRows.push(`
+                  <tr class="ag-event-row"${rowStyle}>
+                    <td colspan="5">↳ 만기→별도잔액 이동: <strong>${fmtWon(s.maturedMove)}</strong> (${fmtCompactWon(s.maturedMove)})</td>
+                  </tr>
+                `);
+              }
+            }
+          }
+          tblEl.innerHTML = baseTr + carryTr + monthsRows.join('');
         }
       }
 
@@ -5474,7 +5602,7 @@
       }
       $('exportBtn').addEventListener('click', () => {
         const payload = {
-          version: 64,
+          version: 69,
           exported_at: new Date().toISOString(),
           rows: state.rows,
           recurring: state.recurring,
@@ -5498,7 +5626,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `home-app-v64-${fmtDate(new Date())}.json`;
+        a.download = `home-app-v69-${fmtDate(new Date())}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -5527,7 +5655,7 @@
           if (!ok) return;
 
           const archivePayload = {
-            version: 64,
+            version: 69,
             type: 'archive',
             cutoff_date: cutoffDate,
             archived_at: new Date().toISOString(),
@@ -5863,34 +5991,33 @@
         });
       }
 
-      if ($('toggleAgBaseBtn')) {
-        $('toggleAgBaseBtn').addEventListener('click', () => {
-          const row = $('agBaseEditRow');
-          if (!row) return;
-          const isOpen = row.classList.toggle('show');
-          if (isOpen && $('agBaseInput')) {
-            $('agBaseInput').value = state.assetGrowthBase > 0 ? String(state.assetGrowthBase) : '';
-            setTimeout(() => $('agBaseInput').focus(), 40);
+      let agSaveArmed = false;
+      let agSaveTimer = null;
+      if ($('saveCurAsAgBaseBtn')) {
+        $('saveCurAsAgBaseBtn').addEventListener('click', () => {
+          const btn = $('saveCurAsAgBaseBtn');
+          if (!agSaveArmed) {
+            agSaveArmed = true;
+            btn.classList.add('armed');
+            btn.textContent = '확인';
+            clearTimeout(agSaveTimer);
+            agSaveTimer = setTimeout(() => {
+              agSaveArmed = false;
+              btn.classList.remove('armed');
+              btn.textContent = '현재 저장';
+            }, 3000);
+            return;
           }
-        });
-      }
-      if ($('agBaseAutoBtn')) {
-        $('agBaseAutoBtn').addEventListener('click', () => {
-          state.assetGrowthBase = 0;
+          clearTimeout(agSaveTimer);
+          agSaveArmed = false;
+          btn.classList.remove('armed');
+          btn.textContent = '현재 저장';
+          const info = calcCashBalance();
+          const curTotal = Math.max(0, Math.floor(info.holdingCash + info.separateBalance));
+          state.assetGrowthBase = curTotal;
           persistAll();
-          if ($('agBaseEditRow')) $('agBaseEditRow').classList.remove('show');
           renderDashboard();
-          showToast('초기 기준 금액이 자동 합산으로 전환되었습니다.');
-        });
-      }
-      if ($('saveAgBaseBtn')) {
-        $('saveAgBaseBtn').addEventListener('click', () => {
-          const val = Math.max(0, Math.floor(Number(($('agBaseInput') && $('agBaseInput').value) || 0)));
-          state.assetGrowthBase = val;
-          persistAll();
-          if ($('agBaseEditRow')) $('agBaseEditRow').classList.remove('show');
-          renderDashboard();
-          showToast(val > 0 ? `초기 기준 금액 ${fmtWon(val)} 저장됨` : '초기 기준 금액 자동 합산으로 전환됨');
+          showToast(`현재 총 자산 ${fmtWon(curTotal)}이(가) 기준 금액으로 저장되었습니다.`);
         });
       }
 
